@@ -169,6 +169,7 @@ test("Verified renewal activates the purchased plan", async () => {
   assert.equal(result.applied, true);
   assert.equal(result.activation.queuedAfterTrial, false);
   assert.equal(saved.payment.status, "SUCCESS");
+  assert.equal(saved.payment.renewalQueuedAfterTrial, false);
   assert.equal(saved.attempt.status, "APPLIED");
   assert.equal(saved.subscription.accessMode, "ACTIVE");
   assert.equal(saved.subscription.planKey, plan.planKey);
@@ -206,6 +207,7 @@ test("Trusted plan mismatch rolls back all changes", async () => {
 
   const saved = await state(f);
   assert.equal(saved.payment.status, "PENDING");
+  assert.equal(saved.payment.renewalQueuedAfterTrial, null);
   assert.equal(saved.attempt.status, "VERIFIED");
   assert.equal(saved.attempt.appliedAt, null);
   assert.equal(saved.subscription.staffLimit, 1);
@@ -220,6 +222,7 @@ test("Active trial remains active and paid plan is queued", async () => {
   assert.equal(result.applied, true);
   assert.equal(result.activation.queuedAfterTrial, true);
   assert.equal(saved.payment.status, "SUCCESS");
+  assert.equal(saved.payment.renewalQueuedAfterTrial, true);
   assert.equal(saved.subscription.accessMode, "TRIAL");
   assert.equal(saved.subscription.nextPlanKey, plan.planKey);
   assert.equal(saved.subscription.staffLimit, 1);

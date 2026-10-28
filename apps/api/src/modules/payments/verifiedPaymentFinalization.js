@@ -448,6 +448,25 @@ async function finalizeVerifiedRenewalPayment({
         data: transition.data,
       });
 
+      // Persist the original activation outcome on the
+      // individual verified payment, within the same transaction.
+      // Never infer historical outcomes from current trial state.
+      const history = await tx.payment.updateMany({
+        where: {
+          id: currentPayment.id,
+          reference: currentPayment.reference,
+          status: "SUCCESS",
+          renewalQueuedAfterTrial: null,
+        },
+        data: {
+          renewalQueuedAfterTrial: transition.queued,
+        },
+      });
+
+      if (history.count !== 1) {
+        reject("Renewal activation history could not be recorded");
+      }
+
       return {
         tenantId: currentPayment.tenantId,
         queuedAfterTrial: transition.queued,

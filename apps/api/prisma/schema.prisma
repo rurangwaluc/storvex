@@ -137,8 +137,9 @@ model Payment {
   staffLimit          Int?
   branchLimit         Int?
   priceAmount         Float?
-  renewalQuote        Json?
-  entitlementSnapshot Json?
+  renewalQuote          Json?
+  renewalQueuedAfterTrial Boolean?
+  entitlementSnapshot   Json?
   purpose             String
   updatedAt           DateTime      @default(now()) @updatedAt
 
@@ -231,6 +232,7 @@ model Tenant {
   suppliedDeals            InterStoreDeal[]          @relation("SupplierDeals")
   interStorePayments       InterStorePayment[]
   notifications            Notification[]
+  subscriptionEmailDeliveries SubscriptionEmailDelivery[]
   payments                 Payment[]
   products                 Product[]
   productImages            ProductImage[]
@@ -2939,4 +2941,28 @@ model StorvexAccountSession {
 
   @@index([accountId, isRevoked])
   @@index([expiresAt])
+}
+
+model SubscriptionEmailDelivery {
+  id                String    @id @default(uuid())
+  tenantId          String    @db.Text
+  eventKey          String    @unique @db.Text
+  type              String    @db.Text
+  recipientEmail    String    @db.Text
+  payload           Json
+  status            String    @default("PENDING") @db.Text
+  attempts          Int       @default(0)
+  nextAttemptAt     DateTime  @default(now())
+  leaseUntil        DateTime?
+  providerMessageId String?   @db.Text
+  lastError         String?   @db.Text
+  sentAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([status, nextAttemptAt])
+  @@index([status, leaseUntil])
+  @@index([tenantId, createdAt])
 }
