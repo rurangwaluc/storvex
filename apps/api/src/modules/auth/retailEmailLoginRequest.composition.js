@@ -1,6 +1,11 @@
 "use strict";
 
 const {
+  buildBrandedOtpEmail,
+  withInlineBrandLogo,
+} = require("../notifications/storvexEmailDesign");
+
+const {
   createRetailEmailLoginRequestIntegration
 } = require("./retailEmailLoginRequest.integration");
 
@@ -100,12 +105,11 @@ function createRetailEmailLoginRequestComposition({
         from: emailFrom,
         to,
         subject: "Your Storvex retail sign-in code",
-        text:
-          "Your Storvex retail sign-in code is " +
-          code +
-          ". It expires in " +
-          ttlMinutes +
-          " minutes. Do not share this code."
+        ...withInlineBrandLogo(buildBrandedOtpEmail({
+          code,
+          ttlMinutes,
+          purpose: "retail",
+        }))
       });
 
       // Resend's accepted-message ID, not mere absence

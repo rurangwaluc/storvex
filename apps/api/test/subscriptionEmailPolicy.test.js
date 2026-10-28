@@ -151,7 +151,12 @@ test("HTML escapes business data and rejects unsafe links", () => {
     renewalUrl: "javascript:alert(1)",
   });
 
-  assert.doesNotMatch(email.html, /<img/);
+  assert.match(
+    email.html,
+    /<img src="https:\/\/www\.storvex\.rw\/storvex-header-tricolor\.png"/
+  );
+  assert.doesNotMatch(email.html, /<img src=x/);
+  assert.match(email.html, /&lt;img src=x onerror=/);
   assert.match(email.html, /&lt;img/);
   assert.doesNotMatch(email.html, /href="javascript:/);
 });

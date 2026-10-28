@@ -1,5 +1,9 @@
 "use strict";
 
+const {
+  brandedEmail,
+} = require("./storvexEmailDesign");
+
 function escapeHtml(value) {
   return String(value ?? "").replace(
     /[&<>"']/g,
@@ -126,35 +130,96 @@ function buildSubscriptionEmail({
       ? "View your billing"
       : "Review subscription";
 
-  const html = [
-    '<!doctype html>',
-    '<html lang="en"><head><meta charset="utf-8"></head>',
-    '<body style="margin:0;padding:32px 16px;',
-    'background:#f6f7f9;font-family:Arial,sans-serif;',
-    'color:#172033">',
-    '<table role="presentation" cellspacing="0" cellpadding="0"',
-    ' width="100%" style="max-width:560px;margin:auto;',
-    'background:#ffffff;border:1px solid #e5e7eb;',
-    'border-radius:12px">',
-    '<tr><td style="padding:32px">',
-    '<p style="font-size:13px;font-weight:700;',
-    'letter-spacing:2px;color:#283b45">STORVEX</p>',
-    `<h1 style="font-size:25px;line-height:1.3">` +
-      `${escapeHtml(heading)}</h1>`,
-    `<p style="font-size:15px;line-height:1.8;` +
-      `color:#475569">${escapeHtml(details)}</p>`,
+  const isReceipt = type === "PAYMENT_CONFIRMED";
+
+  const eyebrow = isReceipt
+    ? "Payment confirmation"
+    : type === "SUBSCRIPTION_EXPIRED"
+      ? "Subscription status"
+      : "Subscription reminder";
+
+  const informationRows = isReceipt
+    ? [
+        ["Payment status", "Confirmed"],
+        ["Business", business],
+        ["Subscription plan", plan],
+        ["Amount paid", formatAmount(amount, currency)],
+        ["Payment reference", paymentReference],
+      ]
+    : [
+        ["Business", business],
+        ["Subscription plan", plan],
+        ["Expiry date", expiryDate],
+      ];
+
+  const rowsHtml = informationRows.map(([label, value]) => [
+    '<tr>',
+    '<td style="padding:12px 0;border-bottom:1px solid #edf0f3;',
+    'font-size:13px;line-height:1.5;color:#697586;',
+    'vertical-align:top;">',
+    escapeHtml(label),
+    '</td>',
+    '<td align="right" style="padding:12px 0;',
+    'border-bottom:1px solid #edf0f3;',
+    'font-size:13px;line-height:1.5;font-weight:600;',
+    'color:#18212e;vertical-align:top;',
+    'overflow-wrap:anywhere;word-break:break-word;">',
+    escapeHtml(value),
+    '</td>',
+    '</tr>',
+  ].join("")).join("");
+
+  const bodyHtml = [
+    '<p style="margin:0 0 24px;font-size:15px;',
+    'line-height:1.75;color:#536071;">',
+    escapeHtml(
+      isReceipt
+        ? queuedAfterTrial
+          ? "Your payment is confirmed. Your purchased plan will activate after your current trial ends."
+          : "Your payment is confirmed and your subscription renewal has been applied."
+        : details
+    ),
+    '</p>',
+
+    '<table role="presentation" width="100%"',
+    ' cellpadding="0" cellspacing="0" border="0"',
+    ' style="border-collapse:collapse;margin:0 0 24px;">',
+    rowsHtml,
+    '</table>',
+
     actionUrl
-      ? `<p style="padding-top:16px"><a href="` +
-        `${escapeHtml(actionUrl)}" style="` +
-        `background:#172033;color:#ffffff;` +
-        `padding:13px 20px;text-decoration:none;` +
-        `border-radius:7px">` +
-        `${escapeHtml(actionText)}</a></p>`
+      ? [
+          '<table role="presentation" cellspacing="0"',
+          ' cellpadding="0" border="0"><tr><td',
+          ' bgcolor="#ff5961" style="background:#ff5961;',
+          'border-radius:7px;">',
+          '<a href="',
+          escapeHtml(actionUrl),
+          '" style="display:inline-block;padding:14px 21px;',
+          'color:#ffffff;text-decoration:none;',
+          'font-size:14px;font-weight:700;line-height:1.4;">',
+          escapeHtml(actionText),
+          '</a></td></tr></table>',
+        ].join("")
       : "",
-    '<p style="font-size:12px;color:#64748b;',
-    'padding-top:28px">STORVEX subscription updates</p>',
-    '</td></tr></table></body></html>',
+
+    '<p style="margin:24px 0 0;font-size:13px;',
+    'line-height:1.7;color:#697586;">',
+    isReceipt
+      ? "Keep this confirmation for your records."
+      : "Sign in to STORVEX to review your subscription and available renewal options.",
+    '</p>',
   ].join("");
+
+  const html = brandedEmail({
+    preview: subject,
+    eyebrow,
+    heading,
+    bodyHtml,
+    footer: isReceipt
+      ? "This confirmation relates to your STORVEX subscription."
+      : "This is an automated STORVEX subscription notice.",
+  });
 
   return {
     subject,

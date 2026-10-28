@@ -1,5 +1,9 @@
 "use strict";
 
+const {
+  withInlineBrandLogo,
+} = require("./storvexEmailDesign");
+
 function createSubscriptionResendSender({
   env = process.env,
   ResendClass,
@@ -98,7 +102,7 @@ function createSubscriptionResendSender({
               to,
               subject,
               text,
-              html,
+              ...withInlineBrandLogo({ html }),
             },
             {
               idempotencyKey,

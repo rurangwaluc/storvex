@@ -2,6 +2,10 @@
 
 const { createHmac } = require("node:crypto");
 const { Resend } = require("resend");
+const {
+  buildBrandedOtpEmail,
+  withInlineBrandLogo,
+} = require("../notifications/storvexEmailDesign");
 const { loginProtection } =
   require("../../lib/security/loginProtection");
 const { getRedisClient, redisConfigured } =
@@ -114,12 +118,11 @@ function createAccountLoginRequestComposition({
               from: emailFrom,
               to,
               subject: "Your Storvex sign-in code",
-              text:
-                "Your Storvex sign-in code is " +
-                code +
-                ". It expires in " +
-                ttlMinutes +
-                " minutes. Do not share this code."
+              ...withInlineBrandLogo(buildBrandedOtpEmail({
+                code,
+                ttlMinutes,
+                purpose: "login",
+              }))
             });
 
             return {

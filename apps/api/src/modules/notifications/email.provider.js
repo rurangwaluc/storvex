@@ -1,4 +1,9 @@
 // src/modules/notifications/email.provider.js
+const {
+  buildBrandedOtpEmail,
+  withInlineBrandLogo,
+} = require("./storvexEmailDesign");
+
 let ResendCtor = null;
 
 try {
@@ -44,59 +49,11 @@ function buildEmailText(code, ttlMinutes) {
 }
 
 function buildEmailHtml(code, ttlMinutes) {
-  return `
-    <div style="margin:0;padding:0;background:#f6f8fb;font-family:Arial,sans-serif;color:#0f172a;">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f8fb;padding:32px 12px;">
-        <tr>
-          <td align="center">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border:1px solid #e5eaf3;border-radius:18px;overflow:hidden;">
-              <tr>
-                <td style="padding:28px 28px 18px;">
-                  <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#0ea5e9;">
-                    Storvex verification
-                  </p>
-
-                  <h1 style="margin:0;font-size:24px;line-height:1.2;color:#0f172a;">
-                    Confirm your email
-                  </h1>
-
-                  <p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#475569;">
-                    Use this code to continue setting up your Storvex store.
-                  </p>
-                </td>
-              </tr>
-
-              <tr>
-                <td style="padding:8px 28px 10px;">
-                  <div style="background:#f1f7ff;border:1px solid #dbeafe;border-radius:16px;padding:18px;text-align:center;">
-                    <div style="font-size:34px;line-height:1;font-weight:900;letter-spacing:8px;color:#0f172a;">
-                      ${code}
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
-                <td style="padding:10px 28px 28px;">
-                  <p style="margin:0;font-size:14px;line-height:1.6;color:#64748b;">
-                    This code expires in <strong style="color:#0f172a;">${ttlMinutes} minutes</strong>.
-                  </p>
-
-                  <p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#94a3b8;">
-                    If you did not request this code, you can safely ignore this email.
-                  </p>
-                </td>
-              </tr>
-            </table>
-
-            <p style="margin:18px 0 0;font-size:12px;color:#94a3b8;">
-              Storvex account security
-            </p>
-          </td>
-        </tr>
-      </table>
-    </div>
-  `;
+  return buildBrandedOtpEmail({
+    code,
+    ttlMinutes,
+    purpose: "verification",
+  }).html;
 }
 
 function readResendConfig() {
@@ -168,7 +125,7 @@ async function sendEmailOtp({ to, code, ttlMinutes }) {
       to: target,
       subject: "Your Storvex verification code",
       text: buildEmailText(code, ttlMinutes),
-      html: buildEmailHtml(code, ttlMinutes),
+      ...withInlineBrandLogo({ html: buildEmailHtml(code, ttlMinutes) }),
       headers: {
         "X-Entity-Ref-ID": `storvex-otp-${Date.now()}`,
       },
@@ -315,7 +272,7 @@ async function sendEmailMessage({
         subject: emailSubject,
         text: String(text),
         ...(html
-          ? { html: String(html) }
+          ? withInlineBrandLogo({ html: String(html) })
           : {}),
         headers: {
           "X-Entity-Ref-ID":

@@ -1,6 +1,10 @@
 "use strict";
 
 const { Resend } = require("resend");
+const {
+  buildBrandedOtpEmail,
+  withInlineBrandLogo,
+} = require("../notifications/storvexEmailDesign");
 const { loginProtection } =
   require("../../lib/security/loginProtection");
 const { getRedisClient, redisConfigured } =
@@ -91,11 +95,11 @@ function createAccountSignupRequestComposition({ prisma, getClientIp }) {
               from: emailFrom,
               to,
               subject: "Verify your Storvex account",
-              text:
-                "Your Storvex verification code is " +
-                code + ". It expires in " +
-                ttlMinutes +
-                " minutes. Do not share this code."
+              ...withInlineBrandLogo(buildBrandedOtpEmail({
+                code,
+                ttlMinutes,
+                purpose: "signup",
+              }))
             });
 
             return {
