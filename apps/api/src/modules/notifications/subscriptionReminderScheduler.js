@@ -18,10 +18,12 @@ async function queueDueSubscriptionReminders({
   now = new Date(),
   pageSize = 100,
   maxPages = 100,
+  assertLeaseOwnership = async () => true,
 } = {}) {
   if (
     !prisma?.tenant?.findMany ||
     !prisma?.subscriptionEmailDelivery ||
+    typeof assertLeaseOwnership !== "function" ||
     !Number.isInteger(pageSize) ||
     pageSize < 1 ||
     pageSize > 500 ||
@@ -47,6 +49,10 @@ async function queueDueSubscriptionReminders({
   let finished = false;
 
   for (let page = 0; page < maxPages; page++) {
+    if ((await assertLeaseOwnership()) !== true) {
+      throw new Error("SUBSCRIPTION_NOTIFICATION_LEASE_LOST");
+    }
+
     const tenants = await prisma.tenant.findMany({
       where: {
         status: "ACTIVE",
@@ -64,6 +70,9 @@ async function queueDueSubscriptionReminders({
     }
 
     for (const tenant of tenants) {
+      if ((await assertLeaseOwnership()) !== true) {
+      throw new Error("SUBSCRIPTION_NOTIFICATION_LEASE_LOST");
+    }
       scanned++;
 
       const details = await loadEligibleSubscriptionOwner({
@@ -91,6 +100,10 @@ async function queueDueSubscriptionReminders({
         recipientEmail: owner.email,
         now: currentTime,
       }))) continue;
+
+      if ((await assertLeaseOwnership()) !== true) {
+      throw new Error("SUBSCRIPTION_NOTIFICATION_LEASE_LOST");
+    }
 
       const event = await enqueueSubscriptionEmail({
         prisma,

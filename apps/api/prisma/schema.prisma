@@ -2966,3 +2966,11 @@ model SubscriptionEmailDelivery {
   @@index([status, leaseUntil])
   @@index([tenantId, createdAt])
 }
+
+model SubscriptionNotificationLease {
+  key        String    @id
+  ownerToken String?
+  leaseUntil DateTime? @db.Timestamp(3)
+
+  @@index([leaseUntil])
+}

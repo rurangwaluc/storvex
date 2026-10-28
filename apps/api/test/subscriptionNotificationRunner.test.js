@@ -54,9 +54,25 @@ function fixture() {
     paymentAttempt: {},
     user: {},
     subscriptionEmailDelivery: {},
+    subscriptionNotificationLease: {},
   };
 
-  return { calls, operations, prisma };
+  const leaseOperations = {
+    async acquire() {
+      return {
+        acquired: true,
+        token: "UNIT_TEST_TOKEN",
+      };
+    },
+    async renew() {
+      return true;
+    },
+    async release() {
+      return true;
+    },
+  };
+
+  return { calls, operations, prisma, leaseOperations };
 }
 
 test("runner is completely disabled by default", async () => {
@@ -202,5 +218,186 @@ test("future receipt cutoff is rejected", async () => {
     /Invalid receipt start date/
   );
 
+  assert.deepEqual(f.calls, []);
+});
+
+
+test("competing runner skips preparation and delivery", async () => {
+  const f = fixture();
+
+  const result = await runSubscriptionNotifications({
+    ...f,
+    now,
+    env: {
+      STORVEX_SUBSCRIPTION_EMAIL_PREPARATION_ENABLED: "true",
+      STORVEX_SUBSCRIPTION_EMAIL_DELIVERY_ENABLED: "true",
+      STORVEX_SUBSCRIPTION_EMAIL_RECEIPTS_SINCE:
+        "2026-10-28T00:00:00.000Z",
+    },
+    leaseOperations: {
+      ...f.leaseOperations,
+      async acquire() {
+        return { acquired: false, token: null };
+      },
+    },
+  });
+
+  assert.equal(result.skipped, true);
+  assert.equal(result.reason, "LEASE_BUSY");
+  assert.equal(result.processed, 0);
+  assert.deepEqual(f.calls, []);
+});
+
+test("lost ownership prevents preparation", async () => {
+  const f = fixture();
+  let releases = 0;
+
+  await assert.rejects(
+    runSubscriptionNotifications({
+      ...f,
+      now,
+      env: {
+        STORVEX_SUBSCRIPTION_EMAIL_PREPARATION_ENABLED: "true",
+        STORVEX_SUBSCRIPTION_EMAIL_RECEIPTS_SINCE:
+          "2026-10-28T00:00:00.000Z",
+      },
+      leaseOperations: {
+        ...f.leaseOperations,
+        async renew() {
+          return false;
+        },
+        async release() {
+          releases++;
+          return true;
+        },
+      },
+    }),
+    /SUBSCRIPTION_NOTIFICATION_LEASE_LOST/
+  );
+
+  assert.equal(releases, 1);
+  assert.deepEqual(f.calls, []);
+});
+
+test("ownership loss after reminders prevents receipts", async () => {
+  const f = fixture();
+  let renewals = 0;
+  let releases = 0;
+
+  await assert.rejects(
+    runSubscriptionNotifications({
+      ...f,
+      now,
+      env: {
+        STORVEX_SUBSCRIPTION_EMAIL_PREPARATION_ENABLED: "true",
+        STORVEX_SUBSCRIPTION_EMAIL_RECEIPTS_SINCE:
+          "2026-10-28T00:00:00.000Z",
+      },
+      leaseOperations: {
+        ...f.leaseOperations,
+        async renew() {
+          renewals++;
+          return renewals === 1;
+        },
+        async release() {
+          releases++;
+          return true;
+        },
+      },
+    }),
+    /SUBSCRIPTION_NOTIFICATION_LEASE_LOST/
+  );
+
+  assert.equal(releases, 1);
+  assert.deepEqual(f.calls, ["reminders"]);
+});
+
+test("successful preparation releases lease", async () => {
+  const f = fixture();
+  let releases = 0;
+
+  const result = await runSubscriptionNotifications({
+    ...f,
+    now,
+    env: {
+      STORVEX_SUBSCRIPTION_EMAIL_PREPARATION_ENABLED: "true",
+      STORVEX_SUBSCRIPTION_EMAIL_RECEIPTS_SINCE:
+        "2026-10-28T00:00:00.000Z",
+    },
+    leaseOperations: {
+      ...f.leaseOperations,
+      async release() {
+        releases++;
+        return true;
+      },
+    },
+  });
+
+  assert.equal(result.enabled, true);
+  assert.equal(releases, 1);
+  assert.deepEqual(f.calls, [
+    "reminders",
+    "receipts",
+    "recovery",
+  ]);
+});
+
+test("failed lease release blocks delivery", async () => {
+  const f = fixture();
+
+  await assert.rejects(
+    runSubscriptionNotifications({
+      ...f,
+      now,
+      env: {
+        STORVEX_SUBSCRIPTION_EMAIL_PREPARATION_ENABLED: "true",
+        STORVEX_SUBSCRIPTION_EMAIL_DELIVERY_ENABLED: "true",
+        STORVEX_SUBSCRIPTION_EMAIL_RECEIPTS_SINCE:
+          "2026-10-28T00:00:00.000Z",
+      },
+      leaseOperations: {
+        ...f.leaseOperations,
+        async release() {
+          return false;
+        },
+      },
+    }),
+    /SUBSCRIPTION_NOTIFICATION_LEASE_LOST/
+  );
+
+  assert.equal(f.calls.includes("process"), false);
+});
+
+test("preparation failure still releases ownership", async () => {
+  const f = fixture();
+  let releases = 0;
+
+  await assert.rejects(
+    runSubscriptionNotifications({
+      ...f,
+      now,
+      env: {
+        STORVEX_SUBSCRIPTION_EMAIL_PREPARATION_ENABLED: "true",
+        STORVEX_SUBSCRIPTION_EMAIL_RECEIPTS_SINCE:
+          "2026-10-28T00:00:00.000Z",
+      },
+      operations: {
+        ...f.operations,
+        async queueReminders() {
+          throw new Error("TEST_PREPARATION_FAILURE");
+        },
+      },
+      leaseOperations: {
+        ...f.leaseOperations,
+        async release() {
+          releases++;
+          return true;
+        },
+      },
+    }),
+    /TEST_PREPARATION_FAILURE/
+  );
+
+  assert.equal(releases, 1);
   assert.deepEqual(f.calls, []);
 });

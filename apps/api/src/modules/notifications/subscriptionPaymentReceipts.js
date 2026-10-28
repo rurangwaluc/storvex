@@ -18,6 +18,7 @@ async function queueVerifiedPaymentReceipts({
   pageSize = 100,
   maxPages = 100,
   appliedSince = null,
+  assertLeaseOwnership = async () => true,
 } = {}) {
   if (
     !prisma?.payment?.findMany ||
@@ -25,6 +26,7 @@ async function queueVerifiedPaymentReceipts({
     !prisma?.tenant?.findUnique ||
     !prisma?.user?.findMany ||
     !prisma?.subscriptionEmailDelivery ||
+    typeof assertLeaseOwnership !== "function" ||
     (
       appliedSince !== null &&
       (
@@ -49,6 +51,10 @@ async function queueVerifiedPaymentReceipts({
   let finished = false;
 
   for (let page = 0; page < maxPages; page++) {
+    if ((await assertLeaseOwnership()) !== true) {
+      throw new Error("SUBSCRIPTION_NOTIFICATION_LEASE_LOST");
+    }
+
     const payments = await prisma.payment.findMany({
       where: {
         status: "SUCCESS",
@@ -84,6 +90,9 @@ async function queueVerifiedPaymentReceipts({
     }
 
     for (const payment of payments) {
+      if ((await assertLeaseOwnership()) !== true) {
+      throw new Error("SUBSCRIPTION_NOTIFICATION_LEASE_LOST");
+    }
       scanned++;
 
       // Payment status alone is insufficient. The specific
@@ -178,6 +187,10 @@ async function queueVerifiedPaymentReceipts({
         tenant.subscription.endDate,
         tenant.timezone || "Africa/Kigali"
       ).key;
+
+      if ((await assertLeaseOwnership()) !== true) {
+      throw new Error("SUBSCRIPTION_NOTIFICATION_LEASE_LOST");
+    }
 
       await enqueueSubscriptionEmail({
         prisma,

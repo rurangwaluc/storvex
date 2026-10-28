@@ -25,6 +25,18 @@ const {
   createSubscriptionReceiptEligibility,
 } = require("./subscriptionReceiptEligibility");
 
+const {
+  acquireSubscriptionNotificationLease,
+  renewSubscriptionNotificationLease,
+  releaseSubscriptionNotificationLease,
+} = require("./subscriptionNotificationLease");
+
+const defaultLeaseOperations = Object.freeze({
+  acquire: acquireSubscriptionNotificationLease,
+  renew: renewSubscriptionNotificationLease,
+  release: releaseSubscriptionNotificationLease,
+});
+
 const defaultOperations = Object.freeze({
   queueReminders: queueDueSubscriptionReminders,
   queueReceipts: queueVerifiedPaymentReceipts,
@@ -40,6 +52,7 @@ async function runSubscriptionNotifications({
   env = process.env,
   now = new Date(),
   operations = defaultOperations,
+  leaseOperations = defaultLeaseOperations,
   maxDeliveries = 20,
 } = {}) {
   if (
@@ -101,7 +114,8 @@ async function runSubscriptionNotifications({
     !prisma?.payment ||
     !prisma?.paymentAttempt ||
     !prisma?.user ||
-    !prisma?.subscriptionEmailDelivery
+    !prisma?.subscriptionEmailDelivery ||
+    !prisma?.subscriptionNotificationLease
   ) {
     throw new Error("Notification runner database required");
   }
@@ -120,25 +134,101 @@ async function runSubscriptionNotifications({
     !operations ||
     required.some(name =>
       typeof operations[name] !== "function"
+    ) ||
+    !leaseOperations ||
+    ["acquire", "renew", "release"].some(name =>
+      typeof leaseOperations[name] !== "function"
     )
   ) {
     throw new Error("Notification runner operations required");
   }
 
-  const reminders = await operations.queueReminders({
+  // Preparation is globally coordinated. Delivery continues
+  // to use independent, atomic database outbox claims.
+  const lease = await leaseOperations.acquire({
     prisma,
-    now,
+    now: new Date(),
   });
 
-  const receipts = await operations.queueReceipts({
-    prisma,
-    appliedSince,
-  });
+  if (!lease || typeof lease.acquired !== "boolean") {
+    throw new Error("Invalid notification lease result");
+  }
 
-  const recovery = await operations.recover({
-    prisma,
-    now,
-  });
+  if (!lease.acquired) {
+    return {
+      enabled: true,
+      deliveryEnabled,
+      skipped: true,
+      reason: "LEASE_BUSY",
+      scannedReminders: 0,
+      scannedPayments: 0,
+      recovered: 0,
+      processed: 0,
+      sent: 0,
+      uncertain: 0,
+    };
+  }
+
+  if (typeof lease.token !== "string" || !lease.token) {
+    throw new Error("Acquired notification lease lacks token");
+  }
+
+  const assertLeaseOwnership = async () => {
+    const owned = await leaseOperations.renew({
+      prisma,
+      token: lease.token,
+      now: new Date(),
+    });
+
+    if (owned !== true) {
+      throw new Error("SUBSCRIPTION_NOTIFICATION_LEASE_LOST");
+    }
+
+    return true;
+  };
+
+  let reminders;
+  let receipts;
+  let recovery;
+
+  try {
+    await assertLeaseOwnership();
+
+    reminders = await operations.queueReminders({
+      prisma,
+      now,
+      assertLeaseOwnership,
+    });
+
+    await assertLeaseOwnership();
+
+    receipts = await operations.queueReceipts({
+      prisma,
+      appliedSince,
+      assertLeaseOwnership,
+    });
+
+    await assertLeaseOwnership();
+
+    recovery = await operations.recover({
+      prisma,
+      now,
+    });
+
+    await assertLeaseOwnership();
+  } finally {
+    // The owner token prevents a former worker from
+    // releasing another worker's lease.
+    const released = await leaseOperations.release({
+      prisma,
+      token: lease.token,
+      now: new Date(),
+    });
+
+    if (released !== true) {
+      throw new Error("SUBSCRIPTION_NOTIFICATION_LEASE_LOST");
+    }
+  }
 
   const result = {
     enabled: true,
