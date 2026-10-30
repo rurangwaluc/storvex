@@ -24,6 +24,8 @@ model PlatformUser {
   assignedSupportTickets SupportTicket[]  @relation("AssignedPlatformSupportTickets")
   supportMessages        SupportMessage[] @relation("PlatformSupportMessages")
 
+  approvedMarketplaceCommissionPolicies MarketplaceCommissionPolicy[]
+
   @@map("platform_users")
 }
 
@@ -218,6 +220,8 @@ model Tenant {
   subscription               Subscription?
   marketplaceProfile         MarketplaceSellerProfile?
   marketplaceRequests        MarketplaceRequest[]
+  marketplaceLedgerEvents    MarketplaceLedgerEvent[]
+  marketplaceCommissionPolicies MarketplaceCommissionPolicy[]
   marketplaceAnalyticsEvents MarketplaceAnalyticsEvent[]
 
   proformas            Proforma[]
@@ -267,6 +271,10 @@ model Tenant {
   moneyAccountMovements MoneyAccountMovement[]
 
   @@map("Tenant")
+  marketplaceSettlements MarketplaceSettlement[]
+
+  marketplaceReconciliations MarketplaceReconciliation[]
+
 }
 
 model MarketplaceSellerProfile {
@@ -535,7 +543,11 @@ model MarketplaceRequest {
   @@index([tenantId, fulfilmentBranchId])
   @@index([customerPhone])
   @@index([customerEmail])
+  ledgerEvents MarketplaceLedgerEvent[]
+  @@unique([id, tenantId])
   @@map("MarketplaceRequest")
+  paymentIntents MarketplacePaymentIntent[]
+
 }
 
 model MarketplaceRequestItem {
@@ -2872,6 +2884,7 @@ model StorvexAccount {
   sessions      StorvexAccountSession[]
   businessMemberships StorvexBusinessMembership[]
 
+
   @@index([status])
 }
 
@@ -2973,4 +2986,208 @@ model SubscriptionNotificationLease {
   leaseUntil DateTime? @db.Timestamp(3)
 
   @@index([leaseUntil])
+}
+
+// Marketplace ledger is distinct from seller POS money accounts.
+// No code currently posts to these models.
+// Database constraints, RLS, and immutable posting rules
+// must be installed and tested before financial use.
+model MarketplaceLedgerEvent {
+  id             String   @id @default(uuid())
+  tenantId       String   @db.Text
+  requestId      String
+  eventReference String   @db.Text
+  eventType      String   @db.Text
+  countryCode    String   @db.Text
+  currency       String   @db.Text
+  sourceSnapshot Json?
+  status         String   @default("DRAFT") @db.Text
+  postedAt       DateTime?
+  createdAt      DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  request MarketplaceRequest @relation(fields: [requestId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  entries MarketplaceLedgerEntry[]
+
+  @@unique([tenantId, eventReference])
+  @@unique([id, tenantId])
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status])
+  @@index([tenantId, requestId])
+}
+
+model MarketplaceLedgerEntry {
+  id          String   @id @default(uuid())
+  eventId     String
+  tenantId    String   @db.Text
+  accountCode String   @db.Text
+  side        String   @db.Text
+  amount      BigInt
+  createdAt   DateTime @default(now())
+
+  event MarketplaceLedgerEvent @relation(fields: [eventId, tenantId], references: [id, tenantId], onDelete: Restrict)
+
+  @@index([tenantId, eventId])
+  @@index([tenantId, accountCode])
+}
+
+
+// Marketplace commission-policy foundation.
+// Policy approval and financial posting remain disabled.
+model MarketplaceCommissionPolicy {
+  id                  String    @id @default(uuid())
+  tenantId            String    @db.Text
+  version             Int
+  countryCode         String    @default("RW") @db.Text
+  currency            String    @default("RWF") @db.Text
+  commissionBase      String    @default("ITEM_SUBTOTAL") @db.Text
+  rateBps             Int
+  status              String    @default("DRAFT") @db.Text
+  effectiveFrom       DateTime?
+  approvedAt          DateTime?
+  approvedByPlatformUserId String?   @db.Text
+  createdAt           DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  approvedByPlatformUser PlatformUser? @relation(fields: [approvedByPlatformUserId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, version])
+  @@index([tenantId, status])
+}
+
+
+// STORVEX DB-01 — REVIEW ONLY
+// SQL controls remain authoritative for CHECK constraints,
+// conditional indexes, immutable guards, RLS and protected roles.
+// No finance activation or database migration is permitted.
+
+model MarketplacePaymentIntent {
+  id             String   @id @default(uuid()) @db.Text
+  tenantId       String   @db.Text
+  requestId      String   @db.Text
+  idempotencyKey String   @db.Text
+  countryCode    String   @default("RW") @db.Text
+  currency       String   @default("RWF") @db.Text
+  amount         BigInt
+  status         String   @default("CREATED") @db.Text
+  createdAt      DateTime @default(now()) @db.Timestamp(3)
+  updatedAt      DateTime @default(now()) @db.Timestamp(3)
+
+  request MarketplaceRequest @relation(fields: [requestId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
+  attempts MarketplacePaymentAttempt[]
+  verifiedTransactions MarketplaceVerifiedTransaction[]
+
+  @@unique([tenantId, idempotencyKey], map: "MPIntent_tenant_idempotency_key")
+  @@unique([id, tenantId], map: "MPIntent_id_tenant_key")
+  @@index([tenantId, requestId], map: "MPIntent_request_idx")
+}
+
+model MarketplacePaymentAttempt {
+  id                    String    @id @default(uuid()) @db.Text
+  tenantId              String    @db.Text
+  intentId              String    @db.Text
+  provider              String    @db.Text
+  checkoutReference     String    @unique(map: "MPAttempt_checkout_reference_unique") @db.Text
+  providerTransactionId String?   @db.Text
+  amount                BigInt
+  currency              String    @default("RWF") @db.Text
+  status                String    @default("CREATED") @db.Text
+  createdAt             DateTime  @default(now()) @db.Timestamp(3)
+  verifiedAt            DateTime? @db.Timestamp(3)
+
+  intent MarketplacePaymentIntent @relation(fields: [intentId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
+  verifiedTransactions MarketplaceVerifiedTransaction[]
+
+  @@unique([id, tenantId], map: "MPAttempt_id_tenant_key")
+  @@index([tenantId, intentId], map: "MPAttempt_intent_idx")
+}
+
+model MarketplaceVerifiedTransaction {
+  id                    String   @id @default(uuid()) @db.Text
+  tenantId              String   @db.Text
+  intentId              String   @db.Text
+  attemptId             String   @unique(map: "MPVerified_attempt_unique") @db.Text
+  provider              String   @db.Text
+  providerTransactionId String   @db.Text
+  amount                BigInt
+  currency              String   @default("RWF") @db.Text
+  verifiedAt            DateTime @db.Timestamp(3)
+  evidence              Json
+  createdAt             DateTime @default(now()) @db.Timestamp(3)
+
+  intent MarketplacePaymentIntent @relation(fields: [intentId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
+  attempt MarketplacePaymentAttempt @relation(fields: [attemptId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
+  refunds MarketplaceRefund[]
+  settlementItems MarketplaceSettlementItem[]
+
+  @@unique([provider, providerTransactionId], map: "MPVerified_provider_transaction_unique")
+  @@unique([id, tenantId], map: "MPVerified_id_tenant_key")
+  @@index([tenantId, intentId], map: "MPVerified_intent_idx")
+}
+
+model MarketplaceRefund {
+  id               String    @id @default(uuid()) @db.Text
+  tenantId         String    @db.Text
+  transactionId    String    @db.Text
+  refundReference  String    @unique(map: "MPRefund_reference_unique") @db.Text
+  amount           BigInt
+  currency         String    @default("RWF") @db.Text
+  status           String    @default("REQUESTED") @db.Text
+  reason           String?   @db.Text
+  providerRefundId String?   @db.Text
+  createdAt        DateTime  @default(now()) @db.Timestamp(3)
+  completedAt      DateTime? @db.Timestamp(3)
+
+  transaction MarketplaceVerifiedTransaction @relation(fields: [transactionId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([tenantId, transactionId], map: "MPRefund_transaction_idx")
+}
+
+model MarketplaceSettlement {
+  id                  String    @id @default(uuid()) @db.Text
+  tenantId            String    @db.Text
+  settlementReference String    @unique(map: "MPSettlement_reference_unique") @db.Text
+  currency            String    @default("RWF") @db.Text
+  amount              BigInt
+  status              String    @default("DRAFT") @db.Text
+  providerTransferId  String?   @db.Text
+  createdAt           DateTime  @default(now()) @db.Timestamp(3)
+  completedAt         DateTime? @db.Timestamp(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  items MarketplaceSettlementItem[]
+
+  @@unique([id, tenantId], map: "MPSettlement_id_tenant_key")
+  @@index([tenantId, status], map: "MPSettlement_tenant_status_idx")
+}
+
+model MarketplaceSettlementItem {
+  id            String @id @default(uuid()) @db.Text
+  tenantId      String @db.Text
+  settlementId  String @db.Text
+  transactionId String @db.Text
+  amount        BigInt
+
+  settlement MarketplaceSettlement @relation(fields: [settlementId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
+  transaction MarketplaceVerifiedTransaction @relation(fields: [transactionId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([settlementId, transactionId], map: "MPSettlementItem_once")
+  @@index([tenantId, settlementId], map: "MPSettlementItem_tenant_idx")
+}
+
+model MarketplaceReconciliation {
+  id             String   @id @default(uuid()) @db.Text
+  tenantId       String   @db.Text
+  provider       String   @db.Text
+  reference      String   @db.Text
+  currency       String   @default("RWF") @db.Text
+  expectedAmount BigInt
+  verifiedAmount BigInt?
+  status         String   @default("PENDING") @db.Text
+  evidence       Json?
+  createdAt      DateTime @default(now()) @db.Timestamp(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([tenantId, provider, reference], map: "MPReconciliation_reference_unique")
 }
