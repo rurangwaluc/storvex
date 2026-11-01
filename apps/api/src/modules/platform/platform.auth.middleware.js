@@ -22,6 +22,27 @@ function getBearerToken(req) {
   return null;
 }
 
+/*
+ * Optional migration verifier supplied by trusted server startup.
+ * No environment-driven automatic activation.
+ * Commission approval must use its separate RS256-only authority.
+ */
+let migrationVerifier = null;
+
+function configurePlatformAuthMigration(verifier) {
+  if (
+    verifier !== null &&
+    (
+      typeof verifier !== "object" ||
+      typeof verifier.verify !== "function"
+    )
+  ) {
+    throw new TypeError("PLATFORM_AUTH_MIGRATION_CONFIG_INVALID");
+  }
+
+  migrationVerifier = verifier;
+}
+
 async function requirePlatformAuth(req, res, next) {
   try {
     const secret = getPlatformJwtSecret();
@@ -45,9 +66,31 @@ async function requirePlatformAuth(req, res, next) {
     let decoded;
 
     try {
-      decoded = jwt.verify(token, secret, {
-        algorithms: ["HS256"],
-      });
+      if (migrationVerifier) {
+        const verified = migrationVerifier.verify(token);
+
+        if (
+          !verified ||
+          typeof verified.platformUserId !== "string" ||
+          !/^[A-Za-z0-9_-]{1,64}$/.test(verified.platformUserId) ||
+          !["RS256", "LEGACY_HS256"].includes(
+            verified.credentialVersion
+          )
+        ) {
+          throw new Error("PLATFORM_TOKEN_INVALID");
+        }
+
+        decoded = {
+          sub: verified.platformUserId,
+          userId: verified.platformUserId,
+          scope: "PLATFORM",
+          tokenType: "PLATFORM_ACCESS",
+        };
+      } else {
+        decoded = jwt.verify(token, secret, {
+          algorithms: ["HS256"],
+        });
+      }
     } catch {
       return res.status(401).json({
         message: "Invalid or expired platform token",
@@ -132,4 +175,5 @@ module.exports = {
   requirePlatformAuth,
   authenticatePlatform: requirePlatformAuth,
   requirePlatformRole,
+  configurePlatformAuthMigration,
 };
