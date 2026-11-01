@@ -40,6 +40,10 @@ function validateRuntimeCredentials(role, environment) {
     "DATABASE_URL",
     "DIRECT_URL",
     "SHADOW_DATABASE_URL",
+    "REDIS_URL",
+    "FLUTTERWAVE_SECRET_KEY",
+    "FLUTTERWAVE_ENCRYPTION_KEY",
+    "RESEND_API_KEY",
   ]);
 
   for (const name of sensitiveNames) {

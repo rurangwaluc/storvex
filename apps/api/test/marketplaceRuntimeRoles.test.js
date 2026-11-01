@@ -97,3 +97,25 @@ test("unknown runtime role is rejected", () => {
     validateRuntimeCredentials("unknown-role", {})
   );
 });
+
+test("isolated marketplace services reject unrelated service secrets", () => {
+  const base = {
+    PLATFORM_JWT_PUBLIC_KEYS: "synthetic-public-keys",
+    MARKETPLACE_APPROVAL_PROOF_KEY: "synthetic-proof-key",
+  };
+
+  for (const secret of [
+    "REDIS_URL",
+    "FLUTTERWAVE_SECRET_KEY",
+    "FLUTTERWAVE_ENCRYPTION_KEY",
+    "RESEND_API_KEY",
+  ]) {
+    assert.throws(() => validateRuntimeCredentials(
+      ROLES.PROOF_AUTHORITY,
+      {
+        ...base,
+        [secret]: "synthetic-value",
+      }
+    ));
+  }
+});
