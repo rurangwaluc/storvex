@@ -3043,6 +3043,7 @@ model MarketplaceCommissionPolicy {
   commissionBase      String    @default("ITEM_SUBTOTAL") @db.Text
   rateBps             Int
   status              String    @default("DRAFT") @db.Text
+  cancelledAt         DateTime?
   effectiveFrom       DateTime?
   approvedAt          DateTime?
   approvedByPlatformUserId String?   @db.Text

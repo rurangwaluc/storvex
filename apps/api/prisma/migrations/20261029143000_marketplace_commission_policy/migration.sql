@@ -12,6 +12,7 @@ CREATE TABLE public."MarketplaceCommissionPolicy" (
   "commissionBase" TEXT NOT NULL DEFAULT 'ITEM_SUBTOTAL',
   "rateBps" INTEGER NOT NULL,
   "status" TEXT NOT NULL DEFAULT 'DRAFT',
+  "cancelledAt" TIMESTAMP(3),
   "effectiveFrom" TIMESTAMP(3),
   "approvedAt" TIMESTAMP(3),
   "approvedByPlatformUserId" TEXT,
@@ -33,7 +34,7 @@ CREATE TABLE public."MarketplaceCommissionPolicy" (
     CHECK ("commissionBase" = 'ITEM_SUBTOTAL'),
 
   CONSTRAINT "MarketplaceCommissionPolicy_status_check"
-    CHECK ("status" IN ('DRAFT', 'APPROVED')),
+    CHECK ("status" IN ('DRAFT', 'APPROVED', 'CANCELLED')),
 
   CONSTRAINT "MarketplaceCommissionPolicy_approval_check"
     CHECK (
@@ -42,6 +43,15 @@ CREATE TABLE public."MarketplaceCommissionPolicy" (
         AND "approvedAt" IS NULL
         AND "approvedByPlatformUserId" IS NULL
         AND "effectiveFrom" IS NULL
+        AND "cancelledAt" IS NULL
+      )
+      OR
+      (
+        "status" = 'CANCELLED'
+        AND "approvedAt" IS NULL
+        AND "approvedByPlatformUserId" IS NULL
+        AND "effectiveFrom" IS NULL
+        AND "cancelledAt" IS NOT NULL
       )
       OR
       (
@@ -50,6 +60,7 @@ CREATE TABLE public."MarketplaceCommissionPolicy" (
         AND "approvedByPlatformUserId" IS NOT NULL
         AND "effectiveFrom" IS NOT NULL
         AND "effectiveFrom" >= "approvedAt"
+        AND "cancelledAt" IS NULL
       )
     )
 );
@@ -89,10 +100,37 @@ LANGUAGE plpgsql
 SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
-  IF TG_OP <> 'INSERT' THEN
+  IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION
-      'Commission policies cannot be modified or deleted'
+      'Commission policies cannot be deleted'
       USING ERRCODE = '23514';
+  END IF;
+
+  IF TG_OP = 'UPDATE' THEN
+    IF current_user <> 'storvex_marketplace_policy_owner'
+       OR OLD."status" <> 'DRAFT'
+       OR NEW."status" <> 'CANCELLED'
+       OR NEW."cancelledAt" IS NULL
+       OR NEW."cancelledAt" < OLD."createdAt"
+       OR NEW."id" IS DISTINCT FROM OLD."id"
+       OR NEW."tenantId" IS DISTINCT FROM OLD."tenantId"
+       OR NEW."version" IS DISTINCT FROM OLD."version"
+       OR NEW."countryCode" IS DISTINCT FROM OLD."countryCode"
+       OR NEW."currency" IS DISTINCT FROM OLD."currency"
+       OR NEW."commissionBase" IS DISTINCT FROM OLD."commissionBase"
+       OR NEW."rateBps" IS DISTINCT FROM OLD."rateBps"
+       OR NEW."createdAt" IS DISTINCT FROM OLD."createdAt"
+       OR NEW."effectiveFrom" IS DISTINCT FROM OLD."effectiveFrom"
+       OR NEW."approvedAt" IS DISTINCT FROM OLD."approvedAt"
+       OR NEW."approvedByPlatformUserId"
+          IS DISTINCT FROM OLD."approvedByPlatformUserId"
+    THEN
+      RAISE EXCEPTION
+        'Commission policy cancellation forbidden'
+        USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
   END IF;
 
   IF NEW."status" <> 'DRAFT' THEN

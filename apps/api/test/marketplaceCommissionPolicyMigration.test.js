@@ -55,7 +55,15 @@ test("approval remains disabled", () => {
 });
 
 test("existing policy mutation is prohibited", () => {
-  assert.match(sql, /IF TG_OP <> 'INSERT' THEN/);
+  assert.match(sql, /IF TG_OP = 'DELETE' THEN/);
+  assert.match(sql, /IF TG_OP = 'UPDATE' THEN/);
+  assert.match(sql, /OLD\."status" <> 'DRAFT'/);
+  assert.match(sql, /NEW\."status" <> 'CANCELLED'/);
+  assert.match(sql, /NEW\."cancelledAt" IS NULL/);
+  assert.match(sql, /current_user <> 'storvex_marketplace_policy_owner'/);
+  assert.match(sql, /NEW\."rateBps" IS DISTINCT FROM OLD\."rateBps"/);
+  assert.match(sql, /NEW\."tenantId" IS DISTINCT FROM OLD\."tenantId"/);
+  assert.match(sql, /IF NEW\."status" <> 'DRAFT' THEN/);
   assert.match(sql, /BEFORE INSERT OR UPDATE OR DELETE/);
 });
 
