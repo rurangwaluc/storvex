@@ -279,3 +279,13 @@ BEFORE INSERT OR UPDATE OR DELETE
 ON public."MarketplaceLedgerEntry"
 FOR EACH ROW
 EXECUTE FUNCTION public."marketplaceLedgerEntryGuard"();
+
+-- DB-06: PostgreSQL functions grant EXECUTE to PUBLIC by default.
+-- Trigger guards must not be directly executable by app roles.
+REVOKE ALL ON FUNCTION
+  public."marketplaceLedgerEventGuard"()
+FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION
+  public."marketplaceLedgerEntryGuard"()
+FROM PUBLIC;
