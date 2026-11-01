@@ -63,6 +63,51 @@ function createCommissionProofAuthorityRuntime({
     return Object.freeze({
       issueApprovalProof: input =>
         authority.issueApprovalProof(input),
+
+      async issueAuthenticatedApprovalProof({
+        request,
+        payload,
+        authenticator,
+      } = {}) {
+        if (
+          !authenticator ||
+          typeof authenticator.verify !== "function" ||
+          !request ||
+          !payload ||
+          typeof payload !== "object" ||
+          Array.isArray(payload)
+        ) {
+          throw new Error("MARKETPLACE_PROOF_REQUEST_DENIED");
+        }
+
+        const {
+          createHash,
+        } = require("node:crypto");
+
+        const digest = createHash("sha256")
+          .update(JSON.stringify(payload))
+          .digest("hex");
+
+        if (
+          request.payloadDigest !== digest ||
+          request.operation !== "issue-approval-proof"
+        ) {
+          throw new Error("MARKETPLACE_PROOF_REQUEST_DENIED");
+        }
+
+        const verified = await authenticator.verify(request);
+
+        if (
+          verified.authenticated !== true ||
+          verified.operation !== "issue-approval-proof" ||
+          verified.payloadDigest !== digest
+        ) {
+          throw new Error("MARKETPLACE_PROOF_REQUEST_DENIED");
+        }
+
+        return authority.issueApprovalProof(payload);
+      },
+
       financialOperationsEnabled: false,
     });
   } finally {
