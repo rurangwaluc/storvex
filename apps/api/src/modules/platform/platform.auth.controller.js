@@ -41,7 +41,31 @@ function publicPlatformUser(user) {
   };
 }
 
+/*
+ * Trusted-startup migration hook.
+ * Disabled by default; never activated from request data.
+ */
+let migrationIssuer = null;
+
+function configurePlatformTokenIssuance(issuer) {
+  if (
+    issuer !== null &&
+    (
+      typeof issuer !== "object" ||
+      typeof issuer.sign !== "function"
+    )
+  ) {
+    throw new TypeError("PLATFORM_ISSUER_CONFIG_INVALID");
+  }
+
+  migrationIssuer = issuer;
+}
+
 function signPlatformToken(user) {
+  if (migrationIssuer) {
+    return migrationIssuer.sign(user);
+  }
+
   const secret = getJwtSecret();
 
   if (!secret) {
@@ -225,4 +249,5 @@ async function platformMe(req, res) {
 module.exports = {
   platformLogin,
   platformMe,
+  configurePlatformTokenIssuance,
 };
