@@ -15,6 +15,7 @@ const {
 function createCommissionFinancialExecutorService({
   runtime,
   signingKey,
+  verificationKeys,
   nonceDirectory,
   socketPath,
   now,
@@ -41,6 +42,7 @@ function createCommissionFinancialExecutorService({
   const authenticator =
     createMarketplaceServiceAuthentication({
       signingKey,
+      verificationKeys,
       sender: "proof-authority",
       receiver: "financial-executor",
       consumeNonce: input =>
@@ -73,6 +75,7 @@ function createRestrictedCommissionFinancialExecutorService({
   applicationUrl,
   PrismaClientClass,
   signingKey,
+  verificationKeys,
   nonceDirectory,
   socketPath,
   now,
@@ -116,6 +119,7 @@ function createRestrictedCommissionFinancialExecutorService({
     service = createCommissionFinancialExecutorService({
       runtime,
       signingKey,
+      verificationKeys,
       nonceDirectory,
       socketPath,
       now,
