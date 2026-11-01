@@ -1,6 +1,9 @@
 "use strict";
 
 const { spawn } = require("node:child_process");
+const {
+  superviseChild,
+} = require("./commissionExecutorProcessLifecycle");
 
 const {
   createExecutorLaunchEnvironment,
@@ -35,29 +38,12 @@ function launchExecutor(input, options = {}) {
     windowsHide: true,
   });
 
-  let settled = false;
-
-  const completed = new Promise(resolve => {
-    child.once("error", () => {
-      settled = true;
-      resolve({ status: "failed" });
-    });
-
-    child.once("exit", () => {
-      if (settled) return;
-      settled = true;
-      resolve({ status: "exited" });
-    });
-  });
+  const lifecycle = superviseChild(child);
 
   return Object.freeze({
     pid: child.pid ?? null,
-    completed,
-    stop() {
-      if (!settled && child.pid) {
-        child.kill("SIGTERM");
-      }
-    },
+    completed: lifecycle.completed,
+    stop: lifecycle.stop,
   });
 }
 
