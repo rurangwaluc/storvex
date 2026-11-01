@@ -63,6 +63,11 @@ const {
   createCommissionFinancialExecutorRuntime,
 } = require("./commissionFinancialExecutorRuntime");
 
+const {
+  ROLES,
+  validateRuntimeCredentials,
+} = require("./marketplaceRuntimeRoles");
+
 function createRestrictedCommissionFinancialExecutorService({
   environment,
   applicationUrl,
@@ -88,6 +93,10 @@ function createRestrictedCommissionFinancialExecutorService({
       "MARKETPLACE_RESTRICTED_EXECUTOR_CONFIG_DENIED"
     );
   }
+
+  // Fail closed BEFORE constructing a database client. Otherwise a
+  // forbidden credential could coexist with an initialized DB pool.
+  validateRuntimeCredentials(ROLES.FINANCIAL_EXECUTOR, environment);
 
   const provider = createMarketplaceCommissionApprovalProvider({
     financialUrl: environment.MARKETPLACE_FINANCIAL_DATABASE_URL,

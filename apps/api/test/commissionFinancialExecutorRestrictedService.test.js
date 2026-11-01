@@ -97,8 +97,10 @@ test("restricted service rejects unrelated signing secrets", t => {
   t.after(() => f.cleanup());
 
   let disconnected = 0;
+  let constructed = 0;
 
   class PrismaClientClass {
+    constructor() { constructed += 1; }
     async $transaction() {}
 
     async $disconnect() {
@@ -120,6 +122,9 @@ test("restricted service rejects unrelated signing secrets", t => {
     }),
     /STORVEX_RUNTIME_CREDENTIAL_ISOLATION_FAILED/
   );
+
+  assert.equal(constructed, 0);
+  assert.equal(disconnected, 0);
 });
 
 test("private service starts without mounting public API", async t => {
