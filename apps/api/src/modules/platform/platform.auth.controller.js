@@ -18,15 +18,12 @@ function cleanString(value) {
   return s || "";
 }
 
+const {
+  getPlatformLegacyJwtSecret,
+} = require("./platformLegacyJwtSecret");
+
 function getJwtSecret() {
-  return (
-    process.env.PLATFORM_JWT_SECRET ||
-    process.env.JWT_SECRET ||
-    process.env.ACCESS_TOKEN_SECRET ||
-    process.env.AUTH_SECRET ||
-    process.env.BETTER_AUTH_SECRET ||
-    null
-  );
+  return getPlatformLegacyJwtSecret();
 }
 
 function publicPlatformUser(user) {

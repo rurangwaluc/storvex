@@ -1,14 +1,12 @@
 const jwt = require("jsonwebtoken");
 const prisma = require("../../config/database");
 
+const {
+  getPlatformLegacyJwtSecret,
+} = require("./platformLegacyJwtSecret");
+
 function getPlatformJwtSecret() {
-  return (
-    process.env.PLATFORM_JWT_SECRET ||
-    process.env.JWT_SECRET ||
-    process.env.ACCESS_TOKEN_SECRET ||
-    process.env.AUTH_SECRET ||
-    null
-  );
+  return getPlatformLegacyJwtSecret();
 }
 
 function getBearerToken(req) {
@@ -47,7 +45,9 @@ async function requirePlatformAuth(req, res, next) {
     let decoded;
 
     try {
-      decoded = jwt.verify(token, secret);
+      decoded = jwt.verify(token, secret, {
+        algorithms: ["HS256"],
+      });
     } catch {
       return res.status(401).json({
         message: "Invalid or expired platform token",
