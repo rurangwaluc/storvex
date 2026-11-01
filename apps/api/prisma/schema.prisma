@@ -3151,6 +3151,7 @@ model MarketplaceSettlement {
   id                  String    @id @default(uuid()) @db.Text
   tenantId            String    @db.Text
   settlementReference String    @unique(map: "MPSettlement_reference_unique") @db.Text
+  idempotencyKey      String    @db.Text
   currency            String    @default("RWF") @db.Text
   amount              BigInt
   status              String    @default("DRAFT") @db.Text
@@ -3162,6 +3163,7 @@ model MarketplaceSettlement {
   items MarketplaceSettlementItem[]
 
   @@unique([id, tenantId], map: "MPSettlement_id_tenant_key")
+  @@unique([tenantId, idempotencyKey], map: "MPSettlement_tenant_idempotency_key")
   @@index([tenantId, status], map: "MPSettlement_tenant_status_idx")
 }
 

@@ -197,6 +197,7 @@ CREATE TABLE public."MarketplaceSettlement" (
   "id" TEXT PRIMARY KEY,
   "tenantId" TEXT NOT NULL,
   "settlementReference" TEXT NOT NULL,
+  "idempotencyKey" TEXT NOT NULL,
   "currency" TEXT NOT NULL DEFAULT 'RWF',
   "amount" BIGINT NOT NULL,
   "status" TEXT NOT NULL DEFAULT 'DRAFT',
@@ -227,6 +228,13 @@ ON public."MarketplaceSettlement"("settlementReference");
 
 CREATE UNIQUE INDEX "MPSettlement_id_tenant_key"
 ON public."MarketplaceSettlement"("id", "tenantId");
+
+CREATE UNIQUE INDEX "MPSettlement_tenant_idempotency_key"
+ON public."MarketplaceSettlement"("tenantId", "idempotencyKey");
+
+CREATE UNIQUE INDEX "MPSettlement_provider_transfer_unique"
+ON public."MarketplaceSettlement"("providerTransferId")
+WHERE "providerTransferId" IS NOT NULL;
 
 CREATE INDEX "MPSettlement_tenant_status_idx"
 ON public."MarketplaceSettlement"("tenantId", "status");
@@ -569,3 +577,153 @@ EXECUTE FUNCTION public."marketplaceVerifiedTransactionConsistencyGuard"();
 REVOKE ALL ON FUNCTION
   public."marketplaceVerifiedTransactionConsistencyGuard"()
 FROM PUBLIC;
+
+
+-- DB-05: settlement and reconciliation integrity.
+-- Source-only until isolated database acceptance.
+-- No payout execution privileges are granted.
+
+ALTER TABLE public."MarketplaceSettlement"
+ADD CONSTRAINT "MPSettlement_idempotency_nonempty"
+CHECK (
+  length(btrim("idempotencyKey")) > 0
+);
+
+
+ALTER TABLE public."MarketplaceSettlement"
+ADD CONSTRAINT "MPSettlement_state_check"
+CHECK ("status" IN (
+  'DRAFT', 'APPROVED', 'PROCESSING', 'COMPLETED',
+  'FAILED', 'CANCELLED'
+));
+
+ALTER TABLE public."MarketplaceReconciliation"
+ADD CONSTRAINT "MPReconciliation_amount_nonnegative"
+CHECK (
+  "expectedAmount" >= 0
+  AND (
+    "verifiedAmount" IS NULL
+    OR "verifiedAmount" >= 0
+  )
+);
+
+CREATE FUNCTION public."mpSettlementIdentityGuard"()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, pg_temp
+AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Settlement cannot be deleted'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW."id" IS DISTINCT FROM OLD."id"
+       OR NEW."tenantId" IS DISTINCT FROM OLD."tenantId"
+       OR NEW."settlementReference" IS DISTINCT FROM OLD."settlementReference"
+       OR NEW."idempotencyKey" IS DISTINCT FROM OLD."idempotencyKey"
+       OR NEW."currency" IS DISTINCT FROM OLD."currency"
+       OR NEW."amount" IS DISTINCT FROM OLD."amount"
+       OR NEW."createdAt" IS DISTINCT FROM OLD."createdAt"
+    THEN
+      RAISE EXCEPTION 'Settlement identity is immutable'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF OLD."status" IN ('COMPLETED', 'FAILED', 'CANCELLED')
+       AND NEW."status" IS DISTINCT FROM OLD."status"
+    THEN
+      RAISE EXCEPTION 'Terminal settlement cannot reopen'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF OLD."providerTransferId" IS NOT NULL
+       AND NEW."providerTransferId"
+           IS DISTINCT FROM OLD."providerTransferId"
+    THEN
+      RAISE EXCEPTION 'Provider transfer identity is immutable'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW."status" IS DISTINCT FROM OLD."status"
+       AND NOT (
+         (OLD."status" = 'DRAFT'
+          AND NEW."status" = 'CANCELLED')
+         OR
+         (OLD."status" = 'APPROVED'
+          AND NEW."status" IN ('PROCESSING', 'CANCELLED'))
+         OR
+         (OLD."status" = 'PROCESSING'
+          AND NEW."status" IN ('COMPLETED', 'FAILED'))
+       )
+    THEN
+      RAISE EXCEPTION 'Settlement transition denied'
+        USING ERRCODE = '23514';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "mpSettlementIdentityGuardTrigger"
+BEFORE UPDATE OR DELETE
+ON public."MarketplaceSettlement"
+FOR EACH ROW
+EXECUTE FUNCTION public."mpSettlementIdentityGuard"();
+
+REVOKE ALL ON FUNCTION
+public."mpSettlementIdentityGuard"() FROM PUBLIC;
+
+CREATE FUNCTION public."mpReconciliationIdentityGuard"()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, pg_temp
+AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Reconciliation evidence cannot be deleted'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF TG_OP = 'UPDATE' AND (
+    NEW."id" IS DISTINCT FROM OLD."id"
+    OR NEW."tenantId" IS DISTINCT FROM OLD."tenantId"
+    OR NEW."provider" IS DISTINCT FROM OLD."provider"
+    OR NEW."reference" IS DISTINCT FROM OLD."reference"
+    OR NEW."currency" IS DISTINCT FROM OLD."currency"
+    OR NEW."expectedAmount" IS DISTINCT FROM OLD."expectedAmount"
+    OR NEW."createdAt" IS DISTINCT FROM OLD."createdAt"
+  ) THEN
+    RAISE EXCEPTION 'Reconciliation identity is immutable'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF TG_OP = 'UPDATE'
+     AND OLD."status" <> 'PENDING'
+     AND (
+       NEW."status" IS DISTINCT FROM OLD."status"
+       OR NEW."verifiedAmount" IS DISTINCT FROM OLD."verifiedAmount"
+       OR NEW."evidence" IS DISTINCT FROM OLD."evidence"
+     )
+  THEN
+    RAISE EXCEPTION 'Final reconciliation cannot change'
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "mpReconciliationIdentityGuardTrigger"
+BEFORE UPDATE OR DELETE
+ON public."MarketplaceReconciliation"
+FOR EACH ROW
+EXECUTE FUNCTION public."mpReconciliationIdentityGuard"();
+
+REVOKE ALL ON FUNCTION
+public."mpReconciliationIdentityGuard"() FROM PUBLIC;
+
+-- No INSERT/UPDATE/DELETE granted to application roles.
+-- No payout, transfer, refund or ledger posting activated.
