@@ -5,7 +5,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
-const { spawn, spawnSync } = require("node:child_process");
+const { spawnSync } = require("node:child_process");
+const { launchExecutor } = require(
+  "../src/isolated/commissionExecutorProcessSupervisor"
+);
 const { randomBytes, createHash } = require("node:crypto");
 const { createApprovalProofV2 } = require("../src/modules/marketplace/marketplaceCommissionApprovalProofV2");
 const { createMarketplaceServiceAuthentication } = require("../src/isolated/marketplaceServiceAuthentication");
@@ -63,15 +66,21 @@ function signedRequest(signer, policyId, tenant = tenantId) {
   return { request: signer.sign({ operation: "execute-approval", payloadDigest: digest }), payload };
 }
 async function awaitSocket(socketPath, worker) {
+  let finished = false;
+  worker.completed.then(() => { finished = true; });
+
   for (let i = 0; i < 150; i++) {
-    if (worker.exitCode !== null) throw new Error("ISOLATED_WORKER_EXITED_BEFORE_READY");
+    if (finished) {
+      throw new Error("ISOLATED_WORKER_EXITED_BEFORE_READY");
+    }
     if (fs.existsSync(socketPath)) return;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
+
   throw new Error("ISOLATED_WORKER_SOCKET_NOT_READY");
 }
 
-test("actual isolated Node worker → Prisma TLS verify-full → restricted V2 PostgreSQL", { timeout: 90000 }, async () => {
+test("supervised isolated Node worker → Prisma TLS verify-full → restricted V2 PostgreSQL", { timeout: 90000 }, async () => {
   const setup = `
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 CREATE ROLE storvex_marketplace_policy_owner NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
@@ -99,22 +108,14 @@ GRANT EXECUTE ON FUNCTION public."marketplaceApproveCommissionPolicyWithProofV2"
   const socketPath = path.join(socketDir, "executor.sock");
   const databaseUrl = `postgresql://${role}:${password}@localhost:${port}/${database}?sslmode=verify-full`;
   const applicationUrl = `postgresql://ordinary_identity:unused@localhost:${port}/${database}`;
-  const workerPath = path.resolve("apps/api/src/isolated/commissionFinancialExecutorWorker.js");
-  const worker = spawn(process.execPath, [workerPath], {
-    cwd: root,
-    env: {
-      PATH: process.env.PATH, HOME: root, NODE_ENV: "test",
-      PGSSLROOTCERT: path.join(root, "server.crt"),
-      STORVEX_EXECUTOR_ENABLED: "local-test-only",
-      MARKETPLACE_FINANCIAL_DATABASE_URL: databaseUrl,
-      STORVEX_APPLICATION_DB_IDENTITY: applicationUrl,
-      STORVEX_EXECUTOR_SOCKET: socketPath,
-      STORVEX_EXECUTOR_NONCE_DIR: nonceDir,
-      STORVEX_EXECUTOR_SERVICE_KEY: serviceKey.toString("base64"),
-    }, stdio: ["ignore", "ignore", "pipe"],
+  const worker = launchExecutor({
+    PGSSLROOTCERT: path.join(root, "server.crt"),
+    MARKETPLACE_FINANCIAL_DATABASE_URL: databaseUrl,
+    STORVEX_APPLICATION_DB_IDENTITY: applicationUrl,
+    STORVEX_EXECUTOR_SOCKET: socketPath,
+    STORVEX_EXECUTOR_NONCE_DIR: nonceDir,
+    STORVEX_EXECUTOR_SERVICE_KEY: serviceKey.toString("base64"),
   });
-  let stderr = "";
-  worker.stderr.on("data", data => { stderr += data.toString().slice(0, 2048); });
   try {
     await awaitSocket(socketPath, worker);
     const signer = createMarketplaceServiceAuthentication({ signingKey: serviceKey,
@@ -131,19 +132,22 @@ GRANT EXECUTE ON FUNCTION public."marketplaceApproveCommissionPolicyWithProofV2"
     const good = signedRequest(signer, "policy-worker-ok");
     const success = await post(socketPath, good);
     assert.equal(success.status, 200,
-      `Actual Prisma/TLS restricted execution failed (${success.status}); worker ${stderr.trim()}`);
+      `Supervised Prisma/TLS restricted execution failed (${success.status})`);
     assert.equal(JSON.parse(success.data).approvalRecorded, true);
     assert.equal((await post(socketPath, good)).status, 403, "replay succeeded");
     assert.equal(psql(`SELECT p."status", (SELECT count(*) FROM public."MarketplaceCommissionApprovalAudit" a WHERE a."policyId"=p."id") FROM public."MarketplaceCommissionPolicy" p WHERE p."id"='policy-worker-ok';`), "APPROVED|1");
     assert.equal(psql(`SELECT "status" FROM public."MarketplaceCommissionPolicy" WHERE "id"='policy-worker-revoked';`), "DRAFT");
   } finally {
-    if (worker.exitCode === null) {
-      worker.kill("SIGTERM");
-      await Promise.race([
-        new Promise(resolve => worker.once("exit", resolve)),
-        new Promise(resolve => setTimeout(resolve, 3000)),
-      ]);
-      if (worker.exitCode === null) worker.kill("SIGKILL");
-    }
+    const result = await worker.stop();
+    assert.equal(
+      result.status,
+      "exited",
+      "Supervised worker termination was not confirmed"
+    );
+    assert.equal(
+      fs.existsSync(socketPath),
+      false,
+      "Private socket remained after shutdown"
+    );
   }
 });

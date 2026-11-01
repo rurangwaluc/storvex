@@ -14,6 +14,7 @@ const REQUIRED = Object.freeze([
 
 const OPTIONAL = Object.freeze([
   "STORVEX_EXECUTOR_PREVIOUS_SERVICE_KEY",
+  "PGSSLROOTCERT",
 ]);
 
 const ALLOWED = new Set([...REQUIRED, ...OPTIONAL]);
@@ -49,6 +50,36 @@ function createExecutorLaunchEnvironment(input) {
   for (const key of OPTIONAL) {
     if (input[key] !== undefined) {
       environment[key] = input[key];
+    }
+  }
+
+  if (environment.PGSSLROOTCERT !== undefined) {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const certificate = environment.PGSSLROOTCERT;
+
+    if (
+      typeof certificate !== "string" ||
+      !path.isAbsolute(certificate)
+    ) {
+      throw new Error("MARKETPLACE_LAUNCH_CONFIG_DENIED");
+    }
+
+    let stats;
+    try {
+      stats = fs.lstatSync(certificate);
+    } catch {
+      throw new Error("MARKETPLACE_LAUNCH_CONFIG_DENIED");
+    }
+
+    if (
+      !stats.isFile() ||
+      stats.isSymbolicLink() ||
+      stats.size < 1 ||
+      stats.size > 1024 * 1024 ||
+      (stats.mode & 0o022) !== 0
+    ) {
+      throw new Error("MARKETPLACE_LAUNCH_CONFIG_DENIED");
     }
   }
 
