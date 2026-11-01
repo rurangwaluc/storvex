@@ -8,6 +8,11 @@
 -- No existing tables are altered.
 -- No provider transactions, posting or payouts.
 
+-- Required by tenant-scoped payment intent foreign keys.
+-- Unique index also rejects duplicate request ownership identities.
+CREATE UNIQUE INDEX "MPRequest_id_tenant_key"
+ON public."MarketplaceRequest"("id", "tenantId");
+
 CREATE TABLE public."MarketplacePaymentIntent" (
   "id" TEXT PRIMARY KEY,
   "tenantId" TEXT NOT NULL,
@@ -91,6 +96,10 @@ WHERE "providerTransactionId" IS NOT NULL;
 CREATE UNIQUE INDEX "MPAttempt_id_tenant_key"
 ON public."MarketplacePaymentAttempt"("id", "tenantId");
 
+CREATE UNIQUE INDEX "MPAttempt_id_tenant_intent_key"
+ON public."MarketplacePaymentAttempt"
+("id", "tenantId", "intentId");
+
 CREATE INDEX "MPAttempt_intent_idx"
 ON public."MarketplacePaymentAttempt"("tenantId", "intentId");
 
@@ -120,8 +129,8 @@ CREATE TABLE public."MarketplaceVerifiedTransaction" (
     ON DELETE RESTRICT,
 
   CONSTRAINT "MPVerified_attempt_fkey"
-    FOREIGN KEY ("attemptId", "tenantId")
-    REFERENCES public."MarketplacePaymentAttempt"("id", "tenantId")
+    FOREIGN KEY ("attemptId", "tenantId", "intentId")
+    REFERENCES public."MarketplacePaymentAttempt"("id", "tenantId", "intentId")
     ON DELETE RESTRICT
 );
 
@@ -134,6 +143,9 @@ ON public."MarketplaceVerifiedTransaction"
 
 CREATE UNIQUE INDEX "MPVerified_id_tenant_key"
 ON public."MarketplaceVerifiedTransaction"("id", "tenantId");
+
+CREATE UNIQUE INDEX "MPVerified_intent_once"
+ON public."MarketplaceVerifiedTransaction"("intentId");
 
 CREATE INDEX "MPVerified_intent_idx"
 ON public."MarketplaceVerifiedTransaction"("tenantId", "intentId");
@@ -336,3 +348,224 @@ ALTER TABLE public."MarketplaceReconciliation"
 -- No permissive RLS policies.
 -- No application grants.
 -- No financial operations enabled.
+
+
+-- STORVEX / DB-03K: payment transition protection
+-- Source-only draft. No financial privileges are granted.
+
+CREATE FUNCTION public."marketplacePaymentIntentTransitionGuard"()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF ROW(
+    OLD."id",
+    OLD."tenantId",
+    OLD."requestId",
+    OLD."idempotencyKey",
+    OLD."countryCode",
+    OLD."currency",
+    OLD."amount",
+    OLD."createdAt"
+  ) IS DISTINCT FROM ROW(
+    NEW."id",
+    NEW."tenantId",
+    NEW."requestId",
+    NEW."idempotencyKey",
+    NEW."countryCode",
+    NEW."currency",
+    NEW."amount",
+    NEW."createdAt"
+  ) THEN
+    RAISE EXCEPTION 'MARKETPLACE_PAYMENT_INTENT_IDENTITY_IMMUTABLE';
+  END IF;
+
+  IF OLD."status" IS DISTINCT FROM NEW."status" THEN
+    IF NOT (
+      (OLD."status" = 'CREATED'
+       AND NEW."status" IN ('PROCESSING', 'CANCELLED', 'EXPIRED'))
+      OR
+      (OLD."status" = 'PROCESSING'
+       AND NEW."status" IN ('PAID', 'FAILED', 'EXPIRED'))
+    ) THEN
+      RAISE EXCEPTION 'MARKETPLACE_PAYMENT_INTENT_TRANSITION_DENIED';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "MPIntent_transition_guard"
+BEFORE UPDATE ON public."MarketplacePaymentIntent"
+FOR EACH ROW
+EXECUTE FUNCTION public."marketplacePaymentIntentTransitionGuard"();
+
+
+CREATE FUNCTION public."marketplacePaymentAttemptTransitionGuard"()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF ROW(
+    OLD."id",
+    OLD."tenantId",
+    OLD."intentId",
+    OLD."provider",
+    OLD."checkoutReference",
+    OLD."amount",
+    OLD."currency",
+    OLD."createdAt"
+  ) IS DISTINCT FROM ROW(
+    NEW."id",
+    NEW."tenantId",
+    NEW."intentId",
+    NEW."provider",
+    NEW."checkoutReference",
+    NEW."amount",
+    NEW."currency",
+    NEW."createdAt"
+  ) THEN
+    RAISE EXCEPTION 'MARKETPLACE_PAYMENT_ATTEMPT_IDENTITY_IMMUTABLE';
+  END IF;
+
+  IF OLD."providerTransactionId" IS NOT NULL
+     AND OLD."providerTransactionId"
+         IS DISTINCT FROM NEW."providerTransactionId" THEN
+    RAISE EXCEPTION 'MARKETPLACE_PROVIDER_TRANSACTION_IMMUTABLE';
+  END IF;
+
+  IF OLD."status" IS DISTINCT FROM NEW."status" THEN
+    IF NOT (
+      (OLD."status" = 'CREATED'
+       AND NEW."status" IN ('PENDING', 'FAILED', 'EXPIRED'))
+      OR
+      (OLD."status" = 'PENDING'
+       AND NEW."status" IN ('VERIFIED', 'FAILED', 'EXPIRED'))
+    ) THEN
+      RAISE EXCEPTION 'MARKETPLACE_PAYMENT_ATTEMPT_TRANSITION_DENIED';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "MPAttempt_transition_guard"
+BEFORE UPDATE ON public."MarketplacePaymentAttempt"
+FOR EACH ROW
+EXECUTE FUNCTION public."marketplacePaymentAttemptTransitionGuard"();
+
+CREATE FUNCTION public."marketplaceVerifiedTransactionImmutableGuard"()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  RAISE EXCEPTION 'MARKETPLACE_VERIFIED_TRANSACTION_IMMUTABLE';
+END;
+$$;
+
+CREATE TRIGGER "MPVerified_immutable_guard"
+BEFORE UPDATE OR DELETE
+ON public."MarketplaceVerifiedTransaction"
+FOR EACH ROW
+EXECUTE FUNCTION public."marketplaceVerifiedTransactionImmutableGuard"();
+
+REVOKE ALL ON FUNCTION
+  public."marketplaceVerifiedTransactionImmutableGuard"()
+FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION
+  public."marketplacePaymentIntentTransitionGuard"()
+FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION
+  public."marketplacePaymentAttemptTransitionGuard"()
+FROM PUBLIC;
+
+
+-- STORVEX / DB-03X: payment amount consistency
+-- Fail closed on amount, currency or tenant mismatch.
+-- No financial privileges or payment activation.
+
+CREATE FUNCTION public."marketplacePaymentAttemptConsistencyGuard"()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  expected_amount BIGINT;
+  expected_currency TEXT;
+BEGIN
+  SELECT "amount", "currency"
+  INTO expected_amount, expected_currency
+  FROM public."MarketplacePaymentIntent"
+  WHERE "id" = NEW."intentId"
+    AND "tenantId" = NEW."tenantId"
+  FOR SHARE;
+
+  IF NOT FOUND
+     OR NEW."amount" IS DISTINCT FROM expected_amount
+     OR NEW."currency" IS DISTINCT FROM expected_currency
+  THEN
+    RAISE EXCEPTION
+      'MARKETPLACE_PAYMENT_ATTEMPT_INTENT_MISMATCH';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "MPAttempt_consistency_guard"
+BEFORE INSERT ON public."MarketplacePaymentAttempt"
+FOR EACH ROW
+EXECUTE FUNCTION public."marketplacePaymentAttemptConsistencyGuard"();
+
+REVOKE ALL ON FUNCTION
+  public."marketplacePaymentAttemptConsistencyGuard"()
+FROM PUBLIC;
+
+
+-- STORVEX / DB-03Y: verified transaction consistency
+-- Provider confirmation must match the recorded payment attempt.
+-- No financial permissions are granted.
+
+CREATE FUNCTION public."marketplaceVerifiedTransactionConsistencyGuard"()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  expected_attempt public."MarketplacePaymentAttempt"%ROWTYPE;
+BEGIN
+  SELECT *
+  INTO expected_attempt
+  FROM public."MarketplacePaymentAttempt"
+  WHERE "id" = NEW."attemptId"
+    AND "tenantId" = NEW."tenantId"
+    AND "intentId" = NEW."intentId"
+  FOR SHARE;
+
+  IF NOT FOUND
+     OR expected_attempt."status" IS DISTINCT FROM 'VERIFIED'
+     OR expected_attempt."provider" IS DISTINCT FROM NEW."provider"
+     OR expected_attempt."providerTransactionId"
+        IS DISTINCT FROM NEW."providerTransactionId"
+     OR expected_attempt."amount" IS DISTINCT FROM NEW."amount"
+     OR expected_attempt."currency" IS DISTINCT FROM NEW."currency"
+     OR NEW."providerTransactionId" = ''
+  THEN
+    RAISE EXCEPTION
+      'MARKETPLACE_VERIFIED_TRANSACTION_ATTEMPT_MISMATCH';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "MPVerified_consistency_guard"
+BEFORE INSERT ON public."MarketplaceVerifiedTransaction"
+FOR EACH ROW
+EXECUTE FUNCTION public."marketplaceVerifiedTransactionConsistencyGuard"();
+
+REVOKE ALL ON FUNCTION
+  public."marketplaceVerifiedTransactionConsistencyGuard"()
+FROM PUBLIC;

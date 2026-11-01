@@ -535,6 +535,7 @@ model MarketplaceRequest {
   sale                Sale?                    @relation("MarketplaceRequestSale", fields: [saleId], references: [id], onDelete: SetNull)
   items               MarketplaceRequestItem[]
 
+  @@unique([id, tenantId], map: "MPRequest_id_tenant_key")
   @@index([tenantId])
   @@index([marketplaceCustomerId])
   @@index([marketplaceCustomerId, createdAt])
@@ -3100,6 +3101,7 @@ model MarketplacePaymentAttempt {
   verifiedTransactions MarketplaceVerifiedTransaction[]
 
   @@unique([id, tenantId], map: "MPAttempt_id_tenant_key")
+  @@unique([id, tenantId, intentId], map: "MPAttempt_id_tenant_intent_key")
   @@index([tenantId, intentId], map: "MPAttempt_intent_idx")
 }
 
@@ -3117,12 +3119,13 @@ model MarketplaceVerifiedTransaction {
   createdAt             DateTime @default(now()) @db.Timestamp(3)
 
   intent MarketplacePaymentIntent @relation(fields: [intentId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
-  attempt MarketplacePaymentAttempt @relation(fields: [attemptId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction)
+  attempt MarketplacePaymentAttempt @relation(fields: [attemptId, tenantId, intentId], references: [id, tenantId, intentId], onDelete: Restrict, onUpdate: NoAction)
   refunds MarketplaceRefund[]
   settlementItems MarketplaceSettlementItem[]
 
   @@unique([provider, providerTransactionId], map: "MPVerified_provider_transaction_unique")
   @@unique([id, tenantId], map: "MPVerified_id_tenant_key")
+  @@unique([intentId], map: "MPVerified_intent_once")
   @@index([tenantId, intentId], map: "MPVerified_intent_idx")
 }
 
