@@ -45,15 +45,6 @@ function configurePlatformAuthMigration(verifier) {
 
 async function requirePlatformAuth(req, res, next) {
   try {
-    const secret = getPlatformJwtSecret();
-
-    if (!secret) {
-      return res.status(500).json({
-        message: "Platform JWT secret is not configured",
-        code: "PLATFORM_JWT_SECRET_MISSING",
-      });
-    }
-
     const token = getBearerToken(req);
 
     if (!token) {
@@ -87,6 +78,17 @@ async function requirePlatformAuth(req, res, next) {
           tokenType: "PLATFORM_ACCESS",
         };
       } else {
+        // Legacy credentials are required only for legacy verification.
+        // RS256-only migration must not depend on an HS256 secret.
+        const secret = getPlatformJwtSecret();
+
+        if (!secret) {
+          return res.status(500).json({
+            message: "Platform JWT secret is not configured",
+            code: "PLATFORM_JWT_SECRET_MISSING",
+          });
+        }
+
         decoded = jwt.verify(token, secret, {
           algorithms: ["HS256"],
         });
