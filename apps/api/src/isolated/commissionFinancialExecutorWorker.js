@@ -70,7 +70,33 @@ if (require.main === module) {
   (async () => {
     // Only an explicitly enabled local acceptance process may listen.
     // Production release must introduce independently approved process controls.
-    const { PrismaClient } = require("@prisma/client");
+    // Reject inherited application secrets before loading dependencies.
+    prepareExecutorConfiguration(process.env);
+
+    // Prisma's generated client may read the ordinary API .env.
+    // Empty sentinels prevent dotenv from populating these names.
+    // Any overwrite or newly introduced forbidden name fails closed.
+    const sentinels = [...SECRET_FIELDS];
+    for (const name of sentinels) {
+      if (process.env[name] !== undefined) deny();
+      process.env[name] = "";
+    }
+
+    let PrismaClient;
+    try {
+      ({ PrismaClient } = require("@prisma/client"));
+
+      for (const name of sentinels) {
+        if (process.env[name] !== "") deny();
+      }
+    } finally {
+      for (const name of sentinels) {
+        delete process.env[name];
+      }
+    }
+
+    // Revalidate after the dependency has loaded.
+    prepareExecutorConfiguration(process.env);
     const service = await start({ PrismaClientClass: PrismaClient });
     let closing = false;
     const close = async () => {
