@@ -1,0 +1,10 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const sql=fs.readFileSync(path.join(__dirname,"../src/modules/marketplace/marketplacePaymentIntentPolicyBoundDraft.sql"),"utf8");
+test("additive v2 function preserves original v1 entrypoint",()=>{assert.match(sql,/marketplaceCreateOrReusePaymentIntentPolicyBoundDraft/);assert.doesNotMatch(sql,/DROP FUNCTION/)});
+test("approved same-tenant policy and immutable snapshot inputs",()=>{for(const key of ['"tenantId" = p_tenant_id','"approvedAt" IS NOT NULL','"commissionPolicyId"','"commissionBaseAmount"','"commissionRateBps"','"commissionBaseKind"','"commissionApprovedAt"'])assert.ok(sql.includes(key),key)});
+test("idempotency includes original snapshot and excludes mutable policy rewrite",()=>{for(const key of ['v_policy_id IS DISTINCT FROM','v_rate_bps IS DISTINCT FROM','v_base_amount IS DISTINCT FROM','v_approved_at IS DISTINCT FROM'])assert.ok(sql.includes(key),key)});
+test("no public execution or financial posting authority",()=>{assert.match(sql,/REVOKE ALL ON FUNCTION/);assert.match(sql,/FROM PUBLIC/);assert.doesNotMatch(sql,/GRANT EXECUTE ON FUNCTION/);assert.doesNotMatch(sql,/MarketplaceLedgerEntry/)});

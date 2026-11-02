@@ -2997,6 +2997,7 @@ model MarketplaceLedgerEvent {
   id             String   @id @default(uuid())
   tenantId       String   @db.Text
   requestId      String
+  verifiedTransactionId String? @db.Text
   eventReference String   @db.Text
   eventType      String   @db.Text
   countryCode    String   @db.Text
@@ -3011,6 +3012,7 @@ model MarketplaceLedgerEvent {
   entries MarketplaceLedgerEntry[]
 
   @@unique([tenantId, eventReference])
+  @@unique([tenantId, verifiedTransactionId])
   @@unique([id, tenantId])
   @@index([tenantId, createdAt])
   @@index([tenantId, status])
@@ -3070,6 +3072,11 @@ model MarketplacePaymentIntent {
   idempotencyKey String   @db.Text
   countryCode    String   @default("RW") @db.Text
   currency       String   @default("RWF") @db.Text
+  commissionPolicyId String? @db.Text
+  commissionBaseAmount BigInt?
+  commissionRateBps Int?
+  commissionBaseKind String? @db.Text
+  commissionApprovedAt DateTime? @db.Timestamp(3)
   amount         BigInt
   status         String   @default("CREATED") @db.Text
   createdAt      DateTime @default(now()) @db.Timestamp(3)
@@ -3115,6 +3122,7 @@ model MarketplaceVerifiedTransaction {
   amount                BigInt
   currency              String   @default("RWF") @db.Text
   verifiedAt            DateTime @db.Timestamp(3)
+  commissionSnapshot Json?
   evidence              Json
   createdAt             DateTime @default(now()) @db.Timestamp(3)
 
