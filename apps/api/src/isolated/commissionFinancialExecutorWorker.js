@@ -82,6 +82,31 @@ if (require.main === module) {
       process.env[name] = "";
     }
 
+    // Install signal handlers before potentially slow Prisma loading.
+    // A shutdown request during startup is remembered and processed
+    // once the restricted service has been initialized.
+    let shutdownRequested = false;
+    let service = null;
+    let closePromise = null;
+
+    const close = () => {
+      if (closePromise) return closePromise;
+
+      shutdownRequested = true;
+
+      if (!service) return Promise.resolve();
+
+      closePromise = service.close().then(
+        () => { process.exitCode = 0; },
+        () => { process.exitCode = 1; }
+      );
+
+      return closePromise;
+    };
+
+    process.on("SIGTERM", () => { void close(); });
+    process.on("SIGINT", () => { void close(); });
+
     let PrismaClient;
     try {
       ({ PrismaClient } = require("@prisma/client"));
@@ -97,16 +122,18 @@ if (require.main === module) {
 
     // Revalidate after the dependency has loaded.
     prepareExecutorConfiguration(process.env);
-    const service = await start({ PrismaClientClass: PrismaClient });
-    let closing = false;
-    const close = async () => {
-      if (closing) return;
-      closing = true;
-      try { await service.close(); process.exitCode = 0; }
-      catch { process.exitCode = 1; }
-    };
-    process.on("SIGTERM", () => { void close(); });
-    process.on("SIGINT", () => { void close(); });
+    // Register signal handlers before startup completes. The socket may
+    // become visible before service.listen() resolves.
+    if (shutdownRequested) {
+      process.exitCode = 0;
+      return;
+    }
+
+    service = await start({ PrismaClientClass: PrismaClient });
+
+    if (shutdownRequested) {
+      await close();
+    }
   })().catch(() => {
     // No secrets, connection URLs or auth payloads in errors.
     process.stderr.write("MARKETPLACE_EXECUTOR_START_FAILED\n");
