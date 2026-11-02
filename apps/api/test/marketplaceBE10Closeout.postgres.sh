@@ -1,0 +1,299 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd "$HOME/Projects/storvex"
+D=apps/api/src/modules/marketplace
+CONTAINER=mossetech-external-financial-tests
+DB="be09_integrated_$(date +%s)_$$"
+WORK="$(mktemp -d)"; CREATED=0; CREATED_ROLE=0
+cleanup(){
+ if [ "$CREATED" = 1 ]; then docker exec -u postgres "$CONTAINER" dropdb -U postgres --force --if-exists "$DB" >/dev/null 2>&1 || echo "WARNING: test DB cleanup needed: $DB"; fi
+ if [ "$CREATED_ROLE" = 1 ]; then docker exec -u postgres "$CONTAINER" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -c 'DROP ROLE IF EXISTS be09_trusted_evidence_worker' >/dev/null 2>&1 || echo 'WARNING: test role cleanup needed'; fi
+ rm -rf "$WORK"
+}
+trap cleanup EXIT
+[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER")" = true ]
+[ -s /tmp/storvex-be08-restricted-final.sh ]
+PSQL(){ docker exec -i -u postgres "$CONTAINER" psql -X -q -w -v ON_ERROR_STOP=1 -U postgres -d "$DB"; }
+export DATABASE_URL=postgresql://localhost:5432/be09_integrated_schema_only
+export DIRECT_URL="$DATABASE_URL"; unset SHADOW_DATABASE_URL
+PRISMA="$PWD/apps/api/node_modules/.bin/prisma"
+"$PRISMA" validate --schema apps/api/prisma/schema.prisma
+"$PRISMA" migrate diff --from-empty --to-schema-datamodel apps/api/prisma/schema.prisma --script > "$WORK/schema.sql"
+docker exec -u postgres "$CONTAINER" createdb -U postgres "$DB"; CREATED=1
+PSQL < "$WORK/schema.sql"
+python3 - "$WORK" <<'PY'
+from pathlib import Path
+import sys
+out=Path(sys.argv[1]); s=Path('apps/api/prisma/migrations/20261028150000_marketplace_financial_ledger/migration.sql').read_text()
+a='ALTER TABLE public."MarketplaceLedgerEvent"\n  ADD CONSTRAINT "MarketplaceLedgerEvent_status_check"';b='CREATE FUNCTION public."marketplaceLedgerEventGuard"()'
+assert s.count(a)==1 and s.count(b)==1
+(out/'security.sql').write_text(s[s.index(a):s.index(b)])
+(out/'guards.sql').write_text(s[s.index(b):])
+seed=Path('/tmp/storvex-be08-restricted-final.sh').read_text();marker='cat > "$WORK/seed.sql" <<\'SQL\'\n';assert seed.count(marker)==1
+(out/'seed.sql').write_text(seed.split(marker,1)[1].split('\nSQL\n',1)[0]+'\n')
+PY
+PSQL < "$WORK/security.sql"; PSQL < "$WORK/guards.sql"
+PSQL < "$D/marketplacePaymentIntentPolicyBoundDraft.sql"; PSQL < "$WORK/seed.sql"
+PSQL < "$D/marketplaceLedgerProtectedOwnershipDraft.sql"
+PSQL < "$D/marketplaceBE08RestrictedPostingAuthority.sql"
+PSQL <<'SQL'
+BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+SELECT disposition FROM public."marketplacePostVerifiedPaymentRealSchemaDraft"('be08_tenant','be08_verified');
+COMMIT;
+SQL
+PSQL < "$D/marketplaceBE09FinancialCaseHistory.sql"
+PSQL < "$D/marketplaceBE09FinancialLifecycleHistory.sql"
+PSQL < "$D/marketplaceBE09ProtectedCaseReview.sql"
+PSQL < "$D/marketplaceBE09SettlementHoldEnforcement.sql"
+PSQL < "$D/marketplaceBE09ProviderCustody.sql"
+if ! docker exec -u postgres "$CONTAINER" psql -X -A -t -U postgres -d postgres -c "SELECT 1 FROM pg_roles WHERE rolname='be09_trusted_evidence_worker'" | grep -qx 1; then
+ docker exec -u postgres "$CONTAINER" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -c 'CREATE ROLE be09_trusted_evidence_worker NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE'; CREATED_ROLE=1
+fi
+PSQL < "$D/marketplaceBE09ProtectedCustodyWriter.sql"
+PSQL < "$D/marketplaceBE09ProtectedChargeback.sql"
+PSQL < "$D/marketplaceBE09ProtectedCloseout.sql"
+PSQL < "$D/marketplaceBE10ProtectedDryRun.sql"
+PSQL < "$D/marketplaceBE10OperationalCloseout.sql"
+echo '=== BE10 / RESTRICTED PERMISSIONS AND SYNTHETIC CUSTODY ==='
+PSQL <<'BE10_SETUP'
+DO $$ BEGIN
+ IF has_function_privilege('be08_restricted_executor','public."marketplaceBE10ReserveDryRun"(text,text,text,text,text,bigint)','EXECUTE')
+ OR has_function_privilege('be08_untrusted','public."marketplaceBE10ReserveDryRun"(text,text,text,text,text,bigint)','EXECUTE')
+ OR has_table_privilege('be08_restricted_executor','public."MarketplaceBE10EligibilityEvidence"','INSERT')
+ OR has_table_privilege('be08_restricted_executor','public."MarketplaceBE10ReconciliationEvidence"','INSERT')
+ THEN RAISE EXCEPTION 'BE10_UNTRUSTED_AUTHORITY'; END IF;
+ IF (SELECT count(*) FROM pg_class WHERE relname IN ('MarketplaceBE10EligibilityEvidence','MarketplaceBE10ReconciliationEvidence','MarketplaceBE10DryRunReservation','MarketplaceBE10OrchestrationAudit') AND relrowsecurity AND relforcerowsecurity)<>4
+ THEN RAISE EXCEPTION 'BE10_RLS_MISSING'; END IF;
+END $$;
+-- Synthetic test evidence inserted by isolated DB superuser ONLY.
+INSERT INTO public."MarketplaceBE10EligibilityEvidence"("tenantId","sellerKycVerified","destinationVerified","providerMethodApproved","manualReviewCleared","evidenceReference","verifiedAt")
+VALUES('be08_tenant',true,true,true,true,'be10_synthetic_kyc',transaction_timestamp());
+INSERT INTO public."MarketplaceBE10ReconciliationEvidence"("id","tenantId","transactionId","verifiedAmount","currency","providerReference","evidenceReference","verifiedAt")
+SELECT 'be10_rec','be08_tenant','be08_verified',v."amount",v."currency",v."providerTransactionId",'be10_synthetic_reconciliation',transaction_timestamp()
+FROM public."MarketplaceVerifiedTransaction" v WHERE v."tenantId"='be08_tenant' AND v."id"='be08_verified';
+-- Test-only execute permission, scoped to disposable DB.
+GRANT EXECUTE ON FUNCTION public."marketplaceBE10ReserveDryRun"(text,text,text,text,text,bigint) TO be08_restricted_executor;
+BE10_SETUP
+PSQL <<'BE10_NEGATIVE'
+DO $$ BEGIN
+ BEGIN
+  PERFORM * FROM public."marketplaceBE10ReserveDryRun"('foreign_tenant','be08_verified','be10_foreign','be10_foreign','be10_foreign',9500);
+  RAISE EXCEPTION 'BE10_FOREIGN_TENANT_ACCEPTED';
+ EXCEPTION WHEN insufficient_privilege THEN NULL;
+ END;
+ BEGIN
+  PERFORM * FROM public."marketplaceBE10ReserveDryRun"('be08_tenant','be08_verified','be10_wrong','be10_wrong','be10_wrong',10000);
+  RAISE EXCEPTION 'BE10_OVERPAYABLE_ACCEPTED';
+ EXCEPTION WHEN insufficient_privilege THEN NULL;
+ END;
+END $$;
+BE10_NEGATIVE
+echo '=== BE10 / EIGHT CONCURRENT DRY-RUN RESERVATIONS ==='
+export CONTAINER DB
+python3 - <<'BE10_RACE'
+from concurrent.futures import ThreadPoolExecutor
+import subprocess,os
+c=os.environ['CONTAINER'];db=os.environ['DB']
+q="""BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+SELECT disposition FROM public."marketplaceBE10ReserveDryRun"('be08_tenant','be08_verified','be10_res_1','be10_ref_1','be10_key_1',9500);
+COMMIT;"""
+def f(_):
+ p=subprocess.run(['docker','exec','-i','-u','postgres',c,'psql','-X','-A','-t','-w','-v','ON_ERROR_STOP=1','-U','postgres','-d',db],input=q,text=True,capture_output=True,timeout=25)
+ if p.returncode: raise RuntimeError(p.stderr)
+ out=[x.strip() for x in p.stdout.splitlines() if x.strip() in ('NEW','DUPLICATE')]
+ if len(out)!=1: raise AssertionError(p.stdout)
+ return out[0]
+with ThreadPoolExecutor(max_workers=8) as pool: r=list(pool.map(f,range(8)))
+assert r.count('NEW')==1 and r.count('DUPLICATE')==7,r
+print('PASS: 1 NEW + 7 DUPLICATE')
+BE10_RACE
+PSQL <<'BE10_CHECK'
+DO $$ DECLARE r record;BEGIN
+ SELECT * INTO r FROM public."MarketplaceBE10DryRunReservation" WHERE "id"='be10_res_1';
+ IF NOT FOUND OR r."amount"<>9500 OR r."status"<>'DRY_RUN_RESERVED' OR
+ (SELECT count(*) FROM public."MarketplaceBE10OrchestrationAudit" WHERE "reservationId"='be10_res_1')<>1
+ THEN RAISE EXCEPTION 'BE10_DRY_RUN_INTEGRITY_FAILED'; END IF;
+ IF EXISTS(SELECT 1 FROM public."MarketplaceSettlement" WHERE "status" IN ('APPROVED','PROCESSING','COMPLETED'))
+ THEN RAISE EXCEPTION 'BE10_APPROVED_PAYOUT_PRESENT'; END IF;
+ IF has_function_privilege('be08_untrusted','public."marketplaceBE10ReserveDryRun"(text,text,text,text,text,bigint)','EXECUTE')
+ THEN RAISE EXCEPTION 'BE10_UNTRUSTED_EXECUTE_ALLOWED'; END IF;
+END $$;
+BEGIN;
+DO $$ BEGIN
+ BEGIN
+  UPDATE public."MarketplaceBE10DryRunReservation" SET "amount"=1 WHERE "id"='be10_res_1';
+  RAISE EXCEPTION 'BE10_IMMUTABLE_UPDATE_ALLOWED';
+ EXCEPTION WHEN check_violation THEN NULL;
+ END;
+ BEGIN
+  DELETE FROM public."MarketplaceBE10OrchestrationAudit" WHERE "reservationId"='be10_res_1';
+  RAISE EXCEPTION 'BE10_IMMUTABLE_DELETE_ALLOWED';
+ EXCEPTION WHEN check_violation THEN NULL;
+ END;
+END $$;
+ROLLBACK;
+BE10_CHECK
+# Explicitly try same payment with a different idempotency key: must fail.
+if PSQL > "$WORK/be10-conflict.txt" 2>&1 <<'BE10_CONFLICT'
+BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+SELECT * FROM public."marketplaceBE10ReserveDryRun"('be08_tenant','be08_verified','be10_res_2','be10_ref_2','be10_key_2',9500);
+COMMIT;
+BE10_CONFLICT
+then echo 'FAIL: BE10 double reservation accepted';exit 1;fi
+grep -q BE10_RISK_OR_RESERVATION_CONFLICT "$WORK/be10-conflict.txt"
+echo '=== BE10 / OPERATIONAL CLOSEOUT ACCEPTANCE ==='
+PSQL <<'BE10_OP'
+DO $$ BEGIN
+ IF has_function_privilege('be08_untrusted','public."marketplaceBE10RecordOperationalDecision"(text,text,text,text,text,text,text)','EXECUTE')
+ OR has_function_privilege('be08_restricted_executor','public."marketplaceBE10RecordOperationalDecision"(text,text,text,text,text,text,text)','EXECUTE')
+ THEN RAISE EXCEPTION 'BE10_OPERATION_UNTRUSTED_EXECUTE'; END IF;
+ IF NOT (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public."MarketplaceBE10OperationEvent"'::regclass)
+ THEN RAISE EXCEPTION 'BE10_OPERATION_RLS_MISSING'; END IF;
+END $$;
+GRANT EXECUTE ON FUNCTION public."marketplaceBE10RecordOperationalDecision"(text,text,text,text,text,text,text) TO be08_restricted_executor;
+BE10_OP
+PSQL <<'BE10_OP_RUN'
+BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+SELECT disposition FROM public."marketplaceBE10RecordOperationalDecision"('be08_tenant','be10_res_1','be10_op_1','be10_op_ref_1','MANUAL_REVIEW_REQUESTED','kyc_manual_review','operator_test');
+SELECT disposition FROM public."marketplaceBE10RecordOperationalDecision"('be08_tenant','be10_res_1','be10_op_1','be10_op_ref_1','MANUAL_REVIEW_REQUESTED','kyc_manual_review','operator_test');
+SELECT disposition FROM public."marketplaceBE10RecordOperationalDecision"('be08_tenant','be10_res_1','be10_op_2','be10_op_ref_2','RETRY_DEFERRED','awaiting_reconciliation','operator_test');
+SELECT disposition FROM public."marketplaceBE10RecordOperationalDecision"('be08_tenant','be10_res_1','be10_op_3','be10_op_ref_3','RECONCILIATION_PENDING','no_independent_payout_receipt','operator_test');
+COMMIT;
+DO $$ BEGIN
+ IF (SELECT COUNT(*) FROM public."MarketplaceBE10OperationEvent" WHERE "tenantId"='be08_tenant')<>3
+ THEN RAISE EXCEPTION 'BE10_OPERATION_AUDIT_COUNT'; END IF;
+ IF EXISTS(SELECT 1 FROM public."MarketplaceSettlement" WHERE "status" IN ('APPROVED','PROCESSING','COMPLETED'))
+ THEN RAISE EXCEPTION 'BE10_OPERATION_ILLEGAL_APPROVAL'; END IF;
+END $$;
+BE10_OP_RUN
+if PSQL > "$WORK/be10-operation-conflict.txt" 2>&1 <<'BE10_OP_CONFLICT'
+BEGIN;SET LOCAL ROLE be08_restricted_executor;
+SELECT * FROM public."marketplaceBE10RecordOperationalDecision"('be08_tenant','be10_res_1','be10_op_1','be10_op_ref_1','DRY_RUN_SIMULATED','conflicting_result','operator_test');
+COMMIT;
+BE10_OP_CONFLICT
+then echo 'FAIL: BE10 conflicting retry accepted';exit 1;fi
+grep -q BE10_OPERATION_IDEMPOTENCY_CONFLICT "$WORK/be10-operation-conflict.txt"
+if PSQL > "$WORK/be10-operation-tenant.txt" 2>&1 <<'BE10_OP_TENANT'
+BEGIN;SET LOCAL ROLE be08_restricted_executor;
+SELECT * FROM public."marketplaceBE10RecordOperationalDecision"('foreign_tenant','be10_res_1','be10_foreign','be10_foreign_ref','MANUAL_REVIEW_REQUESTED','cross_tenant_denied','operator_test');
+COMMIT;
+BE10_OP_TENANT
+then echo 'FAIL: BE10 cross-tenant operation accepted';exit 1;fi
+grep -q BE10_OPERATION_RESERVATION_DENIED "$WORK/be10-operation-tenant.txt"
+PSQL <<'BE10_OP_IMMUTABLE'
+DO $$ BEGIN
+ BEGIN
+  UPDATE public."MarketplaceBE10OperationEvent" SET "reason"='tampered' WHERE "id"='be10_op_1';
+  RAISE EXCEPTION 'BE10_MUTATION_ALLOWED';
+ EXCEPTION WHEN check_violation THEN NULL;
+ END;
+ IF (SELECT count(*) FROM public."MarketplaceBE10OperationEvent" WHERE "id"='be10_op_1' AND "reason"='kyc_manual_review')<>1
+ THEN RAISE EXCEPTION 'BE10_HISTORY_MUTATED'; END IF;
+END $$;
+BE10_OP_IMMUTABLE
+echo 'PASS: BE10 operational decisions immutable, idempotent, tenant-bound, no payout'
+
+echo 'PASS: BE10 protected DB acceptance (synthetic custody, no transfer)'
+echo '=== BE09 TEST-SCOPE PERMISSIONS ONLY ==='
+PSQL <<'SQL'
+DO $$ BEGIN
+ IF has_function_privilege('be08_restricted_executor','public."marketplaceBE09CaptureProviderOutcome"(text,text,text,text,text,text,bigint,text,timestamptz)','EXECUTE')
+ OR has_function_privilege('be08_untrusted','public."marketplaceBE09PostVerifiedChargebackLoss"(text,text)','EXECUTE')
+ THEN RAISE EXCEPTION 'BE09_UNTRUSTED_ROLE_CAN_EXECUTE'; END IF;
+END $$;
+-- Synthetic only. A production worker grant MUST require separate review.
+GRANT EXECUTE ON FUNCTION public."marketplaceBE09PostVerifiedChargebackLoss"(text,text) TO be08_restricted_executor;
+SQL
+PSQL <<'SQL'
+BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+SELECT disposition FROM public."marketplaceBE09RecordProtectedCaseReview"('be08_tenant','be08_verified','be09_cb_case','be09_cb_case_ref','CHARGEBACK',2000);
+COMMIT;
+BEGIN;
+SET LOCAL ROLE be09_trusted_evidence_worker;
+SELECT disposition FROM public."marketplaceBE09CaptureProviderOutcome"(
+ 'be09_cb_evidence','be08_tenant','be08_verified','987654321','CHARGEBACK','lost',2000,
+ repeat('a',64),transaction_timestamp());
+COMMIT;
+SQL
+echo '=== BE09 MID-POSTING ATOMIC ROLLBACK ==='
+python3 - "$D/marketplaceBE09ProtectedChargeback.sql" "$WORK/chargeback-inject.sql" "$WORK/chargeback-restore.sql" <<'PYTHON_INJECT'
+from pathlib import Path
+import sys
+s=Path(sys.argv[1]).read_text()
+a='CREATE FUNCTION public."marketplaceBE09PostVerifiedChargebackLoss"('
+b='ALTER FUNCTION public."marketplaceBE09PostVerifiedChargebackLoss"'
+assert s.count(a)==1 and s.count(b)==1
+body=s[s.index(a):s.index(b)].replace('CREATE FUNCTION','CREATE OR REPLACE FUNCTION',1)
+marker=' IF e."amount"-fee_part>0 THEN'
+assert body.count(marker)==1
+Path(sys.argv[2]).write_text(body.replace(marker," RAISE EXCEPTION 'BE09_CHARGEBACK_INJECTED_ABORT';\n"+marker,1))
+Path(sys.argv[3]).write_text(body)
+PYTHON_INJECT
+PSQL < "$WORK/chargeback-inject.sql"
+if PSQL > "$WORK/fault.txt" 2>&1 <<'SQL_FAULT'
+BEGIN;SET LOCAL ROLE be08_restricted_executor;
+SELECT * FROM public."marketplaceBE09PostVerifiedChargebackLoss"('be08_tenant','be09_cb_evidence');
+COMMIT;
+SQL_FAULT
+then echo 'FAIL: fault injection did not abort'; exit 1; fi
+grep -q BE09_CHARGEBACK_INJECTED_ABORT "$WORK/fault.txt"
+PSQL <<'SQL_ROLLBACK'
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM public."MarketplaceLedgerEvent" WHERE "id"='be09_cb_be09_cb_evidence')
+ OR EXISTS(SELECT 1 FROM public."MarketplaceLedgerEntry" WHERE "eventId"='be09_cb_be09_cb_evidence')
+ THEN RAISE EXCEPTION 'BE09_CHARGEBACK_PARTIAL_COMMIT'; END IF;
+ RAISE NOTICE 'PASS: Fault-injected chargeback posting rolled back entirely';
+END $$;
+SQL_ROLLBACK
+PSQL < "$WORK/chargeback-restore.sql"
+echo '=== BE09 EIGHT CONCURRENT CHARGEBACK POSTINGS ==='
+export CONTAINER DB
+python3 - <<'PY'
+from concurrent.futures import ThreadPoolExecutor
+import subprocess,os
+c=os.environ['CONTAINER'];db=os.environ['DB']
+q='BEGIN; SET LOCAL ROLE be08_restricted_executor; SELECT disposition FROM public."marketplaceBE09PostVerifiedChargebackLoss"(\'be08_tenant\',\'be09_cb_evidence\'); COMMIT;'
+def f(_):
+ p=subprocess.run(['docker','exec','-i','-u','postgres',c,'psql','-X','-A','-t','-w','-v','ON_ERROR_STOP=1','-U','postgres','-d',db],input=q,text=True,capture_output=True)
+ if p.returncode: raise RuntimeError(p.stderr)
+ a=[x.strip() for x in p.stdout.splitlines() if x.strip() in ('NEW','DUPLICATE')]
+ if len(a)!=1:raise AssertionError(p.stdout)
+ return a[0]
+with ThreadPoolExecutor(max_workers=8) as pool:r=list(pool.map(f,range(8)))
+assert r.count('NEW')==1 and r.count('DUPLICATE')==7,r
+print('PASS: 1 NEW + 7 DUPLICATE')
+PY
+PSQL <<'SQL'
+DO $$ DECLARE d numeric;c numeric;f numeric;s numeric; BEGIN
+ SELECT coalesce(sum("amount") FILTER(WHERE "side"='DEBIT'),0),coalesce(sum("amount") FILTER(WHERE "side"='CREDIT'),0),
+ coalesce(sum("amount") FILTER(WHERE "accountCode"='PLATFORM_COMMISSION_PENDING'),0),
+ coalesce(sum("amount") FILTER(WHERE "accountCode"='SELLER_PAYABLE_PENDING'),0)
+ INTO d,c,f,s FROM public."MarketplaceLedgerEntry" WHERE "eventId"='be09_cb_be09_cb_evidence';
+ IF d<>2000 OR c<>2000 OR f<>100 OR s<>1900 THEN RAISE EXCEPTION 'BE09_CHARGEBACK_ACCOUNTING_FAILED: %, %, %, %',d,c,f,s; END IF;
+ IF (SELECT count(*) FROM public."MarketplaceLedgerEvent" WHERE "verifiedTransactionId"='be08_verified' AND "status"='POSTED')<>1
+ THEN RAISE EXCEPTION 'BE09_ORIGINAL_MUTATED'; END IF;
+ RAISE NOTICE 'PASS: Chargeback debit/credit=2000 seller=1900 commission=100, original immutable';
+END $$;
+SQL
+if PSQL > "$WORK/cross-tenant.txt" 2>&1 <<'SQL'
+BEGIN; SET LOCAL ROLE be08_restricted_executor;
+SELECT * FROM public."marketplaceBE09PostVerifiedChargebackLoss"('be08_foreign','be09_cb_evidence');
+COMMIT;
+SQL
+then echo 'FAIL: Foreign tenant posted'; exit 1; fi
+grep -q BE09_VERIFIED_CHARGEBACK_LOSS_REQUIRED "$WORK/cross-tenant.txt"
+# No direct custody write for app executor.
+PSQL <<'SQL'
+DO $$ BEGIN
+ IF has_table_privilege('be08_restricted_executor','public."MarketplaceBE09ProviderOutcomeEvidence"','INSERT')
+ THEN RAISE EXCEPTION 'BE09_DIRECT_EVIDENCE_FORGERY_ALLOWED'; END IF;
+ RAISE NOTICE 'PASS: cross-tenant rejection and direct custody denial';
+END $$;
+SQL
+echo 'PASS: Integrated SQL acceptance (synthetic provider fixture only)'
