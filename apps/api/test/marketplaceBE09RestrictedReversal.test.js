@@ -59,3 +59,15 @@ test("evidence table has forced row security", () => {
   assert.match(sql, /FORCE ROW LEVEL SECURITY/);
   assert.match(sql, /REVOKE ALL ON public\."MarketplaceBE09VerifiedRefundEvidence"/);
 });
+
+test("settlement lookup uses restricted read-only authority", () => {
+  assert.match(
+    sql,
+    /GRANT SELECT ON public\."MarketplaceSettlementItem"\s+TO storvex_marketplace_ledger_owner/
+  );
+
+  assert.doesNotMatch(
+    sql,
+    /GRANT (?:INSERT|UPDATE|DELETE|ALL) ON public\."MarketplaceSettlementItem"/
+  );
+});

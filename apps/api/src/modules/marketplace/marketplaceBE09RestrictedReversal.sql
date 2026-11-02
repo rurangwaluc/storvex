@@ -101,6 +101,12 @@ TO storvex_marketplace_ledger_owner;
 GRANT SELECT ON public."MarketplaceBE09RefundReservation"
 TO storvex_marketplace_ledger_owner;
 
+-- Required for the settlement exclusion check.
+-- Read-only; no settlement write authority is granted.
+GRANT SELECT ON public."MarketplaceSettlementItem"
+TO storvex_marketplace_ledger_owner;
+
+
 CREATE POLICY "BE09_evidence_owner_read"
 ON public."MarketplaceBE09VerifiedRefundEvidence"
 FOR SELECT TO storvex_marketplace_ledger_owner
