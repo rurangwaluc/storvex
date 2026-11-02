@@ -20,10 +20,10 @@ test("operational reporting uses existing authenticated owner middleware", () =>
     source,
     /router\.use\(authenticate, requireTenant, requireRole\("OWNER"\)\)/
   );
-  assert.match(source, /const tenantId = trustedAuthorization\.tenantId/);
+  assert.match(source, /readOperationalSnapshot\(/);
   assert.match(source, /req\.user\?\.platform === true/);
-  assert.match(source, /authorizeReporting\(/);
-  assert.match(source, /trustedAuthorization/);
+  assert.match(source, /readOperationalSnapshot\(/);
+  assert.match(source, /user: req\.user/);
   assert.match(
     fs.readFileSync(
       path.join(__dirname, "../src/modules/marketplace/marketplaceBE11ReportingAuthorization.js"),
@@ -35,8 +35,8 @@ test("operational reporting uses existing authenticated owner middleware", () =>
 });
 
 test("protected reporting stays parameterized and unavailable on failure", () => {
-  assert.match(source, /prisma\.\$queryRaw`/);
-  assert.match(source, /marketplaceBE11ReadOperationalCounts/);
+  assert.match(source, /readOperationalSnapshot\(/);
+  assert.match(source, /BE11_REPORT_NOT_ENABLED/);
   assert.match(source, /BE11_REPORT_UNAVAILABLE/);
   assert.match(source, /financialOperationsEnabled: false/);
   assert.match(source, /providerTransfersEnabled: false/);

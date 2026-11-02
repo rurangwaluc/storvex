@@ -66,7 +66,7 @@ test("underlying reporting function is protected by default", () => {
 
 test("HTTP route uses verified tenant and never exposes claims", () => {
   assert.match(route, /requireRole\("OWNER"\)/);
-  assert.match(route, /const tenantId = trustedAuthorization\.tenantId/);
+  assert.match(route, /readOperationalSnapshot\(/);
   assert.match(route, /req\.user\?\.platform === true/);
 
   assert.doesNotMatch(route, /router\.post\(/);

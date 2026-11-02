@@ -103,4 +103,85 @@ async function authorizeReporting({ user, prisma }) {
   });
 }
 
-module.exports = { authorizeReporting };
+
+/**
+ * Execute reporting under a consistent authorization snapshot.
+ *
+ * The transaction takes shared row locks on the account, session
+ * and tenant. Concurrent revocation/demotion must wait until the
+ * read completes; changes committed first are rejected.
+ *
+ * This provides authorization consistency, not database permissions.
+ * The caller still needs an independently restricted reporting adapter.
+ */
+async function withLockedReportingAuthorization({
+  user,
+  prisma,
+  execute,
+}) {
+  if (typeof execute !== "function") denied();
+
+  if (!prisma || typeof prisma.$transaction !== "function") {
+    denied();
+  }
+
+  return prisma.$transaction(async (tx) => {
+    if (typeof tx.$queryRaw !== "function") denied();
+
+    // Initial validation also rejects incomplete or forged session context.
+    const preliminary = await authorizeReporting({ user, prisma: tx });
+
+    const locked = await tx.$queryRaw`
+      SELECT
+        u.id AS "userId",
+        u."tenantId" AS "tenantId",
+        u.role::text AS "role",
+        u.is_active AS "active",
+        s."isRevoked" AS "revoked",
+        s."expiresAt" AS "expiresAt",
+        t.status::text AS "tenantStatus"
+      FROM "User" u
+      JOIN "UserSession" s
+        ON s."userId" = u.id
+       AND s."tenantId" = u."tenantId"
+      JOIN "Tenant" t
+        ON t.id = u."tenantId"
+      WHERE u.id = ${user.id}
+        AND u."tenantId" = ${user.tenantId}
+        AND s.id = ${user.sessionId}
+        AND s."tokenId" = ${user.tokenId}
+      FOR SHARE OF u, s, t
+    `;
+
+    if (!Array.isArray(locked) || locked.length !== 1) denied();
+
+    const row = locked[0];
+
+    if (
+      row.userId !== user.id ||
+      row.tenantId !== preliminary.tenantId ||
+      row.role !== "OWNER" ||
+      row.active !== true ||
+      row.revoked !== false ||
+      !(row.expiresAt instanceof Date) ||
+      row.expiresAt.getTime() <= Date.now() ||
+      row.tenantStatus !== "ACTIVE"
+    ) {
+      denied();
+    }
+
+    return execute({
+      transaction: tx,
+      trustedAuthorization: preliminary,
+    });
+  }, {
+    isolationLevel: "ReadCommitted",
+    maxWait: 5000,
+    timeout: 10000,
+  });
+}
+
+module.exports = {
+  authorizeReporting,
+  withLockedReportingAuthorization,
+};

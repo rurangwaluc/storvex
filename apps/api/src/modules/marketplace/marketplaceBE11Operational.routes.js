@@ -7,12 +7,8 @@ const requireRole = require("../../middlewares/requireRole");
 const prisma = require("../../config/database");
 
 const {
-  report,
-} = require("./marketplaceBE11OperationalService");
-
-const {
-  authorizeReporting,
-} = require("./marketplaceBE11ReportingAuthorization");
+  readOperationalSnapshot,
+} = require("./marketplaceBE11ReportingPipeline");
 
 const router = express.Router();
 
@@ -50,45 +46,29 @@ router.use((req, res, next) => {
 });
 
 router.get("/report", async (req, res) => {
+  // Explicitly disabled until the reporting connection,
+  // session-revocation concurrency and protected schema
+  // have passed integrated runtime acceptance.
+  res.set("Cache-Control", "no-store");
+  return res.status(503).json({
+    code: "BE11_REPORT_NOT_ENABLED",
+  });
+});
+
+async function protectedReportingImplementation(req, res) {
   try {
-    const trustedAuthorization = await authorizeReporting({
+    const result = await readOperationalSnapshot({
       user: req.user,
       prisma,
     });
 
-    const tenantId = trustedAuthorization.tenantId;
-
-    const result = await report({
-      trustedAuthorization,
-      tenantId,
-      config: DISABLED_FINANCE,
-
-      query: async (_sql, parameters) => {
-        if (
-          parameters?.length !== 1 ||
-          parameters[0] !== tenantId
-        ) {
-          throw new Error("BE11_QUERY_DENIED");
-        }
-
-        // Fixed statement; Prisma parameterizes the tenant ID.
-        // No application database privileges are added.
-        return prisma.$queryRaw`
-          SELECT *
-          FROM public."marketplaceBE11ReadOperationalCounts"(${tenantId})
-        `;
-      },
-    });
-
     return res.status(200).json(result);
   } catch (_) {
-    // Protected database permission errors fail closed.
-    // Never expose SQL, provider data, secrets or tenant details.
     return res.status(503).json({
       code: "BE11_REPORT_UNAVAILABLE",
     });
   }
-});
+}
 
 // Recovery claims remain unmounted.
 // No financial queue worker, settlement approval or provider transfer.
