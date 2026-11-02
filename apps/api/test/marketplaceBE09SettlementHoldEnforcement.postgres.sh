@@ -16,7 +16,7 @@ cleanup() {
 }
 trap cleanup EXIT
 [ "$(git branch --show-current)" = fix/flutterwave-renewal-concurrency-2026-10-27 ]
-[ "$(git rev-parse --short HEAD)" = 0b9a16f ]
+[ "$(git rev-parse --short HEAD)" = 530ae77 ]
 [ -s "$SQL" ]
 [ -s /tmp/storvex-be08-restricted-final.sh ]
 [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER")" = true ]

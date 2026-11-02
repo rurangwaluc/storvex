@@ -1,0 +1,15 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const crypto=require("node:crypto");
+const v=require("../src/modules/marketplace/marketplaceBE09FlutterwaveEvidence");
+const secretKey="FLWSECK_TEST-SYNTHETIC-DO-NOT-USE";
+const expected={tenantId:"tenant1",transactionId:"tx1",providerTransactionId:"56789",providerRecordId:"123",provider:"FLUTTERWAVE",currency:"RWF",amount:"2000"};
+const refund={id:123,transaction_id:56789,amount_refunded:2000,status:"completed-momo"};
+const get=(data)=>(async req=>{assert.equal(req.method,"GET");assert.ok(req.url.startsWith("https://api.flutterwave.com/v3/"));return {status:"success",data};});
+test("v3 HMAC verified and tamper rejected",()=>{const body=Buffer.from('{"event":"chargeback.lost"}');const secret="long_synthetic_webhook_secret";const sig=crypto.createHmac("sha256",secret).update(body).digest("base64");assert.equal(v.verifyWebhookV3(body,sig,secret),true);assert.throws(()=>v.verifyWebhookV3(Buffer.from('tampered'),sig,secret),/BE09_WEBHOOK_UNTRUSTED/);});
+test("refund requires authenticated independent fetch",async()=>{const result=await v.verifyRefundReadOnly({expected,secretKey,transport:get(refund)});assert.equal(result.postingAuthorized,false);assert.equal(result.amount,"2000");});
+test("refund pending and ambiguous completed fail closed",async()=>{for(const status of ["processing","pending-momo","completed"]){await assert.rejects(v.verifyRefundReadOnly({expected,secretKey,transport:get({...refund,status})}),/BE09_REFUND_NOT_FINAL/);}});
+test("refund wrong transaction/amount rejected",async()=>{for(const x of [{...refund,transaction_id:555},{...refund,amount_refunded:2001}]) await assert.rejects(v.verifyRefundReadOnly({expected,secretKey,transport:get(x)}));});
+test("chargeback matches exact provider record and refuses pending",async()=>{const row={id:123,transaction_id:56789,amount:2000,status:"lost"};const ok=await v.verifyChargebackReadOnly({expected,secretKey,transport:get([row])});assert.equal(ok.reviewRequired,true);assert.equal(ok.postingAuthorized,false);await assert.rejects(v.verifyChargebackReadOnly({expected,secretKey,transport:get([{...row,status:"initiated"}])}),/BE09_CHARGEBACK_NOT_FINAL/);});
+test("no transport and invalid money fail closed",async()=>{await assert.rejects(v.verifyRefundReadOnly({expected,secretKey}),/BE09_PROVIDER_CONFIGURATION_MISSING/);await assert.rejects(v.verifyRefundReadOnly({expected:{...expected,amount:"1.5"},secretKey,transport:get(refund)}),/BE09_INVALID_MONEY/);});
