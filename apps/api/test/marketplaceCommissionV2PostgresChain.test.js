@@ -283,7 +283,7 @@ function fixture({
             policyId: args[0],
             tenantId: args[1],
             actorId: args[2],
-            date: args[3],
+            date: new Date(args[3]),
             nonce: args[4],
             expiresAt: Number(args[5]),
             signature: args[6],

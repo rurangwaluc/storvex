@@ -1,0 +1,10 @@
+"use strict";
+const test=require("node:test"), assert=require("node:assert/strict");
+const {createCommissionPolicyDraft}=require("../src/modules/marketplace/marketplaceCommissionPolicyDraftExecutor");
+const actor={platformUserId:"owner1",role:"PLATFORM_OWNER",isActive:true,transactionRevalidationRequired:true,approvalAuthorized:false};
+const input={tenantId:"tenant1",countryCode:"RW",currency:"RWF",commissionBase:"ITEM_SUBTOTAL",rateBps:250};
+function provider({bad=false,fail=false}={}) {const calls=[];return {calls,protectedCommissionDraftRole:true,async $transaction(fn){return fn({protectedCommissionDraftRole:true,async $queryRaw(strings,...values){calls.push(strings.join("?"));if(fail)throw Error("Database denial");return [{id:values[3],tenantId:values[1],rateBps:values[2],version:1,status:bad?"APPROVED":"DRAFT",countryCode:"RW",currency:"RWF",commissionBase:"ITEM_SUBTOTAL"}]}})}};}
+test("dedicated protected function creates unapproved draft",async()=>{const p=provider();const r=await createCommissionPolicyDraft({transactionProvider:p,actor,input});assert.equal(r.status,"DRAFT");assert.equal(r.financialOperationsEnabled,false);assert.equal(p.calls.length,1);assert.match(p.calls[0],/marketplaceCreateCommissionPolicyDraft/);});
+test("ordinary application provider cannot write",async()=>{const p=provider();delete p.protectedCommissionDraftRole;await assert.rejects(createCommissionPolicyDraft({transactionProvider:p,actor,input}));assert.equal(p.calls.length,0)});
+test("fake actor and malformed input rejected before database",async()=>{const p=provider();await assert.rejects(createCommissionPolicyDraft({transactionProvider:p,actor:{...actor,role:"PLATFORM_ADMIN"},input}));await assert.rejects(createCommissionPolicyDraft({transactionProvider:p,actor,input:{...input,rateBps:10001}}));assert.equal(p.calls.length,0)});
+test("database denial and incorrect result fail closed",async()=>{for(const p of [provider({fail:true}),provider({bad:true})])await assert.rejects(createCommissionPolicyDraft({transactionProvider:p,actor,input}))});

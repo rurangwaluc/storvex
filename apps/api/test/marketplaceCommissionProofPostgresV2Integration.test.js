@@ -217,13 +217,31 @@ SET LOCAL lock_timeout = '3s';
 CREATE EXTENSION IF NOT EXISTS pgcrypto
 WITH SCHEMA public;
 
-CREATE ROLE storvex_marketplace_policy_owner
+DO $be04_role$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname = 'storvex_marketplace_policy_owner'
+  ) THEN
+    CREATE ROLE storvex_marketplace_policy_owner
   NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS
   NOCREATEDB NOCREATEROLE;
+  END IF;
+END;
+$be04_role$;
 
-CREATE ROLE storvex_marketplace_approval_executor
+DO $be04_role$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname = 'storvex_marketplace_approval_executor'
+  ) THEN
+    CREATE ROLE storvex_marketplace_approval_executor
   NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS
   NOCREATEDB NOCREATEROLE;
+  END IF;
+END;
+$be04_role$;
 
 CREATE TABLE public."Tenant" (
   id text PRIMARY KEY
@@ -337,6 +355,10 @@ SELECT
     WHERE rolname IN (
       'storvex_marketplace_policy_owner',
       'storvex_marketplace_approval_executor'
+    )
+    AND (
+      rolcanlogin OR rolsuper OR rolbypassrls
+      OR rolcreatedb OR rolcreaterole
     )
   );
 `);
