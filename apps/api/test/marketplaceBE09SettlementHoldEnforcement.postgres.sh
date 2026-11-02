@@ -16,7 +16,7 @@ cleanup() {
 }
 trap cleanup EXIT
 [ "$(git branch --show-current)" = fix/flutterwave-renewal-concurrency-2026-10-27 ]
-[ "$(git rev-parse --short HEAD)" = 85861d2 ]
+[ "$(git rev-parse --short HEAD)" = 0b9a16f ]
 [ -s "$SQL" ]
 [ -s /tmp/storvex-be08-restricted-final.sh ]
 [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER")" = true ]
@@ -54,6 +54,96 @@ psql_db < "$DIR/marketplaceBE09FinancialCaseHistory.sql"
 psql_db < "$DIR/marketplaceBE09FinancialLifecycleHistory.sql"
 psql_db < "$SQL"
 psql_db < "$DIR/marketplaceBE09SettlementHoldEnforcement.sql"
+echo '=== BE09 CONCURRENT HOLD/SETTLEMENT LOCK ACCEPTANCE ==='
+# Two separate PostgreSQL sessions exercise the actual row lock in both directions.
+# All race-test financial writes are rolled back; no synthetic provider outcome is trusted.
+psql_db <<'RACE_SETUP'
+INSERT INTO public."MarketplaceSettlement"
+ ("id","tenantId","settlementReference","idempotencyKey","currency","amount","status")
+VALUES ('be09_race_settlement','be08_tenant','be09_race_settlement_ref',
+ 'be09_race_settlement_key','RWF',100,'DRAFT');
+RACE_SETUP
+export CONTAINER DB
+python3 - <<'RACE_PY'
+import os, subprocess
+container, database = os.environ['CONTAINER'], os.environ['DB']
+cmd = ['docker','exec','-i','-u','postgres',container,
+       'psql','-X','-A','-t','-w','-v','ON_ERROR_STOP=1',
+       '-U','postgres','-d',database]
+
+def run(query):
+    return subprocess.run(cmd,input=query,text=True,capture_output=True,timeout=12)
+
+def hold(query):
+    proc = subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE,text=True,bufsize=1)
+    assert proc.stdin is not None and proc.stdout is not None
+    proc.stdin.write(query)
+    proc.stdin.close()
+    # psql emits a marker after it acquires the transaction lock.
+    ready=False
+    for line in proc.stdout:
+        if 'BE09_LOCK_HELD' in line:
+            ready=True
+            break
+    if not ready:
+        raise AssertionError('Lock holder did not acquire transaction lock')
+    return proc
+
+def finish(proc):
+    # Process is expected to finish after pg_sleep and transaction rollback.
+    proc.wait(timeout=12)
+    remaining=proc.stdout.read() if proc.stdout else ''
+    err=proc.stderr.read() if proc.stderr else ''
+    assert proc.returncode==0, (remaining,err)
+
+# Hold first: creating a settlement item must wait, not race past a pending hold.
+a=hold('''BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+SELECT disposition FROM public."marketplaceBE09RecordProtectedCaseReview"(
+ 'be08_tenant','be08_verified','be09_race_case_a','be09_race_ref_a','CHARGEBACK',100);
+SELECT 'BE09_LOCK_HELD';
+SELECT pg_sleep(2);
+ROLLBACK;
+''')
+try:
+    b=run('''SET lock_timeout='350ms';
+INSERT INTO public."MarketplaceSettlementItem"
+ ("id","tenantId","settlementId","transactionId","amount")
+VALUES ('be09_race_item_a','be08_tenant','be09_race_settlement','be08_verified',100);
+''')
+    assert b.returncode != 0 and 'lock timeout' in b.stderr.lower(), (b.stdout,b.stderr)
+finally:
+    finish(a)
+
+# Settlement item first: creating a new hold must wait on the same verified payment.
+a=hold('''BEGIN;
+INSERT INTO public."MarketplaceSettlementItem"
+ ("id","tenantId","settlementId","transactionId","amount")
+VALUES ('be09_race_item_b','be08_tenant','be09_race_settlement','be08_verified',100);
+SELECT 'BE09_LOCK_HELD';
+SELECT pg_sleep(2);
+ROLLBACK;
+''')
+try:
+    b=run('''BEGIN;
+SET LOCAL lock_timeout='350ms';
+SET LOCAL ROLE be08_restricted_executor;
+SELECT disposition FROM public."marketplaceBE09RecordProtectedCaseReview"(
+ 'be08_tenant','be08_verified','be09_race_case_b','be09_race_ref_b','CHARGEBACK',100);
+COMMIT;
+''')
+    assert b.returncode != 0 and 'lock timeout' in b.stderr.lower(), (b.stdout,b.stderr)
+finally:
+    finish(a)
+
+assert run('''SELECT count(*) FROM public."MarketplaceBE09SettlementHold"
+ WHERE "caseId" IN ('be09_race_case_a','be09_race_case_b');''').stdout.strip() == '0'
+assert run('''SELECT count(*) FROM public."MarketplaceSettlementItem"
+ WHERE "id" IN ('be09_race_item_a','be09_race_item_b');''').stdout.strip() == '0'
+print('PASS: Both hold→settlement and settlement→hold concurrent locks enforced; no residual rows')
+RACE_PY
+
 echo '=== ROLE SECURITY + TENANT / IDEMPOTENCY / HOLD TESTS ==='
 psql_db <<'SQL'
 DO $$ BEGIN
