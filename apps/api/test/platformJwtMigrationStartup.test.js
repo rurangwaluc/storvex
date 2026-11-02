@@ -189,3 +189,29 @@ test("invalid configuration cannot silently enable migration", () => {
     { mode: "legacy" }
   );
 });
+
+
+test("mismatched RS256 signing and verification keys fail preflight", () => {
+  const other = generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+  });
+
+  const wrongPublicKey = other.publicKey.export({
+    format: "pem",
+    type: "spki",
+  });
+
+  assert.throws(() => {
+    configurePlatformJwtMigration({
+      enabled: true,
+      issuer,
+      verifier: {
+        ...verifier,
+        publicKeys: {
+          "be03-startup-key": wrongPublicKey,
+        },
+      },
+      mode: "rs256-only",
+    });
+  }, /PLATFORM_MIGRATION_STARTUP_DENIED/);
+});

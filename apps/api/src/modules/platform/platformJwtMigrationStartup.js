@@ -81,6 +81,28 @@ function configurePlatformJwtMigration({
     deny();
   }
 
+  // Prove that the configured verifier accepts the actual signing key
+  // before modifying either active authentication component.
+  try {
+    const probeId = "be03-preflight";
+    const probe = trustedIssuer.sign({
+      id: probeId,
+      isActive: true,
+    });
+
+    const verified = trustedVerifier.verify(probe);
+
+    if (
+      !verified ||
+      verified.platformUserId !== probeId ||
+      verified.credentialVersion !== "RS256"
+    ) {
+      deny();
+    }
+  } catch {
+    deny();
+  }
+
   try {
     configurePlatformAuthMigration(trustedVerifier);
     configurePlatformTokenIssuance(trustedIssuer);
