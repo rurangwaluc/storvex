@@ -9,12 +9,8 @@ const {
 } = require("./platformJwtMigrationVerifierDraft");
 
 const {
-  configurePlatformTokenIssuance,
-} = require("./platform.auth.controller");
-
-const {
-  configurePlatformAuthMigration,
-} = require("./platform.auth.middleware");
+  installPlatformJwtMigrationPair,
+} = require("./platformJwtMigrationState");
 
 function deny() {
   throw new Error("PLATFORM_MIGRATION_STARTUP_DENIED");
@@ -25,7 +21,7 @@ function deny() {
  *
  * Not called automatically from process.env or HTTP requests.
  *
- * Verification is installed before RS256 issuance.
+ * Issuance and verification are installed together.
  * Invalid configuration never enables partial migration.
  */
 function configurePlatformJwtMigration({
@@ -44,8 +40,7 @@ function configurePlatformJwtMigration({
       deny();
     }
 
-    configurePlatformTokenIssuance(null);
-    configurePlatformAuthMigration(null);
+    installPlatformJwtMigrationPair(null, null);
 
     return Object.freeze({ mode: "legacy" });
   }
@@ -104,11 +99,8 @@ function configurePlatformJwtMigration({
   }
 
   try {
-    configurePlatformAuthMigration(trustedVerifier);
-    configurePlatformTokenIssuance(trustedIssuer);
+    installPlatformJwtMigrationPair(trustedIssuer, trustedVerifier);
   } catch {
-    configurePlatformTokenIssuance(null);
-    configurePlatformAuthMigration(null);
     deny();
   }
 

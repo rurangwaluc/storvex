@@ -45,7 +45,10 @@ function publicPlatformUser(user) {
  * Trusted-startup migration hook.
  * Disabled by default; never activated from request data.
  */
-let migrationIssuer = null;
+const {
+  getPlatformJwtMigrationState,
+  setPlatformJwtMigrationIssuer,
+} = require("./platformJwtMigrationState");
 
 function configurePlatformTokenIssuance(issuer) {
   if (
@@ -58,12 +61,13 @@ function configurePlatformTokenIssuance(issuer) {
     throw new TypeError("PLATFORM_ISSUER_CONFIG_INVALID");
   }
 
-  migrationIssuer = issuer;
+  setPlatformJwtMigrationIssuer(issuer);
 }
 
 function signPlatformToken(user) {
-  if (migrationIssuer) {
-    return migrationIssuer.sign(user);
+  const { issuer } = getPlatformJwtMigrationState();
+  if (issuer) {
+    return issuer.sign(user);
   }
 
   const secret = getJwtSecret();

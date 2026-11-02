@@ -12,7 +12,15 @@ const file = require.resolve(
 test("migration remains disabled by default", () => {
   const source = fs.readFileSync(file, "utf8");
 
-  assert.match(source, /let migrationVerifier = null/);
+  const state = require(
+    "../src/modules/platform/platformJwtMigrationState"
+  ).getPlatformJwtMigrationState();
+  assert.equal(state.issuer, null);
+  assert.equal(state.verifier, null);
+  assert.match(
+    source,
+    /const \{ verifier \} = getPlatformJwtMigrationState\(\)/
+  );
   assert.match(source, /jwt\.verify\(token, secret/);
 });
 
@@ -33,7 +41,7 @@ test("migration requires a trusted verifier", () => {
 test("migration verifies token identity and version", () => {
   const source = fs.readFileSync(file, "utf8");
 
-  assert.match(source, /migrationVerifier\.verify\(token\)/);
+  assert.match(source, /verifier\.verify\(token\)/);
   assert.match(source, /verified\.platformUserId/);
   assert.match(source, /LEGACY_HS256/);
   assert.match(source, /RS256/);

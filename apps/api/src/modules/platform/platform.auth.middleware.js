@@ -27,7 +27,10 @@ function getBearerToken(req) {
  * No environment-driven automatic activation.
  * Commission approval must use its separate RS256-only authority.
  */
-let migrationVerifier = null;
+const {
+  getPlatformJwtMigrationState,
+  setPlatformJwtMigrationVerifier,
+} = require("./platformJwtMigrationState");
 
 function configurePlatformAuthMigration(verifier) {
   if (
@@ -40,7 +43,7 @@ function configurePlatformAuthMigration(verifier) {
     throw new TypeError("PLATFORM_AUTH_MIGRATION_CONFIG_INVALID");
   }
 
-  migrationVerifier = verifier;
+  setPlatformJwtMigrationVerifier(verifier);
 }
 
 async function requirePlatformAuth(req, res, next) {
@@ -57,8 +60,9 @@ async function requirePlatformAuth(req, res, next) {
     let decoded;
 
     try {
-      if (migrationVerifier) {
-        const verified = migrationVerifier.verify(token);
+      const { verifier } = getPlatformJwtMigrationState();
+      if (verifier) {
+        const verified = verifier.verify(token);
 
         if (
           !verified ||

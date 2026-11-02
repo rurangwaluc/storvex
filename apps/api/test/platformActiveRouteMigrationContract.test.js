@@ -40,14 +40,14 @@ test("RS256 verification does not depend on a legacy secret", () => {
 
   const guard = middleware.slice(start, end);
 
-  const migration = guard.indexOf("if (migrationVerifier)");
+  const migration = guard.indexOf("if (verifier)");
   const legacy = guard.indexOf("const secret = getPlatformJwtSecret()");
 
   assert.ok(migration >= 0);
   assert.ok(legacy > migration);
   assert.match(
     guard,
-    /migrationVerifier\.verify\(token\)/
+    /verifier\.verify\(token\)/
   );
   assert.match(
     guard,

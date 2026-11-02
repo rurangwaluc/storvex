@@ -215,3 +215,95 @@ test("mismatched RS256 signing and verification keys fail preflight", () => {
     });
   }, /PLATFORM_MIGRATION_STARTUP_DENIED/);
 });
+
+
+// BE03_SHARED_STATE_ACCEPTANCE
+const {
+  getPlatformJwtMigrationState,
+} = require("../src/modules/platform/platformJwtMigrationState");
+
+function assertWorkingPair(snapshot) {
+  const user = { id: "be03-owner", isActive: true };
+  const verified = snapshot.verifier.verify(snapshot.issuer.sign(user));
+  assert.equal(verified.platformUserId, user.id);
+  assert.equal(verified.credentialVersion, "RS256");
+}
+
+test("failed reconfiguration preserves the installed working pair", () => {
+  configurePlatformJwtMigration({
+    enabled: true, mode: "rs256-only", issuer, verifier,
+  });
+  const installed = getPlatformJwtMigrationState();
+  assertWorkingPair(installed);
+
+  const other = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const wrongPublicKey = other.publicKey.export({
+    format: "pem", type: "spki",
+  });
+  const invalidConfigurations = [
+    { enabled: true, mode: "unsafe", issuer, verifier },
+    {
+      enabled: true, mode: "rs256-only",
+      issuer: { ...issuer, privateKey: undefined }, verifier,
+    },
+    {
+      enabled: true, mode: "rs256-only", issuer,
+      verifier: { ...verifier, publicKeys: {} },
+    },
+    {
+      enabled: true, mode: "rs256-only", issuer,
+      verifier: {
+        ...verifier,
+        publicKeys: { "be03-startup-key": wrongPublicKey },
+      },
+    },
+    { enabled: true, mode: "transition", issuer, verifier },
+    { enabled: false, mode: "rs256-only" },
+  ];
+
+  for (const config of invalidConfigurations) {
+    assert.throws(
+      () => configurePlatformJwtMigration(config),
+      /PLATFORM_MIGRATION_STARTUP_DENIED/
+    );
+    assert.strictEqual(getPlatformJwtMigrationState(), installed);
+    assertWorkingPair(getPlatformJwtMigrationState());
+  }
+});
+
+test("repeated transition retirement and rollback keep both sides aligned", () => {
+  const legacyToken = jwt.sign({
+    sub: "be03-owner",
+    userId: "be03-owner",
+    scope: "PLATFORM",
+    tokenType: "PLATFORM_ACCESS",
+  }, legacySecret, { algorithm: "HS256", expiresIn: 300 });
+
+  for (let cycle = 0; cycle < 3; cycle++) {
+    configurePlatformJwtMigration({
+      enabled: true,
+      mode: "transition",
+      issuer,
+      verifier: { ...verifier, legacySecret },
+    });
+    const transition = getPlatformJwtMigrationState();
+    assertWorkingPair(transition);
+    assert.equal(
+      transition.verifier.verify(legacyToken).credentialVersion,
+      "LEGACY_HS256"
+    );
+
+    configurePlatformJwtMigration({
+      enabled: true, mode: "rs256-only", issuer, verifier,
+    });
+    const retired = getPlatformJwtMigrationState();
+    assert.notStrictEqual(retired, transition);
+    assertWorkingPair(retired);
+    assert.throws(() => retired.verifier.verify(legacyToken));
+
+    assert.deepEqual(configurePlatformJwtMigration(), { mode: "legacy" });
+    const reset = getPlatformJwtMigrationState();
+    assert.equal(reset.issuer, null);
+    assert.equal(reset.verifier, null);
+  }
+});

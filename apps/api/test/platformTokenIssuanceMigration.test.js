@@ -19,7 +19,15 @@ const middleware = fs.readFileSync(
 );
 
 test("existing HS256 issuance remains the default", () => {
-  assert.match(controller, /let migrationIssuer = null/);
+  const state = require(
+    "../src/modules/platform/platformJwtMigrationState"
+  ).getPlatformJwtMigrationState();
+  assert.equal(state.issuer, null);
+  assert.equal(state.verifier, null);
+  assert.match(
+    controller,
+    /const \{ issuer \} = getPlatformJwtMigrationState\(\)/
+  );
   assert.match(controller, /return jwt\.sign\(/);
   assert.match(controller, /const secret = getJwtSecret\(\)/);
 });
@@ -39,12 +47,15 @@ test("migration requires trusted issuer configuration", () => {
 test("configured issuer is used only when present", () => {
   assert.match(
     controller,
-    /if \(migrationIssuer\) \{\s*return migrationIssuer\.sign\(user\);/
+    /if \(issuer\) \{\s*return issuer\.sign\(user\);/
   );
 });
 
 test("middleware retains separate migration verifier", () => {
-  assert.match(middleware, /let migrationVerifier = null/);
+  assert.match(
+    middleware,
+    /const \{ verifier \} = getPlatformJwtMigrationState\(\)/
+  );
   assert.match(
     middleware,
     /configurePlatformAuthMigration/
