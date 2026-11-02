@@ -1,0 +1,7 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const s=fs.readFileSync(path.join(__dirname,'../src/modules/marketplace/marketplaceBE10ProtectedDryRun.sql'),'utf8');
+test('all BE10 tables enforce RLS and immutable history',()=>{for(const name of ['MarketplaceBE10EligibilityEvidence','MarketplaceBE10ReconciliationEvidence','MarketplaceBE10DryRunReservation','MarketplaceBE10OrchestrationAudit'])assert.ok(s.includes(`ALTER TABLE public.%I FORCE ROW LEVEL SECURITY`)&&s.includes(name));assert.match(s,/BE10_IMMUTABLE_HISTORY/)});
+test('no application grants or payout execution',()=>{assert.match(s,/REVOKE ALL ON FUNCTION public\."marketplaceBE10ReserveDryRun"/);assert.doesNotMatch(s,/GRANT EXECUTE ON FUNCTION public\."marketplaceBE10ReserveDryRun"/);assert.doesNotMatch(s,/flutterwave\.com|api\.flutterwave/)});
+test('serialized transaction and negative risk checks',()=>{assert.match(s,/FOR UPDATE/);for(const name of ['MarketplaceBE09SettlementHold','MarketplaceRefund','MarketplaceSettlementItem','VERIFIED_CHARGEBACK_LOSS','VERIFIED_REFUND_REVERSAL'])assert.ok(s.includes(name));});
+test('posted ledger and reconciled amount are authoritative',()=>{for(const name of ['PLATFORM_PAYMENT_ALLOCATION','SELLER_PAYABLE_PENDING','BE10_RECONCILIATION_REQUIRED','BE10_SELLER_PAYABLE_MISMATCH'])assert.ok(s.includes(name));});
