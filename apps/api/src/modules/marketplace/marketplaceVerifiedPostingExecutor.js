@@ -14,7 +14,7 @@ async function executeVerifiedPosting({tx, tenantId, verifiedTransactionId, exec
   let rows;
   try {
     // Query-template API: parameterized Prisma raw SQL, no user-injected identifiers.
-    rows = await tx.$queryRaw`SELECT disposition, ledger_event_id, journal_lines FROM public."marketplacePostVerifiedPaymentReview"(${tenantId}::text, ${verifiedTransactionId}::text)`;
+    rows = await tx.$queryRaw`SELECT disposition, ledger_event_id, journal_lines FROM public."marketplacePostVerifiedPaymentRealSchemaDraft"(${tenantId}::text, ${verifiedTransactionId}::text)`;
   } catch { fail('BE08_POSTING_REJECTED'); }
   if (!Array.isArray(rows) || rows.length !== 1 || !rows[0] ||
       !['NEW','DUPLICATE'].includes(rows[0].disposition) ||
