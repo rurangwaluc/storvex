@@ -1,0 +1,19 @@
+"use strict";
+const test=require('node:test'); const assert=require('node:assert/strict');
+const {authenticate,verifyAndQuarantine}=require('../src/modules/marketplace/marketplaceFlutterwaveWebhookVerification');
+const env={NODE_ENV:'development',STORVEX_MARKETPLACE_FLW_SANDBOX:'true',STORVEX_MARKETPLACE_FLW_TEST_WEBHOOK_HASH:'0123456789abcdefghijklmnopqrstuv'};
+const reference='storvex_be07_test_123';const rawBody=Buffer.from(JSON.stringify({event:'charge.completed',data:{id:101,tx_ref:reference,status:'successful',amount:100,currency:'RWF'}}));
+const headers={'verif-hash':env.STORVEX_MARKETPLACE_FLW_TEST_WEBHOOK_HASH};
+const expected={tenantId:'tenant_1',reference,country:'RW',currency:'RWF',amount:100,status:'PENDING',provider:'FLUTTERWAVE',financialOperationsEnabled:false};
+const provider={id:101,tx_ref:reference,currency:'RWF',amount:100,status:'successful'};
+function setup(o={}) { let reads=0,verifies=0,writes=0;return {args:{headers,rawBody,env,loadExpected:async()=>{reads++;return {...expected,...o.expected}},verifyProvider:async()=>{verifies++;return {...provider,...o.provider}},recordQuarantine:async()=>{writes++;return o.result||{persisted:true,disposition:'NEW'}}},counts:()=>[reads,verifies,writes]}; }
+test('valid webhook is independently verified and quarantined without credits',async()=>{const x=setup();assert.deepEqual(await verifyAndQuarantine(x.args),{status:'QUARANTINED',disposition:'NEW',credited:false,posted:false,settled:false});assert.deepEqual(x.counts(),[1,1,1]);});
+test('duplicate durable event is acknowledged without a credit',async()=>{const x=setup({result:{persisted:true,disposition:'DUPLICATE'}});const r=await verifyAndQuarantine(x.args);assert.equal(r.disposition,'DUPLICATE');assert.equal(r.posted,false)});
+test('invalid signature fails before database or provider reads',async()=>{const x=setup();await assert.rejects(()=>verifyAndQuarantine({...x.args,headers:{'verif-hash':'wrong'}}),{code:'BE07_INVALID_WEBHOOK_SIGNATURE'});assert.deepEqual(x.counts(),[0,0,0]);});
+test('disabled sandbox fails closed',async()=>{const x=setup();await assert.rejects(()=>verifyAndQuarantine({...x.args,env:{...env,NODE_ENV:'production'}}),{code:'BE07_DISABLED'});assert.deepEqual(x.counts(),[0,0,0]);});
+test('untrusted webhook status and amount never decide verification',async()=>{const x=setup();const body=Buffer.from(JSON.stringify({event:'charge.completed',data:{id:101,tx_ref:reference,status:'failed',amount:1,currency:'KES'}}));const r=await verifyAndQuarantine({...x.args,rawBody:body});assert.equal(r.status,'QUARANTINED');});
+for(const [label,patch] of [['wrong tenant market',{country:'UG'}],['enabled financial operations',{financialOperationsEnabled:true}],['wrong tenant reference',{reference:'another_ref_1234'}]])test(`expected record rejects ${label}`,async()=>{const x=setup({expected:patch});await assert.rejects(()=>verifyAndQuarantine(x.args),{code:'BE07_EXPECTED_ORDER_DENIED'});assert.deepEqual(x.counts(),[1,0,0]);});
+for(const [label,patch] of [['wrong provider reference',{tx_ref:'another_ref_1234'}],['amount mismatch',{amount:101}],['currency mismatch',{currency:'KES'}],['failed status',{status:'failed'}],['wrong transaction ID',{id:102}]])test(`verified provider rejects ${label}`,async()=>{const x=setup({provider:patch});await assert.rejects(()=>verifyAndQuarantine(x.args),{code:'BE07_PROVIDER_MISMATCH'});assert.deepEqual(x.counts(),[1,1,0]);});
+test('database refusal never reports quarantined success',async()=>{const x=setup({result:{persisted:false,disposition:'NEW'}});await assert.rejects(()=>verifyAndQuarantine(x.args),{code:'BE07_QUARANTINE_NOT_DURABLE'});});
+test('no injected dependencies is denied',async()=>{await assert.rejects(()=>verifyAndQuarantine({headers,rawBody,env}),{code:'BE07_MISSING_TRUSTED_DEPENDENCIES'});});
+test('malformed webhook rejected',()=>{assert.throws(()=>authenticate({headers,rawBody:Buffer.from('{'),env}),{code:'BE07_INVALID_JSON'});});
