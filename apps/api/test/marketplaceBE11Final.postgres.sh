@@ -436,6 +436,277 @@ BE11_AUTH_VERIFY
 echo "PASS: BE11 database audit authorization boundary"
 
 
+
+echo "=== BE11_REAL_OWNER_ACCEPTANCE ==="
+
+echo "=== PREPARE DISPOSABLE ACTIVE TENANT ==="
+
+PSQL <<'TENANT_SETUP'
+UPDATE public."Tenant"
+SET status='ACTIVE'
+WHERE id='be08_tenant';
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public."Tenant"
+    WHERE id='be08_tenant'
+      AND status::text='ACTIVE'
+  ) THEN
+    RAISE EXCEPTION 'BE11_TEST_TENANT_NOT_ACTIVE';
+  END IF;
+END $$;
+TENANT_SETUP
+
+python3 - "$CONTAINER" "$DB" "$WORK" <<'FIXTURE'
+import subprocess
+import sys
+from pathlib import Path
+
+container, db, work = sys.argv[1:]
+
+def query(sql):
+    result = subprocess.run(
+        [
+            "docker", "exec", "-u", "postgres", container,
+            "psql", "-XAt", "-F", "|",
+            "-v", "ON_ERROR_STOP=1",
+            "-U", "postgres", "-d", db,
+            "-c", sql
+        ],
+        capture_output=True,
+        text=True,
+        timeout=20
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr)
+    return [
+        row.split("|")
+        for row in result.stdout.splitlines()
+        if row.strip()
+    ]
+
+def identifier(value):
+    return '"' + value.replace('"', '""') + '"'
+
+def literal(value):
+    return "'" + value.replace("'", "''") + "'"
+
+def prepare(table, values):
+    columns = query(f"""
+        SELECT
+          a.attname,
+          pg_catalog.format_type(a.atttypid,a.atttypmod),
+          a.attnotnull::text,
+          (ad.adbin IS NOT NULL)::text
+        FROM pg_attribute a
+        JOIN pg_class c ON c.oid=a.attrelid
+        JOIN pg_namespace n ON n.oid=c.relnamespace
+        LEFT JOIN pg_attrdef ad
+          ON ad.adrelid=c.oid AND ad.adnum=a.attnum
+        WHERE n.nspname='public'
+          AND c.relname={literal(table)}
+          AND a.attnum>0
+          AND NOT a.attisdropped
+        ORDER BY a.attnum
+    """)
+
+    if not columns:
+        raise RuntimeError(f"Missing table: {table}")
+
+    entries = []
+
+    for name, kind, required, default in columns:
+        if name in values:
+            entries.append((name, values[name]))
+            continue
+
+        if required != "true" or default == "true":
+            continue
+
+        key = name.lower()
+
+        if "email" in key:
+            value = "'be11-owner@example.invalid'"
+        elif "password" in key or "hash" in key:
+            value = "'be11_test_only_hash'"
+        elif key in ("name", "firstname", "lastname"):
+            value = "'BE11 Test Owner'"
+        elif "phone" in key:
+            value = "'+250700000001'"
+        elif "timestamp" in kind or kind == "date":
+            value = "transaction_timestamp()"
+        elif kind == "boolean":
+            value = "false"
+        elif kind in (
+            "integer", "bigint", "smallint",
+            "numeric", "double precision", "real"
+        ):
+            value = "0"
+        elif kind in ("text", "character varying"):
+            value = literal("be11_fixture_" + key)
+        elif kind == "uuid":
+            value = "'00000000-0000-4000-8000-000000000011'"
+        else:
+            raise RuntimeError(
+                f"STOP: Explicit fixture needed: {table}.{name} ({kind})"
+            )
+
+        entries.append((name, value))
+
+    names = ", ".join(identifier(name) for name, _ in entries)
+    data = ", ".join(value for _, value in entries)
+
+    return (
+        f'INSERT INTO public.{identifier(table)} '
+        f'({names}) VALUES ({data});'
+    )
+
+owner = prepare("User", {
+    "id": "'be11_real_owner'",
+    "tenantId": "'be08_tenant'",
+    "role": "'OWNER'",
+    "is_active": "true",
+})
+
+session = prepare("UserSession", {
+    "id": "'be11_real_session'",
+    "tenantId": "'be08_tenant'",
+    "userId": "'be11_real_owner'",
+    "tokenId": "'be11_real_token'",
+    "isRevoked": "false",
+    "expiresAt": "transaction_timestamp() + interval '1 hour'",
+})
+
+Path(work, "be11-owner.sql").write_text(
+    owner + "\n" + session + "\n"
+)
+
+print("PASS: Real-schema Owner fixture generated")
+FIXTURE
+
+PSQL < "$WORK/be11-owner.sql"
+
+echo "=== AUTHORIZED OWNER AUDIT WRITE ==="
+
+PSQL <<'OWNER_WRITE'
+BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+
+SELECT public."marketplaceBE11AppendOperationalEvidence"(
+  'be11_real_audit',
+  'be08_tenant',
+  'be11_real_owner',
+  'be11_real_session',
+  'be11_real_token',
+  'report',
+  'BE11_REPORT_READ',
+  'be11_real_alert',
+  'BE11_RECONCILIATION_MISMATCH',
+  'critical'
+);
+
+COMMIT;
+OWNER_WRITE
+
+echo "=== VERIFY PERSISTENT AUDIT AND ALERT ==="
+
+PSQL <<'OWNER_VERIFY'
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public."MarketplaceBE11OperationalAudit"
+    WHERE "id"='be11_real_audit'
+      AND "tenantId"='be08_tenant'
+      AND "actorReference"='be11_real_owner'
+      AND "eventCode"='BE11_REPORT_READ'
+  ) OR NOT EXISTS (
+    SELECT 1
+    FROM public."MarketplaceBE11OperationalAlert"
+    WHERE "id"='be11_real_alert'
+      AND "tenantId"='be08_tenant'
+      AND "alertCode"='BE11_RECONCILIATION_MISMATCH'
+      AND "severity"='critical'
+  ) THEN
+    RAISE EXCEPTION 'BE11_OWNER_PERSISTENCE_FAILED';
+  END IF;
+
+  RAISE NOTICE 'PASS: Authorized Owner audit and alert persisted';
+END $$;
+OWNER_VERIFY
+
+echo "=== REVOKED SESSION MUST FAIL ==="
+
+PSQL <<'REVOKE_SESSION'
+UPDATE public."UserSession"
+SET "isRevoked"=true
+WHERE id='be11_real_session';
+REVOKE_SESSION
+
+if PSQL > "$WORK/be11-revoked.txt" 2>&1 <<'REVOKED_WRITE'
+BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+
+SELECT public."marketplaceBE11AppendOperationalEvidence"(
+  'be11_revoked_audit',
+  'be08_tenant',
+  'be11_real_owner',
+  'be11_real_session',
+  'be11_real_token',
+  'report',
+  'BE11_REPORT_READ',
+  NULL,
+  NULL,
+  NULL
+);
+
+COMMIT;
+REVOKED_WRITE
+then
+  echo "FAIL: Revoked session accepted"
+  exit 1
+fi
+
+grep -q BE11_EVIDENCE_ACTOR_DENIED \
+  "$WORK/be11-revoked.txt"
+
+echo "=== RECOVERY PERMISSION VERIFICATION ==="
+
+PSQL <<'SECURITY_VERIFY'
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public."MarketplaceBE11OperationalAudit"
+    WHERE "id"='be11_revoked_audit'
+  ) THEN
+    RAISE EXCEPTION 'BE11_REVOKED_AUDIT_PERSISTED';
+  END IF;
+
+  IF has_table_privilege(
+    'be08_restricted_executor',
+    'public."MarketplaceBE11RecoveryJob"',
+    'INSERT'
+  ) OR has_table_privilege(
+    'be08_restricted_executor',
+    'public."MarketplaceBE11ReviewClaim"',
+    'INSERT'
+  ) OR has_table_privilege(
+    'be08_restricted_executor',
+    'public."MarketplaceBE11OperationalAudit"',
+    'INSERT'
+  ) THEN
+    RAISE EXCEPTION 'BE11_DIRECT_TABLE_WRITE_ALLOWED';
+  END IF;
+
+  RAISE NOTICE 'PASS: Revoked session rejected';
+  RAISE NOTICE 'PASS: No unauthorized direct table writes';
+END $$;
+SECURITY_VERIFY
+
+echo "PASS: BE11_REAL_OWNER_ACCEPTANCE"
+
 echo '=== BE09 TEST-SCOPE PERMISSIONS ONLY ==='
 PSQL <<'SQL'
 DO $$ BEGIN
