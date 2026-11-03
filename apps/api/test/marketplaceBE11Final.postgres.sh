@@ -355,6 +355,87 @@ then echo 'FAIL: Foreign tenant claim accepted';exit 1;fi
 grep -q BE11_CLAIM_JOB_DENIED "$WORK/be11-foreign-claim.txt"
 echo 'PASS: BE11 DB counts, tenant isolation, claim serialization, active-lease denial, immutability'
 
+
+echo "=== BE11 / REAL DATABASE AUDIT AUTHORIZATION ==="
+
+PSQL < "$D/marketplaceBE11PersistentOperations.sql"
+
+PSQL <<'BE11_AUTH_GRANT'
+-- Disposable test database only.
+GRANT EXECUTE ON FUNCTION
+  public."marketplaceBE11AppendOperationalEvidence"(
+    text,text,text,text,text,text,text,text,text,text
+  )
+TO be08_restricted_executor;
+BE11_AUTH_GRANT
+
+# The restricted executor knows the tenant and actor references,
+# but must not be able to manufacture an authorized session.
+if PSQL > "$WORK/be11-forged-actor.txt" 2>&1 <<'BE11_FORGED'
+BEGIN;
+SET LOCAL ROLE be08_restricted_executor;
+SELECT public."marketplaceBE11AppendOperationalEvidence"(
+  'be11_forged_audit',
+  'be08_tenant',
+  'forged_owner',
+  'forged_session',
+  'forged_token',
+  'report',
+  'BE11_REPORT_READ',
+  NULL,
+  NULL,
+  NULL
+);
+COMMIT;
+BE11_FORGED
+then
+  echo "FAIL: Forged reporting actor accepted"
+  exit 1
+fi
+
+grep -q BE11_EVIDENCE_ACTOR_DENIED \
+  "$WORK/be11-forged-actor.txt"
+
+PSQL <<'BE11_AUTH_VERIFY'
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public."MarketplaceBE11OperationalAudit"
+    WHERE "id"='be11_forged_audit'
+  ) THEN
+    RAISE EXCEPTION 'BE11_FORGED_AUDIT_PERSISTED';
+  END IF;
+
+  IF has_table_privilege(
+    'be08_restricted_executor',
+    'public."User"',
+    'SELECT'
+  )
+  OR has_table_privilege(
+    'be08_restricted_executor',
+    'public."UserSession"',
+    'SELECT'
+  )
+  OR has_table_privilege(
+    'be08_restricted_executor',
+    'public."MarketplaceBE11OperationalAudit"',
+    'INSERT'
+  ) THEN
+    RAISE EXCEPTION 'BE11_AUDIT_PRIVILEGE_EXCESS';
+  END IF;
+
+  RAISE NOTICE
+    'PASS: Forged actor/session rejected without persistence';
+  RAISE NOTICE
+    'PASS: Restricted executor has no direct identity or audit access';
+END
+$$;
+BE11_AUTH_VERIFY
+
+echo "PASS: BE11 database audit authorization boundary"
+
+
 echo '=== BE09 TEST-SCOPE PERMISSIONS ONLY ==='
 PSQL <<'SQL'
 DO $$ BEGIN

@@ -5,6 +5,57 @@ const authenticate = require("../../middlewares/authenticate");
 const requireTenant = require("../../middlewares/requireTenant");
 const requireRole = require("../../middlewares/requireRole");
 const prisma = require("../../config/database");
+const { PrismaClient } = require("@prisma/client");
+
+let operationalAuditClient;
+
+function getOperationalAuditClient() {
+  const url = process.env.STORVEX_BE11_AUDIT_DATABASE_URL;
+
+  if (
+    typeof url !== "string" ||
+    !/^postgres(?:ql)?:\/\//.test(url) ||
+    !process.env.DATABASE_URL ||
+    url === process.env.DATABASE_URL ||
+    url === process.env.STORVEX_BE11_REPORT_DATABASE_URL
+  ) {
+    throw new Error("BE11_AUDIT_CONNECTION_UNAVAILABLE");
+  }
+
+  if (!operationalAuditClient) {
+    operationalAuditClient = new PrismaClient({
+      datasources: { db: { url } },
+    });
+  }
+
+  return operationalAuditClient;
+}
+
+let reportingClient;
+
+function getReportingClient() {
+  const url = process.env.STORVEX_BE11_REPORT_DATABASE_URL;
+
+  if (
+    typeof url !== "string" ||
+    !url.startsWith("postgresql://") &&
+    !url.startsWith("postgres://") ||
+    !process.env.DATABASE_URL ||
+    url === process.env.DATABASE_URL
+  ) {
+    throw new Error("BE11_REPORT_CONNECTION_UNAVAILABLE");
+  }
+
+  if (!reportingClient) {
+    reportingClient = new PrismaClient({
+      datasources: {
+        db: { url },
+      },
+    });
+  }
+
+  return reportingClient;
+}
 
 const {
   readOperationalSnapshot,
@@ -45,14 +96,18 @@ router.use((req, res, next) => {
   return next();
 });
 
-router.get("/report", async (req, res) => {
-  // Explicitly disabled until the reporting connection,
-  // session-revocation concurrency and protected schema
-  // have passed integrated runtime acceptance.
-  res.set("Cache-Control", "no-store");
-  return res.status(503).json({
-    code: "BE11_REPORT_NOT_ENABLED",
-  });
+router.get("/report", (req, res) => {
+  // Server-only feature gate; never accept activation from the
+  // URL, request body, headers or an authenticated user's claims.
+  if (process.env.STORVEX_BE11_REPORTING_ENABLED !== "true") {
+    return res.status(503).json({
+      code: "BE11_REPORT_NOT_ENABLED",
+    });
+  }
+
+  // Authentication, tenant ownership and the current session
+  // are enforced before and inside the reporting transaction.
+  return protectedReportingImplementation(req, res);
 });
 
 async function protectedReportingImplementation(req, res) {
@@ -60,6 +115,8 @@ async function protectedReportingImplementation(req, res) {
     const result = await readOperationalSnapshot({
       user: req.user,
       prisma,
+      reportPrisma: getReportingClient(),
+      auditPrisma: getOperationalAuditClient(),
     });
 
     return res.status(200).json(result);
