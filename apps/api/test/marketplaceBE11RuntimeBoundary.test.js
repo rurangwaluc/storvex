@@ -146,7 +146,7 @@ test("owner demotion prevents the report query", async () => {
 
 test("public reporting stays disabled until protected runtime approval", () => {
   assert.match(route, /BE11_REPORT_NOT_ENABLED/);
-  assert.doesNotMatch(route, /router\.post\(/);
+  assert.match(route, /STORVEX_BE11_RECOVERY_ENABLED/);
   assert.doesNotMatch(route, /providerTransfersEnabled:\s*true/);
 });
 
@@ -167,7 +167,7 @@ test("enabled reporting invokes transaction-safe authorization", () => {
   assert.match(route, /readOperationalSnapshot\(\{/);
   assert.match(route, /user: req\.user/);
   assert.match(route, /BE11_REPORT_UNAVAILABLE/);
-  assert.doesNotMatch(route, /router\.post\(/);
+  assert.match(route, /STORVEX_BE11_RECOVERY_ENABLED/);
 });
 
 test("HTTP reporting requires a separate restricted client", () => {
@@ -391,6 +391,8 @@ test("BE11 authenticated HTTP owner access and fail-closed behavior", async () =
     "STORVEX_BE11_REPORT_DATABASE_URL",
     "STORVEX_BE11_AUDIT_DATABASE_URL",
     "STORVEX_BE11_REPORTING_ENABLED",
+    "STORVEX_BE11_RECOVERY_DATABASE_URL",
+    "STORVEX_BE11_RECOVERY_ENABLED",
   ];
 
   const environment = new Map(
@@ -407,6 +409,7 @@ test("BE11 authenticated HTTP owner access and fail-closed behavior", async () =
     tenant: "ACTIVE",
     auditWrites: 0,
     reportReads: 0,
+    recoveryWrites: 0,
   };
 
   process.env.JWT_SECRET = SECRET;
@@ -417,6 +420,9 @@ test("BE11 authenticated HTTP owner access and fail-closed behavior", async () =
   process.env.STORVEX_BE11_AUDIT_DATABASE_URL =
     "postgresql://audit:fictional@localhost/be11_fixture";
   process.env.STORVEX_BE11_REPORTING_ENABLED = "false";
+  process.env.STORVEX_BE11_RECOVERY_ENABLED = "false";
+  process.env.STORVEX_BE11_RECOVERY_DATABASE_URL =
+    "postgresql://recovery:fictional@localhost/be11_fixture";
 
   const record = {
     id: "owner_a",
@@ -525,9 +531,42 @@ test("BE11 authenticated HTTP owner access and fail-closed behavior", async () =
 
       if (sql.includes("current_user")) {
         return [{
-          role: this.url.includes("report:") ?
-            "storvex_be11_report_login" :
-            "storvex_be11_audit_login",
+          role: this.url.includes("recovery:") ?
+            "storvex_be11_recovery_login" :
+            this.url.includes("report:") ?
+              "storvex_be11_report_login" :
+              "storvex_be11_audit_login",
+        }];
+      }
+
+      if (this.url.includes("recovery:")) {
+        assert.match(
+          sql,
+          /marketplaceBE11Authorized(?:Record|Claim)Review/
+        );
+        assert.equal(values[0], "tenant_a");
+        state.recoveryWrites++;
+
+        if (sql.includes("AuthorizedRecordReview")) {
+          assert.equal(values[8], "owner_a");
+          assert.equal(values[10], "session_a");
+          assert.equal(values[11], "token_a");
+
+          return [{
+            disposition: "NEW",
+            job_id: values[3],
+            decision_id: values[5],
+          }];
+        }
+
+        assert.equal(values[4], "owner_a");
+        assert.equal(values[5], "session_a");
+        assert.equal(values[6], "token_a");
+
+        return [{
+          disposition: "NEW",
+          claim_id: values[2],
+          attempt: 1,
         }];
       }
 
@@ -593,6 +632,7 @@ test("BE11 authenticated HTTP owner access and fail-closed behavior", async () =
   const router = require(routePath);
   const app = express();
 
+  app.use(express.json());
   app.use("/api/marketplace-operations", router);
 
   const server = http.createServer(app);
@@ -652,7 +692,99 @@ test("BE11 authenticated HTTP owner access and fail-closed behavior", async () =
     assert.equal(state.reportReads, 1);
     assert.equal(state.auditWrites, 1);
 
+
+    const recoveryBase = base.replace(/\/report$/, "/recovery");
+
+    async function recoveryPost(endpoint, payload, access = token()) {
+      const response = await fetch(
+        `${recoveryBase}/${endpoint}`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${access}`,
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      return {
+        status: response.status,
+        body: await response.json(),
+      };
+    }
+
+    const reviewPayload = {
+      reservationId: "reservation_a",
+      eventId: "event_a",
+      jobId: "job_a",
+      kind: "MANUAL_REVIEW",
+      decisionId: "decision_a",
+      reference: "reference_a",
+      action: "ACKNOWLEDGED",
+      reasonCode: "REVIEW_ACKNOWLEDGED",
+    };
+
+    const claimPayload = {
+      jobId: "job_a",
+      claimId: "claim_a",
+      reference: "claim_reference_a",
+    };
+
+    let recoveryResult = await recoveryPost(
+      "reviews",
+      reviewPayload
+    );
+
+    assert.equal(recoveryResult.status, 503);
+    assert.equal(
+      recoveryResult.body.code,
+      "BE11_RECOVERY_NOT_ENABLED"
+    );
+    assert.equal(state.recoveryWrites, 0);
+
+    process.env.STORVEX_BE11_RECOVERY_ENABLED = "true";
+
+    recoveryResult = await recoveryPost(
+      "reviews",
+      { ...reviewPayload, tenantId: "foreign_tenant" }
+    );
+
+    assert.equal(recoveryResult.status, 400);
+    assert.equal(state.recoveryWrites, 0);
+
+    recoveryResult = await recoveryPost(
+      "reviews",
+      reviewPayload
+    );
+
+    assert.equal(recoveryResult.status, 200);
+    assert.equal(
+      recoveryResult.body.financialExecutionAuthorized,
+      false
+    );
+
+    recoveryResult = await recoveryPost(
+      "claims",
+      claimPayload
+    );
+
+    assert.equal(recoveryResult.status, 200);
+    assert.equal(recoveryResult.body.claimId, "claim_a");
+    assert.equal(
+      recoveryResult.body.financialExecutionAuthorized,
+      false
+    );
+    assert.equal(state.recoveryWrites, 2);
+
     state.revoked = true;
+
+    recoveryResult = await recoveryPost(
+      "claims",
+      claimPayload
+    );
+    assert.equal(recoveryResult.status, 401);
+    assert.equal(state.recoveryWrites, 2);
 
     result = await request(token());
     assert.equal(result.status, 401);

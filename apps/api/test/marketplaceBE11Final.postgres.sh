@@ -707,6 +707,211 @@ SECURITY_VERIFY
 
 echo "PASS: BE11_REAL_OWNER_ACCEPTANCE"
 
+
+echo "=== BE11_RESTRICTED_RECOVERY_ACCEPTANCE ==="
+
+# This disposable database already contains a real Owner fixture.
+# Its session was revoked by the preceding audit test.
+PSQL <<'BE11_RECOVERY_SESSION'
+UPDATE public."UserSession"
+SET "isRevoked"=false
+WHERE id='be11_real_session';
+
+-- Use the existing non-login untrusted test role.
+-- It receives EXECUTE on only the new authorized wrappers.
+GRANT EXECUTE ON FUNCTION
+  public."marketplaceBE11AuthorizedRecordReview"(
+    text,text,text,text,text,text,text,text,text,text,text,text
+  )
+TO be08_untrusted;
+
+GRANT EXECUTE ON FUNCTION
+  public."marketplaceBE11AuthorizedClaimReview"(
+    text,text,text,text,text,text,text
+  )
+TO be08_untrusted;
+BE11_RECOVERY_SESSION
+
+PSQL <<'BE11_RECOVERY_ROLE'
+DO $$
+BEGIN
+  IF has_function_privilege(
+    'be08_untrusted',
+    'public."marketplaceBE11RecordRecoveryReview"(text,text,text,text,text,text,text,text,text,text)',
+    'EXECUTE'
+  )
+  OR has_function_privilege(
+    'be08_untrusted',
+    'public."marketplaceBE11ClaimReview"(text,text,text,text,text)',
+    'EXECUTE'
+  )
+  OR has_table_privilege(
+    'be08_untrusted',
+    'public."MarketplaceBE11RecoveryJob"',
+    'INSERT'
+  )
+  OR has_table_privilege(
+    'be08_untrusted',
+    'public."MarketplaceBE11ReviewClaim"',
+    'INSERT'
+  )
+  THEN
+    RAISE EXCEPTION 'BE11_RECOVERY_EXCESSIVE_PRIVILEGE';
+  END IF;
+
+  RAISE NOTICE 'PASS: Only authorized wrappers executable';
+END $$;
+BE11_RECOVERY_ROLE
+
+echo "=== AUTHORIZED REVIEW AND CLAIM ==="
+
+PSQL <<'BE11_RECOVERY_WRITE'
+BEGIN;
+SET LOCAL ROLE be08_untrusted;
+
+SELECT disposition
+FROM public."marketplaceBE11AuthorizedRecordReview"(
+  'be08_tenant',
+  'be10_res_1',
+  'be10_op_1',
+  'be11_wrapped_job',
+  'MANUAL_REVIEW',
+  'be11_wrapped_decision',
+  'be11_wrapped_reference',
+  'ACKNOWLEDGED',
+  'be11_real_owner',
+  'REVIEW_ACKNOWLEDGED',
+  'be11_real_session',
+  'be11_real_token'
+);
+
+SELECT disposition
+FROM public."marketplaceBE11AuthorizedRecordReview"(
+  'be08_tenant',
+  'be10_res_1',
+  'be10_op_1',
+  'be11_wrapped_job',
+  'MANUAL_REVIEW',
+  'be11_wrapped_decision',
+  'be11_wrapped_reference',
+  'ACKNOWLEDGED',
+  'be11_real_owner',
+  'REVIEW_ACKNOWLEDGED',
+  'be11_real_session',
+  'be11_real_token'
+);
+
+SELECT disposition,attempt
+FROM public."marketplaceBE11AuthorizedClaimReview"(
+  'be08_tenant',
+  'be11_wrapped_job',
+  'be11_wrapped_claim',
+  'be11_wrapped_claim_reference',
+  'be11_real_owner',
+  'be11_real_session',
+  'be11_real_token'
+);
+
+COMMIT;
+BE11_RECOVERY_WRITE
+
+PSQL <<'BE11_RECOVERY_VERIFY'
+DO $$
+BEGIN
+  IF (
+    SELECT count(*)
+    FROM public."MarketplaceBE11RecoveryDecision"
+    WHERE "id"='be11_wrapped_decision'
+  ) <> 1
+  OR (
+    SELECT count(*)
+    FROM public."MarketplaceBE11ReviewClaim"
+    WHERE "id"='be11_wrapped_claim'
+  ) <> 1
+  THEN
+    RAISE EXCEPTION 'BE11_RECOVERY_PERSISTENCE_FAILED';
+  END IF;
+
+  RAISE NOTICE 'PASS: Authorized review and claim persisted';
+END $$;
+BE11_RECOVERY_VERIFY
+
+echo "=== REVOKED SESSION AND CROSS-TENANT DENIAL ==="
+
+PSQL <<'BE11_RECOVERY_REVOKE'
+UPDATE public."UserSession"
+SET "isRevoked"=true
+WHERE id='be11_real_session';
+BE11_RECOVERY_REVOKE
+
+if PSQL > "$WORK/be11-recovery-revoked.txt" 2>&1 <<'BE11_RECOVERY_DENY'
+BEGIN;
+SET LOCAL ROLE be08_untrusted;
+
+SELECT *
+FROM public."marketplaceBE11AuthorizedClaimReview"(
+  'be08_tenant',
+  'be11_wrapped_job',
+  'be11_revoked_claim',
+  'be11_revoked_claim_reference',
+  'be11_real_owner',
+  'be11_real_session',
+  'be11_real_token'
+);
+
+COMMIT;
+BE11_RECOVERY_DENY
+then
+  echo "FAIL: Revoked recovery claim accepted"
+  exit 1
+fi
+
+grep -q BE11_RECOVERY_AUTHORIZATION_DENIED \
+  "$WORK/be11-recovery-revoked.txt"
+
+if PSQL > "$WORK/be11-recovery-foreign.txt" 2>&1 <<'BE11_RECOVERY_FOREIGN'
+BEGIN;
+SET LOCAL ROLE be08_untrusted;
+
+SELECT *
+FROM public."marketplaceBE11AuthorizedClaimReview"(
+  'foreign_tenant',
+  'be11_wrapped_job',
+  'be11_foreign_claim',
+  'be11_foreign_claim_reference',
+  'be11_real_owner',
+  'be11_real_session',
+  'be11_real_token'
+);
+
+COMMIT;
+BE11_RECOVERY_FOREIGN
+then
+  echo "FAIL: Cross-tenant recovery claim accepted"
+  exit 1
+fi
+
+grep -q BE11_RECOVERY_AUTHORIZATION_DENIED \
+  "$WORK/be11-recovery-foreign.txt"
+
+PSQL <<'BE11_RECOVERY_FINAL'
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public."MarketplaceBE11ReviewClaim"
+    WHERE "id" IN ('be11_revoked_claim','be11_foreign_claim')
+  ) THEN
+    RAISE EXCEPTION 'BE11_UNAUTHORIZED_RECOVERY_PERSISTED';
+  END IF;
+
+  RAISE NOTICE
+    'PASS: Revoked and cross-tenant claims denied';
+END $$;
+BE11_RECOVERY_FINAL
+
+echo "PASS: BE11_RESTRICTED_RECOVERY_ACCEPTANCE"
+
 echo '=== BE09 TEST-SCOPE PERMISSIONS ONLY ==='
 PSQL <<'SQL'
 DO $$ BEGIN

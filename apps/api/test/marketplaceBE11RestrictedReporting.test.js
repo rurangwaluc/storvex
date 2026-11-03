@@ -69,7 +69,37 @@ test("HTTP route uses verified tenant and never exposes claims", () => {
   assert.match(route, /readOperationalSnapshot\(/);
   assert.match(route, /req\.user\?\.platform === true/);
 
-  assert.doesNotMatch(route, /router\.post\(/);
+
+  // Recovery POST routes are allowed only for non-financial
+  // Owner review and claim operations.
+  const be11ApprovedPostPaths = [
+    ...route.matchAll(/router\.post\(\s*"([^"]+)"/g),
+  ].map(match => match[1]).sort();
+
+  assert.deepEqual(be11ApprovedPostPaths, [
+    "/recovery/claims",
+    "/recovery/reviews",
+  ]);
+
+  assert.match(
+    route,
+    /process\.env\.STORVEX_BE11_RECOVERY_ENABLED !== "true"/
+  );
+
+  assert.match(
+    route,
+    /withLockedReportingAuthorization/
+  );
+
+  assert.match(
+    route,
+    /storvex_be11_recovery_login/
+  );
+
+  assert.match(
+    route,
+    /financialExecutionAuthorized: false/
+  );
   assert.doesNotMatch(route, /marketplaceBE11ClaimReview/);
   assert.doesNotMatch(route, /\$executeRaw/);
 });

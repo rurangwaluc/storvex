@@ -40,7 +40,37 @@ test("protected reporting stays parameterized and unavailable on failure", () =>
   assert.match(source, /BE11_REPORT_UNAVAILABLE/);
   assert.match(source, /financialOperationsEnabled: false/);
   assert.match(source, /providerTransfersEnabled: false/);
-  assert.doesNotMatch(source, /router\.post\(/);
+
+  // Recovery POST routes are allowed only for non-financial
+  // Owner review and claim operations.
+  const be11ApprovedPostPaths = [
+    ...source.matchAll(/router\.post\(\s*"([^"]+)"/g),
+  ].map(match => match[1]).sort();
+
+  assert.deepEqual(be11ApprovedPostPaths, [
+    "/recovery/claims",
+    "/recovery/reviews",
+  ]);
+
+  assert.match(
+    source,
+    /process\.env\.STORVEX_BE11_RECOVERY_ENABLED !== "true"/
+  );
+
+  assert.match(
+    source,
+    /withLockedReportingAuthorization/
+  );
+
+  assert.match(
+    source,
+    /storvex_be11_recovery_login/
+  );
+
+  assert.match(
+    source,
+    /financialExecutionAuthorized: false/
+  );
   assert.doesNotMatch(source, /\$executeRaw/);
   assert.doesNotMatch(source, /\$queryRawUnsafe/);
 });

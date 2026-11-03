@@ -77,3 +77,160 @@ END $fn$;
 ALTER FUNCTION public."marketplaceBE11ReadOperationalCounts"(text) OWNER TO storvex_marketplace_ledger_owner;
 REVOKE ALL ON FUNCTION public."marketplaceBE11ReadOperationalCounts"(text) FROM PUBLIC;
 -- Nothing here starts a worker, sends an alert or changes a settlement/provider state.
+
+
+-- BE-11 / Restricted, non-financial recovery entrypoints.
+-- The original internal functions remain unavailable to the
+-- application login. No finance or provider function is granted.
+
+CREATE FUNCTION public."marketplaceBE11AuthorizedRecordReview"(
+  p_tenant text,
+  p_reservation text,
+  p_event text,
+  p_job text,
+  p_kind text,
+  p_decision text,
+  p_reference text,
+  p_action text,
+  p_actor text,
+  p_reason_code text,
+  p_session text,
+  p_token text
+)
+RETURNS TABLE(
+  disposition text,
+  job_id text,
+  decision_id text
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path=pg_catalog,pg_temp
+AS $be11$
+BEGIN
+
+  IF p_tenant IS NULL
+     OR p_actor IS NULL
+     OR p_session IS NULL
+     OR p_token IS NULL
+     OR p_tenant !~ '^[A-Za-z0-9_-]{1,100}$'
+     OR p_actor !~ '^[A-Za-z0-9_-]{1,100}$'
+     OR p_session !~ '^[A-Za-z0-9_-]{1,100}$'
+     OR p_token !~ '^[A-Za-z0-9_-]{1,100}$'
+     OR NOT EXISTS (
+       SELECT 1
+       FROM public."User" u
+       JOIN public."UserSession" sess
+         ON sess."userId"=u.id
+        AND sess."tenantId"=u."tenantId"
+       JOIN public."Tenant" tenant
+         ON tenant.id=u."tenantId"
+       WHERE u.id=p_actor
+         AND u."tenantId"=p_tenant
+         AND u.role::text='OWNER'
+         AND u.is_active=true
+         AND sess.id=p_session
+         AND sess."tokenId"=p_token
+         AND sess."isRevoked"=false
+         AND sess."expiresAt">transaction_timestamp()
+         AND tenant.status::text='ACTIVE'
+     )
+  THEN
+    RAISE EXCEPTION 'BE11_RECOVERY_AUTHORIZATION_DENIED'
+      USING ERRCODE='42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT *
+  FROM public."marketplaceBE11RecordRecoveryReview"(
+    p_tenant,p_reservation,p_event,p_job,p_kind,
+    p_decision,p_reference,p_action,p_actor,p_reason_code
+  );
+END
+$be11$;
+
+ALTER FUNCTION
+  public."marketplaceBE11AuthorizedRecordReview"(
+    text,text,text,text,text,text,text,text,text,text,text,text
+  )
+OWNER TO storvex_marketplace_ledger_owner;
+
+REVOKE ALL ON FUNCTION
+  public."marketplaceBE11AuthorizedRecordReview"(
+    text,text,text,text,text,text,text,text,text,text,text,text
+  )
+FROM PUBLIC;
+
+CREATE FUNCTION public."marketplaceBE11AuthorizedClaimReview"(
+  p_tenant text,
+  p_job text,
+  p_claim text,
+  p_reference text,
+  p_actor text,
+  p_session text,
+  p_token text
+)
+RETURNS TABLE(
+  disposition text,
+  claim_id text,
+  attempt integer
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path=pg_catalog,pg_temp
+AS $be11$
+BEGIN
+
+  IF p_tenant IS NULL
+     OR p_actor IS NULL
+     OR p_session IS NULL
+     OR p_token IS NULL
+     OR p_tenant !~ '^[A-Za-z0-9_-]{1,100}$'
+     OR p_actor !~ '^[A-Za-z0-9_-]{1,100}$'
+     OR p_session !~ '^[A-Za-z0-9_-]{1,100}$'
+     OR p_token !~ '^[A-Za-z0-9_-]{1,100}$'
+     OR NOT EXISTS (
+       SELECT 1
+       FROM public."User" u
+       JOIN public."UserSession" sess
+         ON sess."userId"=u.id
+        AND sess."tenantId"=u."tenantId"
+       JOIN public."Tenant" tenant
+         ON tenant.id=u."tenantId"
+       WHERE u.id=p_actor
+         AND u."tenantId"=p_tenant
+         AND u.role::text='OWNER'
+         AND u.is_active=true
+         AND sess.id=p_session
+         AND sess."tokenId"=p_token
+         AND sess."isRevoked"=false
+         AND sess."expiresAt">transaction_timestamp()
+         AND tenant.status::text='ACTIVE'
+     )
+  THEN
+    RAISE EXCEPTION 'BE11_RECOVERY_AUTHORIZATION_DENIED'
+      USING ERRCODE='42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT *
+  FROM public."marketplaceBE11ClaimReview"(
+    p_tenant,p_job,p_claim,p_reference,p_actor
+  );
+END
+$be11$;
+
+ALTER FUNCTION
+  public."marketplaceBE11AuthorizedClaimReview"(
+    text,text,text,text,text,text,text
+  )
+OWNER TO storvex_marketplace_ledger_owner;
+
+REVOKE ALL ON FUNCTION
+  public."marketplaceBE11AuthorizedClaimReview"(
+    text,text,text,text,text,text,text
+  )
+FROM PUBLIC;
+
+-- No application EXECUTE grants in this schema.
+-- Provision a dedicated restricted login separately.
+-- No financial retries, transfers, settlements or payouts.
