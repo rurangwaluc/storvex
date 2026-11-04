@@ -1,3 +1,4 @@
+import "./MarketplaceRequestPolish.css";
 import {
   AlertCircle,
   ArrowLeft,
@@ -631,6 +632,24 @@ export default function MarketplaceRequestPanel({
         );
       }
 
+      // Never clear cart items for an unverified seller response.
+      const expectedSellerSlug =
+        cleanString(selectedGroup?.sellerSlug).toLowerCase();
+      const returnedSellerSlug =
+        cleanString(request?.seller?.slug).toLowerCase();
+
+      // A display-name match is not tenant identity verification.
+      const sellerIdentityMatches =
+        Boolean(expectedSellerSlug) &&
+        returnedSellerSlug === expectedSellerSlug;
+
+      if (!sellerIdentityMatches) {
+        throw new Error(
+          "The request response could not be matched to the selected store. " +
+          "Your cart has been preserved. Check your orders before retrying.",
+        );
+      }
+
       removeMarketplaceCartKeys(
         selectedGroup.items.map(
           (item) => item.key,
@@ -858,9 +877,10 @@ export default function MarketplaceRequestPanel({
         </button>
 
         <div className="svx-marketplace-request-heading">
-          <small>Send request</small>
+          <small>Order request</small>
 
-          <h2>Confirm your details</h2>
+          <h2>Review Your Request</h2>
+          <p>Review your products and details before sending your request to the store.</p>
         </div>
 
         <button
@@ -934,8 +954,8 @@ export default function MarketplaceRequestPanel({
             </b>
           </section>
 
-          <section className="svx-marketplace-request-section svx-marketplace-request-products-section">
-            <h3>Products in this order</h3>
+          <section className="svx-marketplace-request-section svx-marketplace-request-products-section svx-marketplace-request-step" data-step="1">
+            <h3>Products in your request</h3>
 
             <div className="svx-marketplace-request-products">
               {selectedGroup?.items.map((item) => {
@@ -1026,8 +1046,8 @@ export default function MarketplaceRequestPanel({
             </div>
           ) : (
             <>
-              <section className="svx-marketplace-request-section">
-                <h3>Your details</h3>
+              <section className="svx-marketplace-request-section svx-marketplace-request-step" data-step="2">
+                <h3>Your contact details</h3>
 
                 <div className="svx-marketplace-request-fields">
                   <label>
@@ -1091,11 +1111,8 @@ export default function MarketplaceRequestPanel({
                 </div>
               </section>
 
-              <section className="svx-marketplace-request-section">
-                <h3>
-                  How should the store contact
-                  you?
-                </h3>
+              <section className="svx-marketplace-request-section svx-marketplace-request-step" data-step="3">
+                <h3>Preferred contact method</h3>
 
                 <div className="svx-marketplace-request-options">
                   {store?.whatsappAvailable !==
@@ -1126,8 +1143,8 @@ export default function MarketplaceRequestPanel({
                           WhatsApp
                         </strong>
                         <small>
-                          Open a prepared message
-                          after saving the order.
+                          A prepared WhatsApp message is available
+                          after your request is saved.
                         </small>
                       </span>
                     </label>
@@ -1165,10 +1182,8 @@ export default function MarketplaceRequestPanel({
                 </div>
               </section>
 
-              <section className="svx-marketplace-request-section">
-                <h3>
-                  How would you like to receive it?
-                </h3>
+              <section className="svx-marketplace-request-section svx-marketplace-request-step" data-step="4">
+                <h3>Pickup or delivery</h3>
 
                 {store?.pickupEnabled &&
                 store?.deliveryEnabled ? (
@@ -1403,6 +1418,12 @@ export default function MarketplaceRequestPanel({
                 </label>
               </section>
 
+              <aside className="svx-marketplace-request-review" aria-label="Request summary">
+                <h3>Request Summary</h3>
+                <div className="svx-marketplace-request-review-store">
+                  <span>Seller</span>
+                  <strong>{selectedGroup?.sellerName}</strong>
+                </div>
               <section className="svx-marketplace-request-total">
                 <span>
                   <small>
@@ -1461,9 +1482,6 @@ export default function MarketplaceRequestPanel({
                   </span>
                 </div>
               ) : null}
-            </>
-          )}
-        </div>
 
         {!storeLoading &&
         !storeError &&
@@ -1489,20 +1507,26 @@ export default function MarketplaceRequestPanel({
                 <MessageCircle size={17} />
               )}
 
-              {submitting
-                ? "Sending request"
-                : form.preferredContact ===
-                    "EMAIL"
-                  ? "Send request by email"
-                  : "Send request by WhatsApp"}
+              {submitting ? "Submitting request" : "Submit Order Request"}
             </button>
 
             <small>
-              This creates a request, not a
-              completed sale.
+              No payment is collected. The seller reviews your request.
             </small>
           </footer>
         ) : null}
+                <p className="svx-marketplace-request-review-help">
+                  This is a request, not a purchase. Availability, delivery and
+                  payment arrangements are confirmed by the seller.
+                </p>
+              </aside>
+
+
+            </>
+          )}
+        </div>
+
+
     </form>
   );
 }

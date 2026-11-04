@@ -104,6 +104,27 @@ function productUrl(product) {
   )}/${encodeURIComponent(productSlug)}`;
 }
 
+function FeaturedStoreLogo({ store }) {
+  const [failed, setFailed] = useState(false);
+  const url = cleanString(store?.logoUrl);
+
+  return (
+    <div className="svx-featured-store__logo">
+      {url && !failed ? (
+        <img
+          src={url}
+          alt={`${store.name} logo`}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <Store size={30} aria-label="Store logo unavailable" />
+      )}
+    </div>
+  );
+}
+
 function FeaturedStoreSkeleton() {
   return (
     <section
@@ -428,22 +449,11 @@ export default function MarketplaceFeaturedStores() {
         </span>
 
         <div className="svx-featured-store__brand">
-          <div className="svx-featured-store__logo">
-            {store.logoUrl ? (
-              <img
-                src={store.logoUrl}
-                alt={`${store.name} logo`}
-              />
-            ) : (
-              <Store
-                size={32}
-                aria-hidden="true"
-              />
-            )}
-          </div>
+          <FeaturedStoreLogo key={store.slug} store={store} />
 
           <div className="svx-featured-store__name">
             <h2>{store.name}</h2>
+            <span className="svx-featured-store__store-caption">Explore this store</span>
           </div>
         </div>
 
@@ -472,6 +482,14 @@ export default function MarketplaceFeaturedStores() {
             products
           </span>
         </div>
+
+        <Link
+          to={storeUrl(store)}
+          className="svx-featured-store__visit"
+          onClick={(event) => event.stopPropagation()}
+        >
+          Visit store <ArrowRight size={15} aria-hidden="true" />
+        </Link>
       </div>
 
       <div

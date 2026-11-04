@@ -1,0 +1,7 @@
+/* WEB-01 | Shared Marketplace Compare shortcut; use the established neutral header. */
+.smh__action.smh__compare { position:relative; }
+.smh__action.smh__compare[aria-current="page"] { color:inherit; }
+.smh__action.smh__compare:focus-visible { outline:2px solid #f54c60; outline-offset:3px; }
+/* On narrow handsets Compare is available in the existing mobile Menu shopping area.
+   Avoid crowding the real header/search/cart controls. */
+@media (max-width:520px) { .smh__action.smh__compare { display:none !important; } }

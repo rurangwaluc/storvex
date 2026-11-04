@@ -1234,9 +1234,60 @@ const requestProductSelect = {
   },
 };
 
+function assertSameSellerRequestRetry(
+  existing,
+  input,
+  seller,
+  marketplaceCustomerId = null,
+) {
+  // Idempotency keys are global; they must never cross a seller boundary.
+  if (
+    !existing ||
+    !seller?.tenantId ||
+    existing.tenantId !== seller.tenantId
+  ) {
+    throw appError(
+      409,
+      "MARKETPLACE_REQUEST_ID_CONFLICT",
+      "This request identifier belongs to a different request. Check your orders before retrying.",
+    );
+  }
+
+  const existingItems = new Map(
+    (existing.items || []).map((item) => [
+      item.productSlugSnapshot,
+      item.quantity,
+    ]),
+  );
+  const itemsMatch =
+    existingItems.size === input.items.length &&
+    input.items.every(
+      ({ productSlug, quantity }) =>
+        existingItems.get(productSlug) === quantity,
+    );
+
+  if (
+    !itemsMatch ||
+    existing.marketplaceCustomerId !== marketplaceCustomerId ||
+    existing.customerName !== input.customerName ||
+    (existing.customerEmail || null) !== (input.customerEmail || null) ||
+    existing.preferredContact !== input.preferredContact ||
+    existing.fulfilmentMethod !== input.fulfilmentMethod ||
+    existing.paymentMethod !== input.paymentMethod ||
+    (existing.deliveryAddress || null) !== (input.deliveryAddress || null)
+  ) {
+    throw appError(
+      409,
+      "MARKETPLACE_REQUEST_ID_CONFLICT",
+      "This request identifier was already used with different order details. Check your orders before retrying.",
+    );
+  }
+}
+
 function serializeCreatedRequest(
   request,
   communication = {},
+  sellerSlug = null,
 ) {
   return {
     id: request.id,
@@ -1259,6 +1310,7 @@ function serializeCreatedRequest(
       request.deliveryFee,
     total: request.total,
     seller: {
+      slug: sellerSlug,
       name:
         request.sellerNameSnapshot,
     },
@@ -1360,33 +1412,6 @@ async function submitMarketplaceRequest(
   const input =
     validateRequestInput(rawBody);
 
-  const existing =
-    await prisma.marketplaceRequest.findUnique({
-      where: {
-        clientRequestId:
-          input.clientRequestId,
-      },
-      include: {
-        items: {
-          orderBy: {
-            createdAt: "asc",
-          },
-        },
-      },
-    });
-
-  if (existing) {
-    return {
-      created: false,
-      request: serializeCreatedRequest(
-        existing,
-        {
-          idempotent: true,
-        },
-      ),
-    };
-  }
-
   const seller =
     await prisma.marketplaceSellerProfile.findFirst({
       where: {
@@ -1416,6 +1441,40 @@ async function submitMarketplaceRequest(
       "MARKETPLACE_STORE_NOT_FOUND",
       "This Marketplace store is not available.",
     );
+  }
+
+  const existing =
+    await prisma.marketplaceRequest.findUnique({
+      where: {
+        clientRequestId:
+          input.clientRequestId,
+      },
+      include: {
+        items: {
+          orderBy: {
+            createdAt: "asc",
+          },
+        },
+      },
+    });
+
+  if (existing) {
+    assertSameSellerRequestRetry(
+      existing,
+      input,
+      seller,
+      marketplaceCustomerId,
+    );
+    return {
+      created: false,
+      request: serializeCreatedRequest(
+        existing,
+        {
+          idempotent: true,
+        },
+        seller.publicSlug,
+      ),
+    };
   }
 
   const sellerMarket = requireMarket(
@@ -1763,6 +1822,12 @@ async function submitMarketplaceRequest(
         });
 
       if (duplicate) {
+        assertSameSellerRequestRetry(
+          duplicate,
+          input,
+          seller,
+          marketplaceCustomerId,
+        );
         return {
           created: false,
           request:
@@ -1771,6 +1836,7 @@ async function submitMarketplaceRequest(
               {
                 idempotent: true,
               },
+              seller.publicSlug,
             ),
         };
       }
@@ -1815,6 +1881,7 @@ async function submitMarketplaceRequest(
     request: serializeCreatedRequest(
       created,
       communication,
+      seller.publicSlug,
     ),
   };
 }
@@ -1831,6 +1898,8 @@ module.exports.__private = {
   normalizePhone,
   normalizeList,
   validateRequestInput,
+  assertSameSellerRequestRetry,
+  serializeCreatedRequest,
   resolveDeliveryLocation,
   marketplaceRequestDateKey,
   marketplaceRequestNumber,

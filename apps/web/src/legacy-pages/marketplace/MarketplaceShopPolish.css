@@ -1,0 +1,756 @@
+/*
+ * STORVEX WEB-01Q
+ * Approved Marketplace Shop visual foundation.
+ * Scoped to Shop only. Homepage is not modified.
+ */
+
+/* Light mode */
+
+:root:not([data-theme="dark"])
+  .storvex-marketplace:has(> .svx-shop) {
+  background: #ffffff;
+}
+
+:root:not([data-theme="dark"])
+  .storvex-marketplace > .svx-shop {
+  background: #ffffff;
+  color: #111111;
+}
+
+/* Dark mode: neutral charcoal, never navy */
+
+:root[data-theme="dark"]
+  .storvex-marketplace:has(> .svx-shop) {
+  background: #141414;
+}
+
+:root[data-theme="dark"]
+  .storvex-marketplace > .svx-shop {
+  --landing-background: #141414;
+  --landing-bg: #141414;
+  --landing-surface: #1f1f1f;
+  --landing-card: #1f1f1f;
+  --landing-card-soft: #262626;
+  --landing-text: #ffffff;
+  --landing-muted: #b8b8b8;
+  --landing-border: #343434;
+
+  --svx-pcard-bg: #1f1f1f;
+  --svx-pcard-media: #262626;
+  --svx-pcard-text: #ffffff;
+  --svx-pcard-muted: #b8b8b8;
+  --svx-pcard-soft: #a3a3a3;
+  --svx-pcard-border: #383838;
+  --svx-pcard-action-bg: #262626;
+  --svx-pcard-action-border: #444444;
+
+  background: #141414;
+  color: #ffffff;
+}
+
+/* Make the approved product cards use the Shop palette. */
+
+:root[data-theme="dark"]
+  .svx-shop
+  .svx-commerce-product-card.svx-marketplace-product-card {
+  background: #1f1f1f !important;
+  border-color: #383838 !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"]
+  .svx-shop .svx-marketplace-product-card__visual {
+  background: #262626;
+}
+
+:root[data-theme="dark"]
+  .svx-shop .svx-marketplace-product-card__visual-actions button {
+  background: #262626;
+  border-color: #444444;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"]
+  .svx-shop .svx-shop-filters,
+:root[data-theme="dark"]
+  .svx-shop .svx-shop-sort-menu,
+:root[data-theme="dark"]
+  .svx-shop .svx-shop-sort-trigger {
+  background: #1f1f1f;
+  border-color: #343434;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"]
+  .svx-shop .svx-shop-catalogue-head {
+  background: #141414;
+  border-color: #343434;
+}
+
+:root:not([data-theme="dark"])
+  .svx-shop .svx-shop-catalogue-head {
+  background: #ffffff;
+}
+
+/* STORVEX WEB-01AD — Shop catalogue grid only.
+ * Card composition belongs exclusively to MarketplaceProductCard.css.
+ */
+.svx-shop .svx-shop-results .svx-commerce-product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: start;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .svx-shop .svx-shop-results .svx-commerce-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 350px) {
+  .svx-shop .svx-shop-results .svx-commerce-product-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+
+/* ==========================================================
+   STORVEX WEB-01AV-C
+   Reference-inspired desktop filter panel.
+   Shop-scoped. Existing filter behavior is unchanged.
+   ========================================================== */
+
+@media (min-width: 901px) {
+  .svx-shop .svx-shop-layout {
+    grid-template-columns: 252px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .svx-shop .svx-shop-filters {
+    position: sticky;
+    top: 92px;
+    align-self: start;
+    z-index: 12;
+    overflow: visible;
+    border: 1px solid #e5e9f0;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgb(16 35 65 / 3%);
+  }
+
+  .svx-shop .svx-shop-filters-head {
+    min-height: 62px;
+    padding: 15px 16px;
+    border-bottom: 1px solid #e8ebf0;
+  }
+
+  .svx-shop .svx-shop-filters-head strong {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .svx-shop .svx-shop-filters-head small {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .svx-shop .svx-shop-filter-section {
+    padding: 16px;
+    border-bottom: 1px solid #e8ebf0;
+  }
+
+  .svx-shop .svx-shop-filter-section h3 {
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .svx-shop .svx-shop-category-all,
+  .svx-shop .svx-shop-category-row {
+    min-height: 38px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .svx-shop .svx-shop-category-group {
+    border-top-color: #edf0f4;
+  }
+
+  .svx-shop .svx-shop-category-all.is-active,
+  .svx-shop .svx-shop-category-group.is-selected
+    .svx-shop-category-row {
+    background: #edf4ff;
+    color: #0876e5;
+  }
+
+  .svx-shop .svx-shop-choice {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .svx-shop .svx-shop-choice input {
+    accent-color: #1687f5;
+  }
+
+  .svx-shop .svx-shop-money-input {
+    border-radius: 7px;
+  }
+
+  .svx-shop .svx-shop-price-presets button {
+    border-radius: 7px;
+  }
+
+  .svx-shop .svx-shop-clear {
+    margin: 12px 16px;
+  }
+
+  :root[data-theme="dark"] .svx-shop .svx-shop-filters {
+    background: #1f1f1f;
+    border-color: #383838;
+    box-shadow: none;
+  }
+
+  :root[data-theme="dark"]
+    .svx-shop .svx-shop-filters-head,
+  :root[data-theme="dark"]
+    .svx-shop .svx-shop-filter-section {
+    border-bottom-color: #383838;
+  }
+
+  :root[data-theme="dark"]
+    .svx-shop .svx-shop-category-group {
+    border-top-color: #383838;
+  }
+
+  :root[data-theme="dark"]
+    .svx-shop .svx-shop-category-all.is-active,
+  :root[data-theme="dark"]
+    .svx-shop .svx-shop-category-group.is-selected
+    .svx-shop-category-row {
+    background: #183345;
+    color: #54aeff;
+  }
+}
+
+
+/* WEB-01AU — approved, compact Shop filter UI */
+.svx-shop .svx-shop-filters-head--reference {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; min-height: 48px; padding: 12px 14px;
+}
+.svx-shop .svx-shop-filters-head-actions { display: flex; align-items: center; gap: 8px; }
+.svx-shop .svx-shop-clear-top { background: none; border: 0; color: #0876e5; font-size: 12px; font-weight: 700; cursor: pointer; }
+.svx-shop .svx-shop-facet-section { padding: 12px 14px; }
+.svx-shop .svx-shop-facet-section h3 { font-size: 12px; font-weight: 800; margin: 0 0 9px; }
+.svx-shop .svx-shop-facet-option { display: flex; gap: 9px; align-items: center; min-height: 29px; cursor: pointer; font-size: 12px; }
+.svx-shop .svx-shop-facet-option input { width: 14px; height: 14px; flex: none; margin: 0; accent-color: #1687f5; }
+.svx-shop .svx-shop-facet-option span { flex: 1; min-width: 0; }
+.svx-shop .svx-shop-facet-option b { min-width: 25px; padding: 2px 6px; border-radius: 9px; background: #f1f3f6; color: #515d6c; font-weight: 700; font-size: 10px; text-align: center; }
+.svx-shop .svx-shop-facet-subcategories { display: flex; flex-direction: column; padding: 3px 0 7px 23px; gap: 2px; }
+.svx-shop .svx-shop-facet-subcategories button { background: none; border: 0; padding: 5px; font-size: 11px; color: inherit; text-align: left; cursor: pointer; }
+.svx-shop .svx-shop-facet-subcategories button.is-active { color: #0876e5; font-weight: 700; }
+.svx-shop .svx-shop-brand-search { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid #dfe5ec; border-radius: 7px; }
+.svx-shop .svx-shop-brand-search input { min-width: 0; width: 100%; font: inherit; font-size: 12px; color: inherit; border: none; outline: none; background: transparent; }
+.svx-shop .svx-shop-brand-list { max-height: 210px; overflow-y: auto; margin-top: 8px; }
+.svx-shop .svx-shop-facet-note { font-size: 11px; opacity: .75; line-height: 1.5; }
+.svx-shop .svx-shop-range { display: grid; gap: 5px; margin: 9px 0 12px; }
+.svx-shop .svx-shop-range input { width: 100%; accent-color: #1687f5; cursor: pointer; }
+@media (min-width: 901px) { .svx-shop .svx-shop-close-mobile { display: none; } .svx-shop .svx-shop-filters-head--reference { min-height: 48px; padding: 12px 14px; } }
+:root[data-theme="dark"] .svx-shop .svx-shop-facet-option b { background: #303030; color: #e5e5e5; }
+:root[data-theme="dark"] .svx-shop .svx-shop-brand-search { border-color: #444; }
+:root[data-theme="dark"] .svx-shop .svx-shop-clear-top { color: #54aeff; }
+
+
+/* ================================================================
+   STORVEX WEB-01AY — FILTER SIDEBAR VISUAL REFINEMENT ONLY
+   Deliberately no Shop layout, product card, hero or toolbar rules.
+   ================================================================ */
+.svx-shop .svx-shop-filters {
+  --svx-filter-accent: #1687f5;
+  --svx-filter-line: #e6eaf0;
+  --svx-filter-muted: #657287;
+  --svx-filter-chip: #f1f4f8;
+  --svx-filter-focus: #0a73d9;
+}
+.svx-shop .svx-shop-filters .svx-shop-filters-head--reference {
+  min-height: 46px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--svx-filter-line);
+}
+.svx-shop .svx-shop-filters .svx-shop-filters-head--reference strong {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.svx-shop .svx-shop-filters .svx-shop-clear-top {
+  padding: 5px 0 5px 8px;
+  color: var(--svx-filter-focus);
+  font-weight: 700;
+  font-size: 11px;
+}
+.svx-shop .svx-shop-filters .svx-shop-filter-section {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--svx-filter-line);
+}
+.svx-shop .svx-shop-filters .svx-shop-filter-section h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 800;
+}
+.svx-shop .svx-shop-filters .svx-shop-filter-title {
+  align-items: baseline;
+  gap: 8px;
+}
+.svx-shop .svx-shop-filters .svx-shop-filter-title > span {
+  color: var(--svx-filter-muted);
+  font-size: 10px;
+  text-align: right;
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-option {
+  gap: 8px;
+  min-height: 28px;
+  line-height: 1.35;
+  font-size: 11px;
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-option input {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  accent-color: var(--svx-filter-accent);
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-option b {
+  min-width: 26px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #506075;
+  background: var(--svx-filter-chip);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories {
+  padding-left: 22px;
+  margin: 1px 0 4px;
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories button {
+  min-height: 26px;
+  padding: 4px 6px;
+  border-radius: 5px;
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories button:hover {
+  background: var(--svx-filter-chip);
+}
+.svx-shop .svx-shop-filters .svx-shop-brand-search {
+  min-height: 34px;
+  padding: 6px 9px;
+  border-color: var(--svx-filter-line);
+  border-radius: 7px;
+}
+.svx-shop .svx-shop-filters .svx-shop-brand-search:focus-within {
+  border-color: var(--svx-filter-focus);
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px rgb(22 135 245 / 16%);
+}
+.svx-shop .svx-shop-filters .svx-shop-brand-search input {
+  font-size: 11px;
+}
+.svx-shop .svx-shop-filters .svx-shop-brand-list {
+  max-height: 220px;
+  margin-top: 7px;
+}
+.svx-shop .svx-shop-filters .svx-shop-range {
+  gap: 5px;
+  margin: 7px 0 11px;
+}
+.svx-shop .svx-shop-filters .svx-shop-range input {
+  margin: 0;
+  min-height: 18px;
+}
+.svx-shop .svx-shop-filters .svx-shop-money-input {
+  min-width: 0;
+  border-radius: 6px;
+  border-color: var(--svx-filter-line);
+}
+.svx-shop .svx-shop-filters .svx-shop-money-input input {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.svx-shop .svx-shop-filters .svx-shop-price-control {
+  gap: 5px;
+}
+.svx-shop .svx-shop-filters .svx-shop-price-presets {
+  gap: 5px;
+}
+.svx-shop .svx-shop-filters .svx-shop-price-presets button {
+  border-radius: 6px;
+  min-height: 29px;
+}
+.svx-shop .svx-shop-filters .svx-shop-price-presets button.is-active {
+  border-color: var(--svx-filter-accent);
+  color: var(--svx-filter-focus);
+}
+.svx-shop .svx-shop-filters .svx-shop-choice {
+  min-height: 28px;
+  font-size: 11px;
+}
+.svx-shop .svx-shop-filters .svx-shop-choice input {
+  accent-color: var(--svx-filter-accent);
+}
+.svx-shop .svx-shop-filters :is(button, input):focus-visible {
+  outline: 2px solid var(--svx-filter-focus);
+  outline-offset: 2px;
+}
+.svx-shop .svx-shop-filters .svx-shop-clear {
+  display: block;
+  margin: 10px 14px;
+  width: calc(100% - 28px);
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .svx-shop .svx-shop-filters {
+  --svx-filter-line: #373737;
+  --svx-filter-muted: #b2bcc8;
+  --svx-filter-chip: #303030;
+  --svx-filter-focus: #68b8ff;
+}
+:root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-option b {
+  color: #e1e7ed;
+}
+:root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-brand-search {
+  background: #222222;
+}
+@media (max-width: 900px) {
+  .svx-shop .svx-shop-filters .svx-shop-facet-option {
+    min-height: 36px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-facet-option input {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* ================================================================
+   STORVEX WEB-01AZ — SUBCATEGORY POLISH ONLY
+   The nested list is scoped to the existing Shop Filters sidebar.
+   No changes to category behavior or Shop page composition.
+   ================================================================ */
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 4px 0 9px 7px;
+  padding: 3px 0 3px 13px;
+  border-left: 1px solid var(--svx-filter-line, #e6eaf0);
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories button {
+  display: block;
+  width: 100%;
+  min-height: 29px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #546174;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories button:hover:not(.is-active) {
+  background: var(--svx-filter-chip, #f1f4f8);
+  color: #172b46;
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories button.is-active {
+  background: #eaf3ff;
+  color: #086dcc;
+  font-weight: 750;
+}
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories button:focus-visible {
+  outline: 2px solid var(--svx-filter-focus, #0a73d9);
+  outline-offset: 1px;
+}
+:root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories button {
+  color: #c5cfda;
+}
+:root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories button:hover:not(.is-active) {
+  background: #303030;
+  color: #ffffff;
+}
+:root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories button.is-active {
+  background: #20354a;
+  color: #85c6ff;
+}
+@media (max-width: 900px) {
+  .svx-shop .svx-shop-filters .svx-shop-facet-subcategories button {
+    min-height: 38px;
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svx-shop .svx-shop-filters .svx-shop-facet-subcategories button {
+    transition: none;
+  }
+}
+
+
+/* STORVEX WEB-01BA — category/subcategory multi-select checkboxes only */
+.svx-shop .svx-shop-filters .svx-shop-facet-category-line { display:flex; align-items:center; min-width:0; }
+.svx-shop .svx-shop-filters .svx-shop-facet-category-line > .svx-shop-facet-option { flex:1; min-width:0; }
+.svx-shop .svx-shop-filters .svx-shop-facet-expand { flex:none; width:25px; height:29px; display:grid; place-items:center; padding:0; border:0; border-radius:5px; color:inherit; background:transparent; cursor:pointer; }
+.svx-shop .svx-shop-filters .svx-shop-facet-expand[aria-expanded="true"] svg { transform:rotate(180deg); }
+.svx-shop .svx-shop-filters .svx-shop-facet-expand:hover { background:rgba(96,130,165,.12); }
+.svx-shop .svx-shop-filters .svx-shop-facet-expand:focus-visible { outline:2px solid #1687f5; outline-offset:1px; }
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option { display:flex; align-items:center; gap:7px; min-height:30px; padding:5px 7px; border-radius:5px; cursor:pointer; background:transparent; color:inherit; }
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:hover { background:rgba(96,130,165,.10); }
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:has(input:checked) { background:rgba(22,135,245,.11); color:#1675d1; font-weight:700; }
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option input { flex:none; accent-color:#1687f5; }
+.svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option span { min-width:0; }
+:root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:has(input:checked) { background:#20354a; color:#85c6ff; }
+@media(max-width:900px) { .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option { min-height:40px; } .svx-shop .svx-shop-filters .svx-shop-facet-expand { width:40px; height:40px; } }
+
+
+/* STORVEX WEB-02G: mobile Shop FILTERS only; desktop unchanged. */
+@media (max-width: 900px) {
+  /* An independent filter panel: no product-card, hero or grid changes. */
+  .svx-shop .svx-shop-filter-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 149;
+    background: rgb(0 0 0 / 62%);
+  }
+  .svx-shop .svx-shop-filters {
+    position: fixed;
+    z-index: 150;
+    inset: auto 0 0 auto;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    box-sizing: border-box;
+    width: min(100%, 440px);
+    max-width: 440px;
+    height: min(92dvh, 880px);
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0 0 max(16px, env(safe-area-inset-bottom, 0px));
+    border: 1px solid #e1e7ee;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 16px 0 0 0;
+    background: #fff;
+    color: #142238;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transform: translateX(105%);
+    transition: transform 230ms cubic-bezier(.2,.7,.2,1);
+    box-shadow: none;
+  }
+  .svx-shop .svx-shop-layout.is-filter-open .svx-shop-filters {
+    transform: translateX(0);
+  }
+  .svx-shop .svx-shop-filters::before { display: none; content: none; }
+  .svx-shop .svx-shop-filters .svx-shop-filters-head--reference {
+    position: sticky;
+    z-index: 6;
+    top: 0;
+    min-height: 62px;
+    padding: 12px 18px;
+    border-bottom: 1px solid #e6eaf0;
+    background: #fff;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-filters-head--reference strong {
+    font-size: 17px;
+    letter-spacing: -.02em;
+  }
+  .svx-shop .svx-shop-filters-head-actions { gap: 12px; }
+  .svx-shop .svx-shop-filters .svx-shop-clear-top { font-size: 12px; }
+  .svx-shop .svx-shop-filters .svx-shop-close-mobile {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #e1e7ee;
+    border-radius: 9px;
+    background: #fff;
+    color: #25354b;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-filter-section {
+    padding: 16px 18px;
+    border-bottom: 1px solid #e8edf3;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-filter-section h3 {
+    margin: 0 0 11px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-facet-option {
+    min-height: 43px;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-facet-option input {
+    width: 17px;
+    height: 17px;
+    accent-color: #1687f5;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-facet-option b {
+    min-width: 29px;
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-facet-expand {
+    flex: none;
+    width: 43px;
+    height: 43px;
+    border-radius: 8px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-facet-subcategories {
+    margin: 4px 0 9px 8px;
+    padding-left: 14px;
+    border-left: 1px solid #dce5ef;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option {
+    min-height: 43px;
+    padding: 7px 10px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:has(input:checked) {
+    background: #eaf3ff;
+    color: #086dcc;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-range { margin: 12px 0 16px; }
+  .svx-shop .svx-shop-filters .svx-shop-range input {
+    min-height: 26px;
+    accent-color: #1687f5;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-price-control {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 10px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-money-input,
+  .svx-shop .svx-shop-filters .svx-shop-money-input input { min-height: 44px; }
+  .svx-shop .svx-shop-filters .svx-shop-price-presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-price-presets button {
+    min-height: 42px;
+    font-size: 12px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-brand-search { min-height: 44px; }
+  .svx-shop .svx-shop-filters .svx-shop-brand-search input { font-size: 13px; }
+  .svx-shop .svx-shop-filters .svx-shop-choice {
+    min-height: 43px;
+    font-size: 13px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-clear {
+    width: calc(100% - 36px);
+    min-height: 42px;
+    margin: 14px 18px 10px;
+    font-size: 12px;
+  }
+  .svx-shop .svx-shop-filters .svx-shop-view-results {
+    position: sticky;
+    z-index: 7;
+    bottom: max(0px, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    width: calc(100% - 36px);
+    min-height: 52px;
+    margin: 12px 18px 0;
+    padding: 0 15px;
+    border: 1px solid #087be8;
+    border-radius: 10px;
+    background: #087be8;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: none;
+  }
+  .svx-shop .svx-shop-filters :is(button, input):focus-visible,
+  .svx-shop .svx-shop-filter-trigger:focus-visible {
+    outline: 2px solid #1687f5;
+    outline-offset: 2px;
+  }
+  :root[data-theme="dark"] .svx-shop .svx-shop-filters {
+    background: #202020;
+    border-color: #3b3b3b;
+    color: #f5f7fa;
+  }
+  :root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-filters-head--reference {
+    background: #202020;
+    border-bottom-color: #383838;
+  }
+  :root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-close-mobile {
+    background: #292929;
+    border-color: #454545;
+    color: #fff;
+  }
+  :root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-filter-section {
+    border-bottom-color: #383838;
+  }
+  :root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories {
+    border-left-color: #454545;
+  }
+  :root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:has(input:checked) {
+    background: #20354a;
+    color: #85c6ff;
+  }
+}
+@media (max-width: 620px) {
+  /* The reference uses the Filters button instead of a duplicate category selector. */
+  .svx-shop .svx-shop-category-switcher { display: none; }
+  .svx-shop .svx-shop-catalogue-head {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    align-items: start;
+    gap: 12px;
+  }
+  .svx-shop .svx-shop-catalogue-actions {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 10px;
+    width: 100%;
+    align-items: stretch;
+  }
+  .svx-shop .svx-shop-filter-trigger,
+  .svx-shop .svx-shop-sort,
+  .svx-shop .svx-shop-sort-trigger { width: 100%; min-width: 0; }
+  .svx-shop .svx-shop-filter-trigger,
+  .svx-shop .svx-shop-sort-trigger {
+    min-height: 44px;
+    border-radius: 9px;
+  }
+  .svx-shop .svx-shop-filters {
+    width: 100%;
+    max-width: none;
+    height: 92dvh;
+    border-left: 0;
+    border-radius: 17px 17px 0 0;
+    transform: translateY(105%);
+  }
+  .svx-shop .svx-shop-layout.is-filter-open .svx-shop-filters {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svx-shop .svx-shop-filters { transition: none; }
+}

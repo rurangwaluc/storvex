@@ -677,6 +677,20 @@ function serializePublicProduct(product, seller) {
     attributes: sanitizePublicMarketplaceAttributes(
       product.marketplaceAttributes,
     ),
+    brand: cleanString(product.brand, 100) ||
+      cleanString(sanitizePublicMarketplaceAttributes(
+        product.marketplaceAttributes,
+      )?.brand, 100) || null,
+    // Only a public status is exposed, never raw stock or thresholds.
+    stockStatus: seller.temporarilyClosed
+      ? "unavailable"
+      : availableQuantity === 0
+        ? "out_of_stock"
+        : Number.isInteger(product.minStockLevel) &&
+            product.minStockLevel > 0 &&
+            availableQuantity <= product.minStockLevel
+          ? "low_stock"
+          : "in_stock",
     image,
     images: images.slice(0, 4),
     availability: seller.temporarilyClosed
@@ -709,6 +723,8 @@ const publicProductSelect = {
   tenantId: true,
   name: true,
   sellPrice: true,
+  brand: true,
+  minStockLevel: true,
   category: true,
   subcategory: true,
   subcategoryOther: true,
@@ -1310,6 +1326,105 @@ async function getPublicProduct(storeSlug, productSlug) {
   };
 }
 
+// WEB-01AU: public, non-sensitive Shop facets over the eligible catalogue.
+const SHOP_FACET_CATEGORIES = [
+  "Electronics", "Hardware / Quincaillerie",
+  "Home & kitchen materials", "Lighting", "Spare parts",
+];
+const SHOP_STOCK_STATUSES = new Set([
+  "in_stock", "low_stock", "out_of_stock",
+]);
+
+function parseFacetSelection(input, max = 20) {
+  return [...new Set(String(input || "").split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter((entry) => entry && entry.length <= 100))].slice(0, max);
+}
+
+// Namespaced category paths prevent identical subcategory labels across parents
+// from selecting unrelated products. Never use client-supplied values as SQL.
+function parseShopCategorySelection(input) {
+  const allowed = new Map(SHOP_FACET_CATEGORIES.map((name) => [name.toLowerCase(), name]));
+  return parseFacetSelection(input, 5).map((value) => allowed.get(value)).filter(Boolean);
+}
+
+function parseShopSubcategorySelection(input) {
+  return [...new Set(String(input || "").split(",").map((value) => value.trim())
+    .filter((value) => value.length <= 160 && value.includes("::")))].slice(0, 40)
+    .map((value) => {
+      const boundary = value.indexOf("::");
+      const parent = SHOP_FACET_CATEGORIES.find((candidate) => candidate.toLowerCase() === value.slice(0, boundary).toLowerCase());
+      const child = value.slice(boundary + 2).trim();
+      return parent && child && child.length <= 100 ? { parent, child } : null;
+    }).filter(Boolean);
+}
+
+function matchesShopSubcategory(product, child) {
+  const normalized = normalizeCatalogueToken(child);
+  const attributes = product.attributes && typeof product.attributes === "object" && !Array.isArray(product.attributes) ? product.attributes : {};
+  const values = [product.subcategory, product.leafCategory, product.subcategorySlug,
+    product.leafCategorySlug, attributes.subcategory, attributes.subSubcategory,
+    attributes.productType, product.title].filter(Boolean).map(normalizeCatalogueToken);
+  const row = findCatalogueRow(child);
+  const slugs = row ? marketplaceCategoryDescendantSlugs(row.node.slug) : [];
+  return values.some((value) => value === normalized || value.includes(normalized)) ||
+    [product.subcategorySlug, product.leafCategorySlug].some((slug) => slugs.includes(slug));
+}
+
+function matchesShopMultiSelection(product, categories, subcategories) {
+  if (!categories.length && !subcategories.length) return true;
+  const categoryMatch = (parent) => productMatchesMarketplaceCategory({
+    marketplaceCategory: product.category, category: product.category,
+    subcategory: product.subcategory, subcategoryOther: product.leafCategory,
+    marketplaceAttributes: product.attributes,
+  }, parent);
+  return categories.some(categoryMatch) || subcategories.some(({ parent, child }) =>
+    categoryMatch(parent) && matchesShopSubcategory(product, child));
+}
+
+function buildShopFacets(eligible) {
+  const categories = SHOP_FACET_CATEGORIES.map((value) => ({
+    value,
+    count: eligible.filter((product) =>
+      productMatchesMarketplaceCategory({
+        marketplaceCategory: product.category,
+        category: product.category,
+        subcategory: product.subcategory,
+        subcategoryOther: product.leafCategory,
+        marketplaceAttributes: product.attributes,
+      }, value),
+    ).length,
+  }));
+  const availability = ["in_stock", "low_stock", "out_of_stock"]
+    .map((value) => ({
+      value,
+      count: eligible.filter((product) => product.stockStatus === value).length,
+    }));
+  const brandMap = new Map();
+  for (const product of eligible) {
+    const label = cleanString(product.brand, 100);
+    if (!label) continue;
+    const value = label.toLowerCase();
+    const item = brandMap.get(value);
+    if (item) item.count += 1;
+    else brandMap.set(value, { value, label, count: 1 });
+  }
+  const brands = [...brandMap.values()].sort((a, b) =>
+    a.label.localeCompare(b.label));
+  const currencies = [...new Set(eligible.map((p) => p.currency).filter(Boolean))];
+  const numeric = eligible.map((p) => Number(p.price))
+    .filter((value) => Number.isFinite(value) && value >= 0);
+  return {
+    total: eligible.length,
+    categories,
+    availability,
+    brands,
+    price: currencies.length === 1 && numeric.length
+      ? { currency: currencies[0], min: Math.min(...numeric), max: Math.max(...numeric) }
+      : null,
+  };
+}
+
 async function listPublicProducts(query = {}) {
   const search = cleanString(query.search, 100);
   const requestedCategory = cleanString(
@@ -1330,6 +1445,11 @@ async function listPublicProducts(query = {}) {
     ? ""
     : requestedCategory;
   const storeSlug = cleanString(query.store, 72);
+  const multiCategories = parseShopCategorySelection(query.categories);
+  const multiSubcategories = parseShopSubcategorySelection(query.subcategories);
+  const brands = parseFacetSelection(query.brands);
+  const availability = parseFacetSelection(query.availability, 3)
+    .filter((value) => SHOP_STOCK_STATUSES.has(value));
   const page = safeInteger(query.page, 1, 1, 100000);
   const limit = safeInteger(
     query.limit,
@@ -1402,6 +1522,7 @@ async function listPublicProducts(query = {}) {
     return {
       products: [],
       categories: [],
+      facets: buildShopFacets([]),
       pagination: {
         page,
         limit,
@@ -1419,6 +1540,8 @@ async function listPublicProducts(query = {}) {
         maxPrice: maximumPrice,
         onSale: onSaleOnly,
         fulfilment,
+        brands,
+        availability,
         sort,
       },
     };
@@ -1484,6 +1607,8 @@ async function listPublicProducts(query = {}) {
     left.localeCompare(right),
   );
 
+  const facets = buildShopFacets(allVisibleProducts);
+
   const normalizedSearch =
     String(search || "").toLowerCase();
 
@@ -1522,6 +1647,7 @@ async function listPublicProducts(query = {}) {
 
   const filteredProducts =
     allVisibleProducts.filter((product) => {
+      if (!matchesShopMultiSelection(product, multiCategories, multiSubcategories)) return false;
       if (requestedCategory) {
         const matchesCatalogueCategory =
           requestedCategorySlugs.length > 0 &&
@@ -1714,6 +1840,14 @@ async function listPublicProducts(query = {}) {
         return false;
       }
 
+      if (brands.length && !brands.includes(
+        String(product.brand || "").trim().toLowerCase(),
+      )) return false;
+
+      if (availability.length && !availability.includes(product.stockStatus)) {
+        return false;
+      }
+
       if (onSaleOnly && !product.onSale) {
         return false;
       }
@@ -1804,6 +1938,7 @@ async function listPublicProducts(query = {}) {
         }) => product,
       ),
     categories,
+    facets,
     pagination: {
       page: safePage,
       limit,
@@ -1821,6 +1956,10 @@ async function listPublicProducts(query = {}) {
       maxPrice: maximumPrice,
       onSale: onSaleOnly,
       fulfilment,
+      brands,
+      availability,
+      categories: multiCategories,
+      subcategories: multiSubcategories,
       sort,
     },
   };
@@ -1850,4 +1989,9 @@ module.exports = {
 module.exports.__private = {
   ...(module.exports.__private || {}),
   activeMarketplacePricing,
+  buildShopFacets,
+  parseFacetSelection,
+  parseShopCategorySelection,
+  parseShopSubcategorySelection,
+  matchesShopMultiSelection,
 };

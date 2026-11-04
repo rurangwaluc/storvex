@@ -803,32 +803,32 @@
 
 :root:not([data-theme="dark"])
   .storvex-marketplace.svx-tracking-page {
-  --tracking-bg: #ffffff;
+  --tracking-bg: #f8f9f8;
   --tracking-card: #ffffff;
-  --tracking-card-soft: #f7faff;
-  --tracking-text: #0d1b3e;
-  --tracking-muted: #5f6b84;
-  --tracking-muted-2: #718096;
-  --tracking-border: rgba(13, 27, 62, 0.12);
-  --tracking-border-soft: #eef1f6;
-  --tracking-primary: #2563eb;
-  --tracking-primary-dark: #0f4fd8;
-  --tracking-primary-soft: #eef6ff;
+  --tracking-card-soft: #f4f5f3;
+  --tracking-text: #172019;
+  --tracking-muted: #586158;
+  --tracking-muted-2: #697269;
+  --tracking-border: #e1e5df;
+  --tracking-border-soft: #e9ece7;
+  --tracking-primary: #293b0b;
+  --tracking-primary-dark: #223209;
+  --tracking-primary-soft: #eff3e3;
 }
 
 :root[data-theme="dark"]
   .storvex-marketplace.svx-tracking-page {
-  --tracking-bg: #06111f;
-  --tracking-card: #1f1f20;
-  --tracking-card-soft: #0d1d32;
-  --tracking-text: #ffffff;
-  --tracking-muted: rgba(255, 255, 255, 0.72);
-  --tracking-muted-2: rgba(255, 255, 255, 0.58);
-  --tracking-border: rgba(255, 255, 255, 0.12);
-  --tracking-border-soft: rgba(255, 255, 255, 0.1);
-  --tracking-primary: #159cff;
-  --tracking-primary-dark: #0b86df;
-  --tracking-primary-soft: rgba(21, 156, 255, 0.14);
+  --tracking-bg: #141414;
+  --tracking-card: #1f1f1f;
+  --tracking-card-soft: #262626;
+  --tracking-text: #f4f5f3;
+  --tracking-muted: #bec3bb;
+  --tracking-muted-2: #a4aaa1;
+  --tracking-border: #393b36;
+  --tracking-border-soft: #343630;
+  --tracking-primary: #e4fa45;
+  --tracking-primary-dark: #d7ec36;
+  --tracking-primary-soft: #303725;
 }
 
 .storvex-marketplace.svx-tracking-page,
@@ -1298,4 +1298,100 @@
     .svx-tracking-summary-details > div:last-child {
     grid-column: auto;
   }
+}
+
+
+/* WEB-01 TRACKING POLISH V4 — tracking-page scope only */
+.storvex-marketplace.svx-tracking-page .svx-tracking-back {
+  color: var(--tracking-muted) !important;
+  transition: color 150ms ease;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-back:hover {
+  color: var(--tracking-text) !important;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-summary,
+.storvex-marketplace.svx-tracking-page .svx-tracking-panel,
+.storvex-marketplace.svx-tracking-page .svx-tracking-state {
+  border: 1px solid var(--tracking-border-soft) !important;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-summary-details > div {
+  border-radius: 12px;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-next-step {
+  border-left-width: 3px;
+  border-radius: 0 10px 10px 0;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-timeline li:not(:last-child)::after {
+  background: var(--tracking-border) !important;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-timeline li.is-reached:not(:last-child)::after {
+  background: var(--tracking-primary) !important;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-timeline-icon {
+  border-radius: 10px;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-timeline li:not(.is-reached) .svx-tracking-timeline-icon {
+  color: var(--tracking-muted) !important;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-timeline li.is-reached strong {
+  color: var(--tracking-text) !important;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-contact-actions a:not(.is-secondary),
+.storvex-marketplace.svx-tracking-page .svx-tracking-state-actions button {
+  border-color: #f54c60 !important;
+  border-radius: 10px;
+  background: #f54c60 !important;
+  color: #ffffff !important;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-contact-actions a.is-secondary,
+.storvex-marketplace.svx-tracking-page .svx-tracking-state-actions a,
+.storvex-marketplace.svx-tracking-page .svx-tracking-panel-head button {
+  border-color: var(--tracking-border) !important;
+  border-radius: 10px;
+  background: var(--tracking-card-soft) !important;
+  color: var(--tracking-text) !important;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-contact-actions a,
+.storvex-marketplace.svx-tracking-page .svx-tracking-panel-head button {
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-contact-actions a:hover,
+.storvex-marketplace.svx-tracking-page .svx-tracking-panel-head button:not(:disabled):hover {
+  filter: brightness(.95);
+}
+.storvex-marketplace.svx-tracking-page a:focus-visible,
+.storvex-marketplace.svx-tracking-page button:focus-visible {
+  outline: 3px solid #f54c60;
+  outline-offset: 3px;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-item-image {
+  border: 1px solid var(--tracking-border-soft) !important;
+  border-radius: 10px;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-money .is-total {
+  border-top-color: var(--tracking-border) !important;
+}
+:root[data-theme="dark"] .storvex-marketplace.svx-tracking-page .svx-tracking-summary,
+:root[data-theme="dark"] .storvex-marketplace.svx-tracking-page .svx-tracking-panel,
+:root[data-theme="dark"] .storvex-marketplace.svx-tracking-page .svx-tracking-state {
+  background: #1f1f1f !important;
+}
+:root:not([data-theme="dark"]) .storvex-marketplace.svx-tracking-page .svx-tracking-summary,
+:root:not([data-theme="dark"]) .storvex-marketplace.svx-tracking-page .svx-tracking-panel,
+:root:not([data-theme="dark"]) .storvex-marketplace.svx-tracking-page .svx-tracking-state {
+  background: #ffffff !important;
+}
+@media (max-width: 639px) {
+  .storvex-marketplace.svx-tracking-page .svx-tracking-summary,
+  .storvex-marketplace.svx-tracking-page .svx-tracking-panel { border-radius: 12px; }
+  .storvex-marketplace.svx-tracking-page .svx-tracking-timeline li { min-height: 72px; }
+  .storvex-marketplace.svx-tracking-page .svx-tracking-heading h1 { line-height: 1.12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storvex-marketplace.svx-tracking-page *,
+  .storvex-marketplace.svx-tracking-page *::before,
+  .storvex-marketplace.svx-tracking-page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

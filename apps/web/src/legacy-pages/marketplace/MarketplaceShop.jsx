@@ -42,8 +42,9 @@ import {
 import "../public/LandingPage.css";
 import "./MarketplacePublic.css";
 import "./MarketplaceCustomerPanel.css";
+import "./MarketplaceShopPolish.css";
 
-const SHOP_PAGE_SIZE = 24;
+const SHOP_PAGE_SIZE = 9;
 
 const sortOptions = [
   {
@@ -215,6 +216,8 @@ export default function MarketplaceShop() {
   const initialMaximumPrice = cleanString(
     searchParams.get("maxPrice"),
   );
+  const initialBrands = cleanString(searchParams.get("brands"));
+  const initialAvailability = cleanString(searchParams.get("availability"));
   const initialOnSale =
     searchParams.get("onSale") === "true";
   const initialPage = Math.max(
@@ -241,6 +244,16 @@ export default function MarketplaceShop() {
     useState(initialMinimumPrice);
   const [maximumPrice, setMaximumPrice] =
     useState(initialMaximumPrice);
+  const [brands, setBrands] = useState(initialBrands);
+  const [availability, setAvailability] = useState(initialAvailability);
+  const [brandSearch, setBrandSearch] = useState("");
+  const [multiCategories, setMultiCategories] = useState(cleanString(searchParams.get("categories")));
+  const [multiSubcategories, setMultiSubcategories] = useState(cleanString(searchParams.get("subcategories")));
+  const selectedCategories = multiCategories.split(",").filter(Boolean);
+  const selectedSubcategories = multiSubcategories.split(",").filter(Boolean);
+  const multiCategorySet = new Set(selectedCategories);
+  const multiSubcategorySet = new Set(selectedSubcategories);
+
   const [onSaleOnly, setOnSaleOnly] =
     useState(initialOnSale);
   const [page, setPage] =
@@ -271,11 +284,15 @@ export default function MarketplaceShop() {
       search,
       category,
       subcategory,
+      categories: multiCategories,
+      subcategories: multiSubcategories,
       sort,
       fulfilment,
       minPrice: minimumPrice,
       maxPrice: maximumPrice,
       onSale: onSaleOnly || undefined,
+      brands,
+      availability,
       page,
       limit: SHOP_PAGE_SIZE,
     }),
@@ -283,11 +300,15 @@ export default function MarketplaceShop() {
       search,
       category,
       subcategory,
+      multiCategories,
+      multiSubcategories,
       sort,
       fulfilment,
       minimumPrice,
       maximumPrice,
       onSaleOnly,
+      brands,
+      availability,
       page,
     ],
   );
@@ -314,6 +335,20 @@ export default function MarketplaceShop() {
     Array.isArray(productData?.products)
       ? productData.products
       : [];
+
+  const facets = productData?.facets || null;
+  const brandFacets = Array.isArray(facets?.brands) ? facets.brands : [];
+  const categoryFacets = Array.isArray(facets?.categories) ? facets.categories : [];
+  const stockFacets = Array.isArray(facets?.availability) ? facets.availability : [];
+  const chosenBrands = brands.split(",").filter(Boolean);
+  const chosenStock = availability.split(",").filter(Boolean);
+  const priceFacet = facets?.price || null;
+  const priceMin = priceFacet ? Math.max(0, Math.floor(priceFacet.min)) : 0;
+  const priceMax = priceFacet ? Math.max(priceMin + 1, Math.ceil(priceFacet.max)) : 1;
+  const sliderMin = Math.min(priceMax, Math.max(priceMin, Number(minimumPrice || priceMin)));
+  const sliderMax = Math.max(sliderMin, Math.min(priceMax, Number(maximumPrice || priceMax)));
+  const categoryCount = (value) => categoryFacets.find((item) => item.value === value)?.count;
+  const stockCount = (value) => stockFacets.find((item) => item.value === value)?.count;
 
   const pagination = {
     page: Number(
@@ -379,6 +414,8 @@ export default function MarketplaceShop() {
     const nextSubcategory = cleanString(
       params.get("subcategory"),
     );
+  const nextBrands = cleanString(params.get("brands"));
+    const nextAvailability = cleanString(params.get("availability"));
     const nextPage = Math.max(
       1,
       Number.parseInt(
@@ -404,6 +441,13 @@ export default function MarketplaceShop() {
         ? current
         : nextCategory,
     );
+
+    const nextCategories = cleanString(params.get("categories"));
+    const nextSubcategories = cleanString(params.get("subcategories"));
+    setMultiCategories((current) => current === nextCategories ? current : nextCategories);
+    setMultiSubcategories((current) => current === nextSubcategories ? current : nextSubcategories);
+    setBrands((current) => current === nextBrands ? current : nextBrands);
+    setAvailability((current) => current === nextAvailability ? current : nextAvailability);
 
     setPage((current) =>
       current === nextPage
@@ -445,6 +489,10 @@ export default function MarketplaceShop() {
     if (onSaleOnly) {
       next.onSale = "true";
     }
+    if (multiCategories) next.categories = multiCategories;
+    if (multiSubcategories) next.subcategories = multiSubcategories;
+    if (brands) next.brands = brands;
+    if (availability) next.availability = availability;
 
     if (page > 1) {
       next.page = String(page);
@@ -462,6 +510,10 @@ export default function MarketplaceShop() {
     minimumPrice,
     maximumPrice,
     onSaleOnly,
+    multiCategories,
+    multiSubcategories,
+    brands,
+    availability,
     page,
     setSearchParams,
   ]);
@@ -553,19 +605,20 @@ export default function MarketplaceShop() {
         range.maximum === maximumPrice,
     ) || null;
 
+  const priceCurrency = priceFacet?.currency || "";
   const priceSummary =
     minimumPrice || maximumPrice
       ? minimumPrice && maximumPrice
-        ? `Rwf ${Number(
+        ? `${priceCurrency || "Price"} ${Number(
             minimumPrice,
-          ).toLocaleString()} to Rwf ${Number(
+          ).toLocaleString()} to ${priceCurrency || "Price"} ${Number(
             maximumPrice,
           ).toLocaleString()}`
         : minimumPrice
-          ? `From Rwf ${Number(
+          ? `From ${priceCurrency || "Price"} ${Number(
               minimumPrice,
             ).toLocaleString()}`
-          : `Up to Rwf ${Number(
+          : `Up to ${priceCurrency || "Price"} ${Number(
               maximumPrice,
             ).toLocaleString()}`
       : "Any price";
@@ -573,10 +626,14 @@ export default function MarketplaceShop() {
   const activeFilterCount = [
     category,
     subcategory,
+    ...selectedCategories,
+    ...selectedSubcategories,
     fulfilment,
     minimumPrice,
     maximumPrice,
     onSaleOnly,
+    ...chosenBrands,
+    ...chosenStock,
   ].filter(Boolean).length;
 
   const pageNumbers = useMemo(() => {
@@ -630,6 +687,8 @@ export default function MarketplaceShop() {
   }
 
   function chooseAllProducts() {
+    setMultiCategories("");
+    setMultiSubcategories("");
     setPage(1);
     setCategory("");
     setSubcategory("");
@@ -642,6 +701,8 @@ export default function MarketplaceShop() {
     );
 
     setPage(1);
+    setMultiCategories("");
+    setMultiSubcategories("");
     setCategory(nextCategory);
     setSubcategory("");
     setExpandedCategory(nextCategory);
@@ -683,6 +744,31 @@ export default function MarketplaceShop() {
     setFiltersOpen(false);
   }
 
+  // Multi-select category facets: category and subcategory choices are
+  // independent OR choices, while other filter groups narrow results.
+  function toggleShopCategory(value) {
+    setCategory("");
+    setSubcategory("");
+    setPage(1);
+    const next = new Set(selectedCategories);
+    if (next.has(value) || category === value) next.delete(value);
+    else next.add(value);
+    setMultiCategories([...next].sort().join(","));
+    setExpandedCategory(value);
+  }
+
+  function toggleShopSubcategory(parent, child) {
+    setCategory("");
+    setSubcategory("");
+    setPage(1);
+    const key = `${parent}::${child}`;
+    const next = new Set(selectedSubcategories);
+    if (next.has(key) || (category === parent && subcategory === child)) next.delete(key);
+    else next.add(key);
+    setMultiSubcategories([...next].sort().join(","));
+    setExpandedCategory(parent);
+  }
+
   function choosePriceRange(range) {
     setPage(1);
     setMinimumPrice(range.minimum);
@@ -706,17 +792,30 @@ export default function MarketplaceShop() {
     scrollToProducts();
   }
 
+  function toggleFacet(value, chosen, setter) {
+    const next = new Set(chosen);
+    if (next.has(value)) next.delete(value);
+    else next.add(value);
+    setPage(1);
+    setter([...next].sort().join(","));
+  }
+
   function clearFilters() {
     setSearchInput("");
     setSearch("");
     setCategory("");
     setSubcategory("");
+    setMultiCategories("");
+    setMultiSubcategories("");
     setExpandedCategory("");
     setSort("newest");
     setFulfilment("");
     setMinimumPrice("");
     setMaximumPrice("");
     setOnSaleOnly(false);
+    setBrands("");
+    setAvailability("");
+    setBrandSearch("");
     setPage(1);
     setFiltersOpen(false);
   }
@@ -897,141 +996,68 @@ export default function MarketplaceShop() {
               className="svx-shop-filters"
               aria-label="Product filters"
             >
-              <div className="svx-shop-filters-head">
-                <div>
-                  <strong>Filters</strong>
-                  <small>
-                    Narrow down the products
-                  </small>
+              <div className="svx-shop-filters-head svx-shop-filters-head--reference">
+                <strong>Filters</strong>
+                <div className="svx-shop-filters-head-actions">
+                  <button type="button" className="svx-shop-clear-top" onClick={clearFilters}>Clear all</button>
+                  <button type="button" className="svx-shop-close-mobile" onClick={() => setFiltersOpen(false)} aria-label="Close filters"><X size={18}/></button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFiltersOpen(false)
-                  }
-                  aria-label="Close filters"
-                >
-                  <X size={18} />
-                </button>
               </div>
 
-              <section className="svx-shop-filter-section">
-                <h3>Categories</h3>
-
-                <button
-                  type="button"
-                  className={cx(
-                    "svx-shop-category-all",
-                    !category && "is-active",
-                  )}
-                  onClick={chooseAllProducts}
-                >
-                  All products
-                </button>
-
-                <div className="svx-shop-category-tree">
-                  {shopCategories.map(
-                    (item) => {
-                      const isExpanded =
-                        expandedCategory ===
-                        item.value;
-                      const isSelected =
-                        category === item.value;
-
-                      return (
-                        <div
-                          key={item.value}
-                          className={cx(
-                            "svx-shop-category-group",
-                            isSelected &&
-                              "is-selected",
-                            isExpanded &&
-                              "is-open",
-                          )}
-                        >
-                          <button
-                            type="button"
-                            className="svx-shop-category-row"
-                            onClick={() =>
-                              chooseCategory(item)
-                            }
-                            aria-expanded={
-                              isExpanded
-                            }
-                          >
-                            <span>
-                              {item.label}
-                            </span>
-
-                            {isExpanded ? (
-                              <ChevronDown
-                                size={16}
-                              />
-                            ) : (
-                              <ChevronRight
-                                size={16}
-                              />
-                            )}
-                          </button>
-
-                          <div
-                            className="svx-shop-subcategory-list"
-                            aria-label={`${item.label} subcategories`}
-                          >
-                            <strong>
-                              {item.label}
-                            </strong>
-
-                            <button
-                              type="button"
-                              className={
-                                isSelected &&
-                                !subcategory
-                                  ? "is-active"
-                                  : ""
-                              }
-                              onClick={() =>
-                                chooseSubcategory(
-                                  item.value,
-                                  "",
-                                )
-                              }
-                            >
-                              All {item.label}
-                            </button>
-
-                            {item.subcategories.map(
-                              (child) => (
-                                <button
-                                  type="button"
-                                  key={child}
-                                  className={
-                                    subcategory ===
-                                    child
-                                      ? "is-active"
-                                      : ""
-                                  }
-                                  onClick={() =>
-                                    chooseSubcategory(
-                                      item.value,
-                                      child,
-                                    )
-                                  }
-                                >
-                                  {child ===
-                                  "Televisions"
-                                    ? "TVs"
-                                    : child}
-                                </button>
-                              ),
-                            )}
-                          </div>
+              <section className="svx-shop-filter-section svx-shop-facet-section">
+                <h3>Category</h3>
+                <label className="svx-shop-facet-option">
+                  <input type="checkbox" checked={!category && !subcategory && !selectedCategories.length && !selectedSubcategories.length} onChange={chooseAllProducts}/>
+                  <span>All products</span>
+                  <b>{facets?.total?.toLocaleString() ?? "—"}</b>
+                </label>
+                {shopCategories.map((item) => {
+                  const checked = multiCategorySet.has(item.value) || category === item.value;
+                  const hasSelectedChild = item.subcategories.some((child) => multiSubcategorySet.has(`${item.value}::${child}`));
+                  const open = expandedCategory === item.value || hasSelectedChild;
+                  return (
+                    <div key={item.value} className="svx-shop-facet-category-group">
+                      <div className="svx-shop-facet-category-line">
+                        <label className="svx-shop-facet-option">
+                          <input type="checkbox" checked={checked} onChange={() => toggleShopCategory(item.value)}/>
+                          <span>{item.label}</span>
+                          <b>{categoryCount(item.value)?.toLocaleString() ?? "—"}</b>
+                        </label>
+                        <button type="button" className="svx-shop-facet-expand" aria-label={`${open ? "Collapse" : "Expand"} ${item.label} subcategories`} aria-expanded={open} onClick={() => setExpandedCategory((current) => current === item.value ? "" : item.value)}>
+                          <ChevronDown size={14}/>
+                        </button>
+                      </div>
+                      {open ? (
+                        <div className="svx-shop-facet-subcategories" aria-label={`${item.label} subcategories`}>
+                          {item.subcategories.map((child) => {
+                            const key = `${item.value}::${child}`;
+                            return (
+                              <label key={key} className="svx-shop-facet-option svx-shop-facet-subcategory-option">
+                                <input type="checkbox" checked={multiSubcategorySet.has(key) || (category === item.value && subcategory === child)} onChange={() => toggleShopSubcategory(item.value, child)}/>
+                                <span>{child}</span>
+                              </label>
+                            );
+                          })}
                         </div>
-                      );
-                    },
-                  )}
-                </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </section>
+
+              <section className="svx-shop-filter-section svx-shop-facet-section">
+                <h3>Availability</h3>
+                {[
+                  ["in_stock", "In stock"],
+                  ["low_stock", "Low stock"],
+                  ["out_of_stock", "Out of stock"],
+                ].map(([value, label]) => (
+                  <label className="svx-shop-facet-option" key={value}>
+                    <input type="checkbox" checked={chosenStock.includes(value)} onChange={() => toggleFacet(value, chosenStock, setAvailability)}/>
+                    <span>{label}</span>
+                    <b>{stockCount(value)?.toLocaleString() ?? "—"}</b>
+                  </label>
+                ))}
               </section>
 
               <section className="svx-shop-filter-section svx-shop-price-section">
@@ -1040,12 +1066,28 @@ export default function MarketplaceShop() {
                   <span>{priceSummary}</span>
                 </div>
 
+                {priceFacet ? (
+                  <div className="svx-shop-range" aria-label="Price range slider">
+                    <input type="range" min={priceMin} max={priceMax} step="1" value={sliderMin}
+                      aria-label="Minimum price slider" onChange={(event) => {
+                        setPage(1);
+                        setMinimumPrice(event.target.value === String(priceMin) ? "" : event.target.value);
+                        if (Number(event.target.value) > sliderMax) setMaximumPrice(event.target.value);
+                      }}/>
+                    <input type="range" min={priceMin} max={priceMax} step="1" value={sliderMax}
+                      aria-label="Maximum price slider" onChange={(event) => {
+                        setPage(1);
+                        setMaximumPrice(event.target.value === String(priceMax) ? "" : event.target.value);
+                        if (Number(event.target.value) < sliderMin) setMinimumPrice(event.target.value);
+                      }}/>
+                  </div>
+                ) : <p className="svx-shop-facet-note">Price sliders are available when products use one currency.</p>}
                 <div className="svx-shop-price-control">
                   <label>
                     <span>Minimum</span>
 
                     <div className="svx-shop-money-input">
-                      <b>Rwf</b>
+                      <b>{priceFacet?.currency || "Price"}</b>
 
                       <input
                         type="number"
@@ -1076,7 +1118,7 @@ export default function MarketplaceShop() {
                     <span>Maximum</span>
 
                     <div className="svx-shop-money-input">
-                      <b>Rwf</b>
+                      <b>{priceFacet?.currency || "Price"}</b>
 
                       <input
                         type="number"
@@ -1097,7 +1139,7 @@ export default function MarketplaceShop() {
                   </label>
                 </div>
 
-                <div
+                {priceFacet?.currency === "RWF" ? <div
                   className="svx-shop-price-presets"
                   aria-label="Common price ranges"
                 >
@@ -1118,6 +1160,23 @@ export default function MarketplaceShop() {
                       {range.label}
                     </button>
                   ))}
+                </div> : null}
+              </section>
+
+              <section className="svx-shop-filter-section svx-shop-facet-section">
+                <h3>Brand</h3>
+                <div className="svx-shop-brand-search"><Search size={15} aria-hidden="true"/>
+                  <input type="search" value={brandSearch} onChange={(event) => setBrandSearch(event.target.value)} placeholder="Search brands" aria-label="Search brands"/>
+                </div>
+                <div className="svx-shop-brand-list">
+                  {brandFacets.filter((item) => item.label.toLowerCase().includes(brandSearch.trim().toLowerCase())).map((item) => (
+                    <label className="svx-shop-facet-option" key={item.value}>
+                      <input type="checkbox" checked={chosenBrands.includes(item.value)} onChange={() => toggleFacet(item.value, chosenBrands, setBrands)}/>
+                      <span>{item.label}</span>
+                      <b>{item.count.toLocaleString()}</b>
+                    </label>
+                  ))}
+                  {brandFacets.length === 0 ? <p className="svx-shop-facet-note">No brands available</p> : null}
                 </div>
               </section>
 

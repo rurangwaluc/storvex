@@ -954,3 +954,59 @@ test(
     );
   },
 );
+
+// WEB-01: Request idempotency must be seller-bound and payload-bound.
+test("WEB-01 rejects idempotency replay for a different seller", () => {
+  const { assertSameSellerRequestRetry } = require(
+    "../src/modules/marketplace/marketplace.request.service",
+  ).__private;
+  const input = validateRequestInput(validInput());
+  const existing = {
+    tenantId: "tenant-ruraxis",
+    marketplaceCustomerId: null,
+    customerName: input.customerName,
+    customerEmail: input.customerEmail,
+    preferredContact: input.preferredContact,
+    fulfilmentMethod: input.fulfilmentMethod,
+    paymentMethod: input.paymentMethod,
+    deliveryAddress: input.deliveryAddress,
+    items: input.items.map(({ productSlug, quantity }) => ({
+      productSlugSnapshot: productSlug,
+      quantity,
+    })),
+  };
+  assert.doesNotThrow(() =>
+    assertSameSellerRequestRetry(existing, input, { tenantId: "tenant-ruraxis" }),
+  );
+  assert.throws(
+    () => assertSameSellerRequestRetry(existing, input, { tenantId: "tenant-gizmocean" }),
+    (error) => error.status === 409 && error.code === "MARKETPLACE_REQUEST_ID_CONFLICT",
+  );
+  assert.throws(
+    () => assertSameSellerRequestRetry(existing, {
+      ...input,
+      items: [{ productSlug: "hp-laptop", quantity: 2 }],
+    }, { tenantId: "tenant-ruraxis" }),
+    (error) => error.code === "MARKETPLACE_REQUEST_ID_CONFLICT",
+  );
+  assert.throws(
+    () => assertSameSellerRequestRetry(existing, input, { tenantId: "tenant-ruraxis" }, "customer-other"),
+    (error) => error.code === "MARKETPLACE_REQUEST_ID_CONFLICT",
+  );
+});
+
+test("WEB-01 success serialization returns authoritative seller slug", () => {
+  const { serializeCreatedRequest } = require(
+    "../src/modules/marketplace/marketplace.request.service",
+  ).__private;
+  const request = serializeCreatedRequest({
+    id: "request-1",
+    requestNumber: "SVX-RUR-20261104-001",
+    sellerNameSnapshot: "RURAXIS LTD",
+    items: [],
+  }, {}, "ruraxis");
+  assert.deepEqual(request.seller, {
+    slug: "ruraxis",
+    name: "RURAXIS LTD",
+  });
+});

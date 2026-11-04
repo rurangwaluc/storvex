@@ -43,6 +43,7 @@ import {
 import MarketplaceSearchBox from "./MarketplaceSearchBox";
 
 import "./MarketplaceHeader.css";
+import "./MarketplaceCompareNavigation.css";
 
 const MARKETPLACE_CATEGORIES = [
   {
@@ -127,6 +128,11 @@ export default function MarketplaceHeader() {
 
   function openCustomerPanel(mode) {
     closeNavigation();
+    if (["cart", "wishlist", "compare"].includes(mode)) {
+      setCustomerPanelOpen(false);
+      navigate(mode === "cart" ? "/marketplace/cart" : mode === "wishlist" ? "/marketplace/saved" : "/marketplace/compare");
+      return;
+    }
     setCustomerPanelMode(mode);
     setCustomerPanelOpen(true);
   }
@@ -369,6 +375,19 @@ export default function MarketplaceHeader() {
                     {customerStore.wishlist.length}
                   </b>
                 ) : null}
+              </button>
+
+              {/* WEB-01 COMPARE HEADER SHORTCUT — uses existing Compare state */}
+              <button
+                type="button"
+                className="smh__action smh__compare"
+                onClick={() => openCustomerPanel("compare")}
+                aria-label={`Compare products: ${customerStore.compare.length} selected`}
+                aria-current={pathname === "/marketplace/compare" ? "page" : undefined}
+              >
+                <ArrowLeftRight size={21} strokeWidth={2} aria-hidden="true" />
+                <span>Compare</span>
+                {customerStore.compare.length ? <b>{customerStore.compare.length}</b> : null}
               </button>
 
               <button
@@ -1079,7 +1098,14 @@ export default function MarketplaceHeader() {
         onClose={() =>
           setCustomerPanelOpen(false)
         }
-        onModeChange={setCustomerPanelMode}
+        onModeChange={(nextMode) => {
+          if (["cart", "wishlist", "compare"].includes(nextMode)) {
+            setCustomerPanelOpen(false);
+            navigate(nextMode === "cart" ? "/marketplace/cart" : nextMode === "wishlist" ? "/marketplace/saved" : "/marketplace/compare");
+          } else {
+            setCustomerPanelMode(nextMode);
+          }
+        }}
         notify={(message) =>
           toast.success(message)
         }

@@ -1406,7 +1406,7 @@ export default function MarketplaceRequestDetail() {
                 <section className="svx-market-owner-detail-card">
                   <header>
                     <span>Order details</span>
-                    <h3>Tracking</h3>
+                    <h3>Request information</h3>
                   </header>
 
                   <div className="svx-market-owner-side-list">
@@ -1414,18 +1414,6 @@ export default function MarketplaceRequestDetail() {
                       <span>Payment</span>
                       <strong>
                         Confirm with customer
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>
-                        Fulfilment location
-                      </span>
-                      <strong>
-                        {request
-                          .fulfilmentBranch
-                          ?.name ||
-                          "Not chosen yet"}
                       </strong>
                     </div>
 

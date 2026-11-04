@@ -9,7 +9,7 @@ function marketplaceEntitlements(req) {
 function requireMarketplaceEntitlement(req, res, next) {
   const entitlements = marketplaceEntitlements(req);
 
-  if (entitlements.marketplaceEnabled === false) {
+  if (entitlements.marketplaceEnabled !== true) {
     return res.status(403).json({
       message: "Marketplace access is not included for this account.",
       code: "MARKETPLACE_NOT_INCLUDED",

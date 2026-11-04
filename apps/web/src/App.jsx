@@ -10,6 +10,9 @@ import LandingPage from "./legacy-pages/public/LandingPage";
 import PricingPage from "./legacy-pages/public/PricingPage";
 import MarketplaceHome from "./legacy-pages/marketplace/MarketplaceHome";
 import MarketplaceShop from "./legacy-pages/marketplace/MarketplaceShop";
+import MarketplaceCartPage from "./legacy-pages/marketplace/MarketplaceCartPage";
+import MarketplaceSavedPage from "./legacy-pages/marketplace/MarketplaceSavedPage";
+import MarketplaceComparePage from "./legacy-pages/marketplace/MarketplaceComparePage";
 import MarketplaceCategory from "./legacy-pages/marketplace/MarketplaceCategory";
 import MarketplaceStores from "./legacy-pages/marketplace/MarketplaceStores";
 import MarketplaceStorePage from "./legacy-pages/marketplace/MarketplaceStorePage";
@@ -140,6 +143,9 @@ export default function App() {
           path="/marketplace/shop"
           element={<MarketplaceShop />}
         />
+        <Route path="/marketplace/cart" element={<MarketplaceCartPage />} />
+        <Route path="/marketplace/saved" element={<MarketplaceSavedPage />} />
+        <Route path="/marketplace/compare" element={<MarketplaceComparePage />} />
         <Route
           path="/marketplace/category/:categorySlug"
           element={<MarketplaceCategory />}
