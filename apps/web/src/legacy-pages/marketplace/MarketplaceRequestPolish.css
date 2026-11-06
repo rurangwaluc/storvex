@@ -579,3 +579,26 @@ a:first-child {
     width: 100% !important;
   }
 }
+
+/* WEB-02 / Server-verified checkout summary — scoped to existing review. */
+.svx-marketplace-request-form .svx-marketplace-request-verified {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 15px 16px;
+  border: 1px solid var(--svxr-border);
+  border-radius: 12px;
+  background: var(--svxr-surface-alt);
+  color: var(--svxr-ink);
+}
+.svx-marketplace-request-form .svx-marketplace-request-verified strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--svxr-ink);
+}
+.svx-marketplace-request-form .svx-marketplace-request-verified p {
+  margin: 0;
+  color: var(--svxr-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}

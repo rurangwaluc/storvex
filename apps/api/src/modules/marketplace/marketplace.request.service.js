@@ -1399,84 +1399,10 @@ async function sendMarketplaceRequestEmails(
   return results;
 }
 
-async function submitMarketplaceRequest(
-  rawBody = {},
-  context = {},
-) {
-  const marketplaceCustomerId =
-    cleanString(
-      context.marketplaceCustomerId,
-      100,
-    ) || null;
 
-  const input =
-    validateRequestInput(rawBody);
-
-  const seller =
-    await prisma.marketplaceSellerProfile.findFirst({
-      where: {
-        publicSlug: input.storeSlug,
-        marketplaceEnabled: true,
-        tenant: {
-          status: "ACTIVE",
-        },
-      },
-      include: {
-        tenant: {
-          select: {
-            id: true,
-            name: true,
-            countryCode: true,
-            currencyCode: true,
-            timezone: true,
-            status: true,
-          },
-        },
-      },
-    });
-
-  if (!seller) {
-    throw appError(
-      404,
-      "MARKETPLACE_STORE_NOT_FOUND",
-      "This Marketplace store is not available.",
-    );
-  }
-
-  const existing =
-    await prisma.marketplaceRequest.findUnique({
-      where: {
-        clientRequestId:
-          input.clientRequestId,
-      },
-      include: {
-        items: {
-          orderBy: {
-            createdAt: "asc",
-          },
-        },
-      },
-    });
-
-  if (existing) {
-    assertSameSellerRequestRetry(
-      existing,
-      input,
-      seller,
-      marketplaceCustomerId,
-    );
-    return {
-      created: false,
-      request: serializeCreatedRequest(
-        existing,
-        {
-          idempotent: true,
-        },
-        seller.publicSlug,
-      ),
-    };
-  }
-
+// Shared read-only calculation. Both review and submission use the same
+// tenant-scoped product lookup, stock checks and authoritative prices.
+async function resolveMarketplaceRequestTerms(input, seller) {
   const sellerMarket = requireMarket(
     seller.tenant.countryCode,
   );
@@ -1728,6 +1654,202 @@ async function submitMarketplaceRequest(
   const total =
     subtotal + deliveryFee;
 
+
+  return {
+    sellerMarket,
+    sellerCurrency,
+    sellerTimezone,
+    normalizedCustomerPhone,
+    deliveryArea,
+    deliveryLocality,
+    requestItems,
+    subtotal,
+    deliveryFee,
+    total,
+  };
+}
+
+function marketplaceReviewFingerprint(seller, input, terms) {
+  const canonical = JSON.stringify({
+    version: 1,
+    tenantId: seller.tenantId,
+    sellerSlug: seller.publicSlug,
+    currency: terms.sellerCurrency,
+    fulfilmentMethod: input.fulfilmentMethod,
+    paymentMethod: input.paymentMethod,
+    // Bind the fulfillment location to review even for equal flat-rate fees.
+    deliveryAddress: input.deliveryAddress,
+    deliveryArea: input.deliveryArea,
+    deliveryLocality: input.deliveryLocality,
+    deliveryCoverage: input.deliveryCoverage,
+    subtotal: terms.subtotal,
+    deliveryFee: terms.deliveryFee,
+    total: terms.total,
+    items: terms.requestItems.map(item => ({
+      productId: item.productId,
+      productSlug: item.productSlugSnapshot,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      lineTotal: item.lineTotal,
+    })).sort((a, b) => a.productSlug.localeCompare(b.productSlug)),
+  });
+  return crypto.createHash("sha256").update(canonical).digest("hex");
+}
+
+async function previewMarketplaceRequest(rawBody = {}) {
+  const input = validateRequestInput(rawBody);
+  const seller = await prisma.marketplaceSellerProfile.findFirst({
+    where: {
+      publicSlug: input.storeSlug,
+      marketplaceEnabled: true,
+      tenant: { status: "ACTIVE" },
+    },
+    include: {
+      tenant: {
+        select: {
+          id: true, name: true, countryCode: true,
+          currencyCode: true, timezone: true, status: true,
+        },
+      },
+    },
+  });
+  if (!seller) {
+    throw appError(404, "MARKETPLACE_STORE_NOT_FOUND", "This Marketplace store is not available.");
+  }
+  const terms = await resolveMarketplaceRequestTerms(input, seller);
+  return {
+    seller: {
+      slug: seller.publicSlug,
+      name: seller.displayName || seller.tenant.name,
+    },
+    currency: terms.sellerCurrency,
+    fulfilmentMethod: input.fulfilmentMethod,
+    paymentMethod: input.paymentMethod,
+    // Request-only: no payment processing, authorization or collection.
+    paymentNotice: "No payment is collected. The seller will confirm payment arrangements.",
+    deliveryNotice: input.fulfilmentMethod === "DELIVERY"
+      ? "Delivery charges are calculated from the seller's current standard fee. Contact the seller about coverage and timing."
+      : "The seller will confirm pickup timing and location.",
+    cancellationNotice: "Cancellation is subject to the seller's confirmation and applicable terms. Contact the seller before fulfillment.",
+    subtotal: terms.subtotal,
+    deliveryFee: terms.deliveryFee,
+    total: terms.total,
+    items: terms.requestItems.map(item => ({
+      productSlug: item.productSlugSnapshot,
+      title: item.productTitleSnapshot,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      lineTotal: item.lineTotal,
+    })),
+    fingerprint: marketplaceReviewFingerprint(seller, input, terms),
+    verifiedAt: new Date().toISOString(),
+  };
+}
+
+async function submitMarketplaceRequest(
+  rawBody = {},
+  context = {},
+) {
+  const marketplaceCustomerId =
+    cleanString(
+      context.marketplaceCustomerId,
+      100,
+    ) || null;
+
+  const input =
+    validateRequestInput(rawBody);
+
+  const seller =
+    await prisma.marketplaceSellerProfile.findFirst({
+      where: {
+        publicSlug: input.storeSlug,
+        marketplaceEnabled: true,
+        tenant: {
+          status: "ACTIVE",
+        },
+      },
+      include: {
+        tenant: {
+          select: {
+            id: true,
+            name: true,
+            countryCode: true,
+            currencyCode: true,
+            timezone: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+  if (!seller) {
+    throw appError(
+      404,
+      "MARKETPLACE_STORE_NOT_FOUND",
+      "This Marketplace store is not available.",
+    );
+  }
+
+  const existing =
+    await prisma.marketplaceRequest.findUnique({
+      where: {
+        clientRequestId:
+          input.clientRequestId,
+      },
+      include: {
+        items: {
+          orderBy: {
+            createdAt: "asc",
+          },
+        },
+      },
+    });
+
+  if (existing) {
+    assertSameSellerRequestRetry(
+      existing,
+      input,
+      seller,
+      marketplaceCustomerId,
+    );
+    return {
+      created: false,
+      request: serializeCreatedRequest(
+        existing,
+        {
+          idempotent: true,
+        },
+        seller.publicSlug,
+      ),
+    };
+  }
+
+  const {
+    sellerMarket,
+    sellerCurrency,
+    sellerTimezone,
+    normalizedCustomerPhone,
+    deliveryArea,
+    deliveryLocality,
+    requestItems,
+    subtotal,
+    deliveryFee,
+    total,
+  } = await resolveMarketplaceRequestTerms(input, seller);
+
+  // Reject changed stock/price/delivery/currency after the buyer reviewed.
+  // Older request clients without a fingerprint retain their existing contract.
+  if (rawBody.reviewFingerprint !== undefined) {
+    const expected = marketplaceReviewFingerprint(seller, input, {
+      sellerCurrency, subtotal, deliveryFee, total, requestItems,
+    });
+    const provided = String(rawBody.reviewFingerprint || "");
+    if (!/^[a-f0-9]{64}$/.test(provided) || provided !== expected) {
+      throw appError(409, "MARKETPLACE_REVIEW_CHANGED",
+        "Prices, stock or order terms changed. Review the updated request before submitting.");
+    }
+  }
+
   let created;
 
   try {
@@ -1888,6 +2010,7 @@ async function submitMarketplaceRequest(
 
 module.exports = {
   submitMarketplaceRequest,
+  previewMarketplaceRequest,
 };
 
 module.exports.__private = {
@@ -1898,6 +2021,8 @@ module.exports.__private = {
   normalizePhone,
   normalizeList,
   validateRequestInput,
+  marketplaceReviewFingerprint,
+  resolveMarketplaceRequestTerms,
   assertSameSellerRequestRetry,
   serializeCreatedRequest,
   resolveDeliveryLocation,

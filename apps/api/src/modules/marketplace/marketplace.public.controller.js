@@ -1,5 +1,6 @@
 const {
   submitMarketplaceRequest,
+  previewMarketplaceRequest,
 } = require("./marketplace.request.service");
 
 const {
@@ -292,6 +293,20 @@ async function trackRequest(req, res) {
   }
 }
 
+async function previewRequest(req, res) {
+  res.set({
+    "Cache-Control": "private, no-store",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow, noarchive",
+  });
+  try {
+    const quote = await previewMarketplaceRequest(req.body || {});
+    return res.json({ review: quote });
+  } catch (error) {
+    return sendError(res, error, "Failed to review order request");
+  }
+}
+
 async function createRequest(req, res) {
   try {
     const result =
@@ -317,6 +332,7 @@ async function createRequest(req, res) {
 }
 
 module.exports = {
+  previewRequest,
   createRequest,
   recordAnalyticsEvent,
   trackRequest,

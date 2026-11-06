@@ -25,6 +25,7 @@ import {
 import marketplaceQueryKeys from "../../lib/marketplaceQueryKeys";
 import {
   getMarketplaceStore,
+  reviewMarketplaceRequest,
   submitMarketplaceRequest,
 } from "../../services/marketplaceApi";
 import {
@@ -307,6 +308,9 @@ export default function MarketplaceRequestPanel({
   const [success, setSuccess] =
     useState(null);
 
+  const [serverReview, setServerReview] = useState(null);
+  const currentReviewKey = useRef("");
+
   const sellerCurrency =
     cleanString(
       store?.market?.currencyCode,
@@ -347,6 +351,18 @@ export default function MarketplaceRequestPanel({
         selectedGroup?.subtotal || 0,
       ),
     ) + deliveryFee;
+
+  // A review is valid only for exactly the current seller, items and form.
+  const reviewKey = JSON.stringify({
+    sellerSlug: selectedGroup?.sellerSlug || "",
+    items: (selectedGroup?.items || []).map(item => ({
+      slug: item.slug, quantity: item.quantity,
+    })),
+    form,
+  });
+  currentReviewKey.current = reviewKey;
+  const acceptedReview = serverReview?.key === reviewKey
+    ? serverReview.review : null;
 
   useEffect(() => {
     const customer =
@@ -476,6 +492,7 @@ export default function MarketplaceRequestPanel({
     }));
 
     setSubmitError("");
+    setServerReview(null);
   }
 
   function validate() {
@@ -551,10 +568,8 @@ export default function MarketplaceRequestPanel({
     setSubmitError("");
 
     try {
-      saveCustomerDetails(form);
-
-      const result =
-        await submitMarketplaceRequest({
+      // All request fields are bound to the same review and submit payload.
+      const requestPayload = {
           storeSlug:
             selectedGroup.sellerSlug,
           clientRequestId,
@@ -621,7 +636,39 @@ export default function MarketplaceRequestPanel({
                   ),
               }),
             ),
-        });
+      };
+
+      if (!acceptedReview) {
+        const response = await reviewMarketplaceRequest(requestPayload);
+        const review = response?.review;
+        if (!review?.fingerprint ||
+            review?.seller?.slug !== selectedGroup.sellerSlug ||
+            review?.currency !== sellerCurrency ||
+            !Array.isArray(review?.items)) {
+          throw new Error("The server could not verify this order review. Please try again.");
+        }
+        if (currentReviewKey.current !== reviewKey) {
+          throw new Error("Order details changed during review. Please review again.");
+        }
+        const requestedItems = new Map();
+        for (const item of selectedGroup.items) {
+          requestedItems.set(item.slug,
+            (requestedItems.get(item.slug) || 0) + Number(item.quantity || 1));
+        }
+        if (review.items.length !== requestedItems.size ||
+            review.items.some(item =>
+              requestedItems.get(item.productSlug) !== item.quantity)) {
+          throw new Error("The verified items differ from your cart. Please review again.");
+        }
+        setServerReview({ key: reviewKey, review });
+        return;
+      }
+
+      saveCustomerDetails(form);
+      const result = await submitMarketplaceRequest({
+        ...requestPayload,
+        reviewFingerprint: acceptedReview.fingerprint,
+      });
 
       const request =
         result?.request;
@@ -671,6 +718,7 @@ export default function MarketplaceRequestPanel({
       );
 
     } catch (error) {
+      setServerReview(null);
       const details =
         error?.data?.details;
 
@@ -964,9 +1012,12 @@ export default function MarketplaceRequestPanel({
                   Number(item.quantity || 1),
                 );
 
+                const reviewedItem = acceptedReview?.items?.find(
+                  line => line.productSlug === item.slug,
+                );
                 const unitPrice = Math.max(
                   0,
-                  Number(item.price || 0),
+                  Number(reviewedItem ? reviewedItem.unitPrice : item.price || 0),
                 );
 
                 const path =
@@ -1010,7 +1061,7 @@ export default function MarketplaceRequestPanel({
                         {quantity} ×{" "}
                         {formatMoney(
                           unitPrice,
-                          item.currency,
+                          acceptedReview ? acceptedReview.currency : item.currency,
                         )}
                       </span>
 
@@ -1431,7 +1482,7 @@ export default function MarketplaceRequestPanel({
                   </small>
                   <strong>
                     {formatMoney(
-                      selectedGroup?.subtotal,
+                      acceptedReview ? acceptedReview.subtotal : selectedGroup?.subtotal,
                       sellerCurrency,
                     )}
                   </strong>
@@ -1446,7 +1497,7 @@ export default function MarketplaceRequestPanel({
 
                     <strong>
                       {formatMoney(
-                        deliveryFee,
+                        acceptedReview ? acceptedReview.deliveryFee : deliveryFee,
                         sellerCurrency,
                       )}
                     </strong>
@@ -1455,21 +1506,32 @@ export default function MarketplaceRequestPanel({
 
                 <span>
                   <small>
-                    Estimated total
+                    {acceptedReview ? "Server-confirmed review total" : "Estimated total"}
                   </small>
 
                   <strong>
                     {formatMoney(
-                      estimatedTotal,
+                      acceptedReview ? acceptedReview.total : estimatedTotal,
                       sellerCurrency,
                     )}
                   </strong>
                 </span>
 
                 <p>
-                  The server checks current stock, price and delivery fee again before saving.
+                  {acceptedReview
+                    ? "Verified against the seller's current catalogue. The server rechecks terms when you submit."
+                    : "Estimates only. Select Review order to verify stock, price, currency and delivery with the server."}
                 </p>
               </section>
+
+              {acceptedReview ? (
+                <div className="svx-marketplace-request-verified" role="status" aria-live="polite">
+                  <strong>Verified seller: {acceptedReview.seller.name}</strong>
+                  <p>Currency: {acceptedReview.currency}. {acceptedReview.deliveryNotice}</p>
+                  <p>{acceptedReview.cancellationNotice}</p>
+                  <p>{acceptedReview.paymentNotice}</p>
+                </div>
+              ) : null}
 
               {submitError ? (
                 <div
@@ -1507,7 +1569,11 @@ export default function MarketplaceRequestPanel({
                 <MessageCircle size={17} />
               )}
 
-              {submitting ? "Submitting request" : "Submit Order Request"}
+              {submitting
+                ? "Checking request…"
+                : acceptedReview
+                  ? "Submit verified request"
+                  : "Review order"}
             </button>
 
             <small>

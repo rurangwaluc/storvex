@@ -61,6 +61,13 @@ export function recordMarketplaceAnalyticsEvent(
   );
 }
 
+export function reviewMarketplaceRequest(payload = {}) {
+  return marketplaceCustomerRequest(
+    "/marketplace/requests/review",
+    { method: "POST", body: payload },
+  );
+}
+
 export function submitMarketplaceRequest(payload = {}) {
   return marketplaceCustomerRequest(
     "/marketplace/requests",

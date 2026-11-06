@@ -6,9 +6,12 @@ const {
 } = require("../../config/markets");
 
 const customerAuth = require("./marketplace.customer.auth");
+const customerOtp = require("./marketplace.customer.otp");
 const customerPasswordReset = require("./marketplace.customer.passwordReset");
 const authenticateMarketplaceCustomer = require("./marketplace.customer.authenticate");
 const optionallyAuthenticateMarketplaceCustomer = require("./marketplace.customer.optional");
+
+const productFeedback = require("./marketplace.productFeedback.controller");
 
 const router = express.Router();
 
@@ -27,6 +30,9 @@ router.post(
   "/customer/login",
   customerAuth.loginCustomer,
 );
+
+router.post("/customer/otp/request", express.json({limit:"8kb"}), customerOtp.requestCode);
+router.post("/customer/otp/verify", express.json({limit:"8kb"}), customerOtp.verify);
 
 router.post(
   "/customer/forgot-password",
@@ -76,6 +82,12 @@ router.post(
 );
 
 router.post(
+  "/requests/review",
+  express.json({ limit: "12kb" }),
+  optionallyAuthenticateMarketplaceCustomer,
+  controller.previewRequest,
+);
+router.post(
   "/requests",
   optionallyAuthenticateMarketplaceCustomer,
   controller.createRequest,
@@ -94,6 +106,33 @@ router.get(
   "/stores/:storeSlug/products/:productSlug",
   controller.getProduct,
 );
+
+// STORVEX / PRODUCT REVIEWS + COMMENTS
+// Disabled by default until database acceptance is complete.
+router.get(
+  "/stores/:storeSlug/products/:productSlug/reviews",
+  productFeedback.listReviews,
+);
+
+router.get(
+  "/stores/:storeSlug/products/:productSlug/comments",
+  productFeedback.listComments,
+);
+
+router.post(
+  "/stores/:storeSlug/products/:productSlug/reviews",
+  express.json({ limit: "8kb" }),
+  authenticateMarketplaceCustomer,
+  productFeedback.submitReview,
+);
+
+router.post(
+  "/stores/:storeSlug/products/:productSlug/comments",
+  express.json({ limit: "8kb" }),
+  authenticateMarketplaceCustomer,
+  productFeedback.submitComment,
+);
+
 router.get("/products", controller.listProducts);
 
 module.exports = router;
