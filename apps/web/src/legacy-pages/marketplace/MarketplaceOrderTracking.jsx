@@ -123,7 +123,7 @@ function statusMessage(order) {
     DELIVERY_FAILED:
       "Contact the store to agree on another delivery attempt or another way to receive the order.",
     COMPLETED:
-      "Your order has been handed over and payment has been recorded.",
+      "Your order has been handed over. Payment confirmation is shown separately below.",
     REJECTED:
       "The store could not accept this order. Contact the store if you need more information.",
     CANCELLED:
@@ -436,6 +436,14 @@ export default function MarketplaceOrderTracking() {
 
               <div>
                 <dt>
+                  Payment status
+                </dt>
+                <dd role="status" aria-live="polite">
+                  {order.paymentStatus?.label || "Payment confirmation unavailable"}
+                </dd>
+              </div>
+              <div>
+                <dt>
                   Total
                 </dt>
                 <dd>
@@ -446,6 +454,10 @@ export default function MarketplaceOrderTracking() {
                 </dd>
               </div>
             </dl>
+            <p role="note" style={{ margin: "12px 0 0", fontSize: "0.875rem", lineHeight: 1.55 }}>
+              {order.paymentStatus?.message ||
+                "Online payment confirmation is not available for this order. Follow the agreed payment arrangements with the store."}
+            </p>
           </section>
 
           <div className="svx-tracking-layout">

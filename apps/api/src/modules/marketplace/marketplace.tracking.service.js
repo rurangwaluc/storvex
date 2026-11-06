@@ -1,6 +1,9 @@
 const prisma =
   require("../../config/database");
 
+const { buyerPaymentStatus } = require("./marketplaceBuyerPaymentStatus");
+const { readBuyerVerifiedPaymentStatus } = require("./marketplaceBuyerVerifiedPaymentRead");
+
 const STATUS_LABELS = Object.freeze({
   REQUESTED: "Order sent",
   CONFIRMED: "Confirmed by store",
@@ -308,6 +311,7 @@ function serializeTrackedOrder(
 
     paymentMethod:
       request.paymentMethod,
+    paymentStatus: buyerPaymentStatus(null),
     currency:
       request.currency,
     subtotal:
@@ -528,11 +532,13 @@ async function getTrackedMarketplaceOrder(
         },
       });
 
-  return request
-    ? serializeTrackedOrder(
-        request,
-      )
-    : null;
+  if (!request) return null;
+
+  const response = serializeTrackedOrder(request);
+  response.paymentStatus = await readBuyerVerifiedPaymentStatus(request, {
+    db: prisma,
+  });
+  return response;
 }
 
 module.exports = {
