@@ -6,14 +6,17 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
+import { useState } from "react";
 import {
   useQuery,
 } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import "./MarketplaceBuyerDocuments.css";
 
 import marketplaceQueryKeys from "../../lib/marketplaceQueryKeys";
 import {
   loadMarketplaceCustomerOrders,
+  marketplaceCustomerRequest,
 } from "../../services/marketplaceCustomerAuth";
 import {
   formatMoney,
@@ -213,11 +216,33 @@ function EmptyOrders() {
 }
 
 export default function MarketplaceCustomerOrders() {
+  const [document, setDocument] = useState(null);
+  const [documentError, setDocumentError] = useState("");
+  const [documentLoading, setDocumentLoading] = useState(false);
+
+  async function openDocument(orderId) {
+    if (documentLoading) return;
+    setDocumentLoading(true);
+    setDocumentError("");
+    try {
+      const result = await marketplaceCustomerRequest(
+        `/marketplace/customer/orders/${encodeURIComponent(orderId)}/document`,
+      );
+      if (!result?.document) throw new Error("Order summary is unavailable.");
+      setDocument(result.document);
+    } catch {
+      setDocumentError("Could not load this order summary. Try again or contact the store.");
+    } finally {
+      setDocumentLoading(false);
+    }
+  }
+
   const ordersQuery = useQuery({
     queryKey:
       marketplaceQueryKeys.customerOrders(),
     queryFn:
       loadMarketplaceCustomerOrders,
+  marketplaceCustomerRequest,
     staleTime: 60_000,
     gcTime: 15 * 60_000,
     retry: 1,
@@ -406,6 +431,14 @@ export default function MarketplaceCustomerOrders() {
                   </strong>
                 </div>
 
+                <button
+                  type="button"
+                  className="svx-web04-document-open"
+                  disabled={documentLoading}
+                  onClick={() => void openDocument(order.id)}
+                >
+                  {documentLoading ? "Loading summary…" : "Order summary"}
+                </button>
                 <Link
                   to={`/marketplace/orders/${encodeURIComponent(
                     order.trackingToken,
@@ -420,6 +453,48 @@ export default function MarketplaceCustomerOrders() {
           );
         })}
       </div>
+      {documentError ? <p role="alert" className="svx-web04-document-error">{documentError}</p> : null}
+      {document ? (
+        <div className="svx-web04-document-backdrop" role="presentation" onClick={() => setDocument(null)}>
+          <section
+            className="svx-web04-document"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Order summary ${document.orderNumber || ""}`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="svx-web04-document-actions">
+              <button type="button" onClick={() => window.print()}>Print summary</button>
+              <button type="button" onClick={() => setDocument(null)}>Close</button>
+            </div>
+            <p className="svx-web04-eyebrow">Storvex Marketplace · Buyer order document</p>
+            <h2>{document.receiptNumber ? "Store receipt reference" : "Order summary"}</h2>
+            <p>Order {document.orderNumber} · {document.storeName}</p>
+            {document.receiptNumber ? (
+              <p><strong>Store receipt:</strong> {document.receiptNumber}</p>
+            ) : (
+              <p>This is an order summary, not proof of payment or a tax receipt.</p>
+            )}
+            <div className="svx-web04-document-items">
+              {(document.items || []).map((item) => (
+                <div key={item.id}>
+                  <span>{item.name} × {item.quantity}</span>
+                  <strong>{formatMoney(item.lineTotal, document.currency)}</strong>
+                </div>
+              ))}
+              <div><span>Subtotal</span><strong>{formatMoney(document.subtotal, document.currency)}</strong></div>
+              <div><span>Delivery</span><strong>{formatMoney(document.deliveryFee, document.currency)}</strong></div>
+              <div className="svx-web04-document-total"><span>Total</span><strong>{formatMoney(document.total, document.currency)}</strong></div>
+            </div>
+            <h3>Payment status</h3>
+            <p><strong>{document.paymentStatus?.label || "Unavailable"}</strong></p>
+            <p>{document.paymentStatus?.message}</p>
+            <h3>Refunds and disputes</h3>
+            <p>{document.refundDispute?.message}</p>
+            <p className="svx-web04-document-footnote">For help with a refund or dispute, contact the store using your order tracking page. This document never authorizes payment or a refund.</p>
+          </section>
+        </div>
+      ) : null}
     </section>
   );
 }

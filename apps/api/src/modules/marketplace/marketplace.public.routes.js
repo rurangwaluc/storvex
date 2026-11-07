@@ -74,6 +74,12 @@ router.get(
   customerAuth.listCustomerOrders,
 );
 
+router.get(
+  "/customer/orders/:orderId/document",
+  authenticateMarketplaceCustomer,
+  require("./marketplace.buyerDocuments").getBuyerOrderDocument,
+);
+
 router.post(
   "/analytics/events",
   express.json(),
