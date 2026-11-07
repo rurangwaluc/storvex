@@ -12,6 +12,7 @@ const authenticateMarketplaceCustomer = require("./marketplace.customer.authenti
 const optionallyAuthenticateMarketplaceCustomer = require("./marketplace.customer.optional");
 
 const productFeedback = require("./marketplace.productFeedback.controller");
+const {postBuyerDispute} = require("./marketplace.buyerDisputes");
 
 const router = express.Router();
 
@@ -72,6 +73,13 @@ router.get(
   "/customer/orders",
   authenticateMarketplaceCustomer,
   customerAuth.listCustomerOrders,
+);
+// WEB-04 buyer-owned dispute request; disabled until isolated DB approval.
+router.post(
+  "/customer/orders/:orderId/disputes",
+  express.json({limit:"2kb"}),
+  authenticateMarketplaceCustomer,
+  postBuyerDispute,
 );
 
 router.get(
