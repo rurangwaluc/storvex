@@ -4,8 +4,8 @@
 -- DO NOT INSTALL IN SHARED DATABASES. NO FINANCIAL OPERATIONS.
 -- This design replaces the original status-blocking trigger ONLY after
 -- independent DBA review of role ownership, grants, default ACLs and tests.
--- The invoked function is defensive-in-depth. Node ALSO locks the account,
--- session, membership, and tenant in the same DB transaction.
+-- The SECURITY DEFINER function itself acquires all four authorization locks.
+-- The runtime app role must NOT receive direct auth-table UPDATE/SELECT grants.
 
 CREATE OR REPLACE FUNCTION public."marketplaceDisputeAuditInsert"()
 RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER
@@ -55,15 +55,15 @@ BEGIN
      OR p_account IS NULL OR p_membership IS NULL OR p_raw_session !~ '^[a-f0-9]{64}$'
   THEN RETURN 'UNAVAILABLE'; END IF;
   SELECT a.id,a.status,a."emailVerifiedAt" INTO v_account
-    FROM public."StorvexAccount" a WHERE a.id=p_account;
+    FROM public."StorvexAccount" a WHERE a.id=p_account FOR UPDATE;
   SELECT s.id,s."isRevoked",s."expiresAt" INTO v_session
     FROM public."StorvexAccountSession" s
-   WHERE s."accountId"=p_account AND s."tokenId"=encode(sha256(convert_to(p_raw_session,'UTF8')),'hex');
+   WHERE s."accountId"=p_account AND s."tokenId"=encode(sha256(convert_to(p_raw_session,'UTF8')),'hex') FOR UPDATE;
   SELECT m.id,m.role::text AS role,m.status::text AS status INTO v_member
     FROM public."StorvexBusinessMembership" m
-   WHERE m.id=p_membership AND m."tenantId"=p_tenant AND m."accountId"=p_account;
+   WHERE m.id=p_membership AND m."tenantId"=p_tenant AND m."accountId"=p_account FOR UPDATE;
   SELECT t.id,t.status::text AS status INTO v_tenant
-    FROM public."Tenant" t WHERE t.id=p_tenant;
+    FROM public."Tenant" t WHERE t.id=p_tenant FOR UPDATE;
   IF v_account.id IS NULL OR v_account.status <> 'ACTIVE' OR v_account."emailVerifiedAt" IS NULL
      OR v_session.id IS NULL OR v_session."isRevoked" IS DISTINCT FROM false
      OR v_session."expiresAt" <= transaction_timestamp()
@@ -85,5 +85,8 @@ REVOKE ALL ON FUNCTION public."marketplaceOperatorAdvanceDispute"(text,text,text
 -- SELECT auth/account/session/membership/tenant/case, UPDATE case.status,
 -- INSERT dispute events for operator owner; buyer function owner needs INSERT
 -- on events under SECURITY INVOKER audit trigger; no table grants to app role.
+-- Minimal UPDATE(id) grants for the NOLOGIN function owner are needed by
+-- SELECT FOR UPDATE; the runtime application receives EXECUTE only.
+-- Lock order: account -> session -> membership -> tenant -> dispute case.
 -- pgcrypto/sha256 on PostgreSQL 15 must be checked in exact target environment.
 -- Approve a dedicated EXECUTE grant only after concurrent revocation tests.

@@ -34,13 +34,21 @@ ALTER FUNCTION public."marketplaceOperatorAdvanceDispute"(text,text,text,text,te
 GRANT SELECT ON public."StorvexAccount",public."StorvexAccountSession",public."StorvexBusinessMembership",public."Tenant",public."MarketplaceDisputeCase" TO storvex_web04_operator_function_owner;
 GRANT UPDATE (status,"updatedAt") ON public."MarketplaceDisputeCase" TO storvex_web04_operator_function_owner;
 GRANT INSERT ON public."MarketplaceDisputeEvent" TO storvex_web04_operator_function_owner;
+-- The sealed NOLOGIN function owner, NEVER the runtime app role, can acquire
+-- auth-row FOR UPDATE locks. UPDATE(id) is the narrow privilege required.
+GRANT UPDATE (id) ON public."StorvexAccount", public."StorvexAccountSession",
+ public."StorvexBusinessMembership", public."Tenant" TO storvex_web04_operator_function_owner;
+
 REVOKE ALL ON FUNCTION public."marketplaceOperatorAdvanceDispute"(text,text,text,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public."marketplaceOperatorAdvanceDispute"(text,text,text,text,text,text) TO storvex_web03_app;
 DO $privileges$
 DECLARE f oid;
 BEGIN
  f := 'public."marketplaceOperatorAdvanceDispute"(text,text,text,text,text,text)'::regprocedure;
- IF (SELECT p.prosecdef FROM pg_proc p WHERE p.oid=f) IS DISTINCT FROM true
+ IF has_table_privilege('storvex_web03_app','public."StorvexAccountSession"','SELECT')
+ OR has_table_privilege('storvex_web03_app','public."StorvexAccountSession"','UPDATE')
+ OR has_table_privilege('storvex_web03_app','public."StorvexBusinessMembership"','UPDATE')
+ OR (SELECT p.prosecdef FROM pg_proc p WHERE p.oid=f) IS DISTINCT FROM true
  OR (SELECT p.proowner FROM pg_proc p WHERE p.oid=f) <> 'storvex_web04_operator_function_owner'::regrole
  OR (SELECT rolbypassrls FROM pg_roles WHERE rolname='storvex_web04_operator_function_owner') IS DISTINCT FROM true
  OR has_table_privilege('storvex_web03_app','public."MarketplaceDisputeCase"','SELECT,UPDATE')

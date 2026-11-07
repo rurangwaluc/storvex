@@ -18,24 +18,24 @@ test("rejects role, IDs, session and operator status before transaction", async(
   assert.notEqual(r.code,"RECORDED");
  }assert.equal(f.count(),0);
 });
-test("requires fresh locked authoritative owner proof",async()=>{
- const f=calls();
- for(const proof of [null,{}, {transactionInspectionPassed:true,accountId:"other",membershipId:owner.membershipId,tenantId:owner.tenantId}]){
-  const r=await advanceDispute({db:f.db,owner,sessionToken,caseId,status:"UNDER_REVIEW",enabled:true,inspector:async()=>proof});
-  assert.equal(r.code,"UNAVAILABLE");
- }assert.equal(f.count(),0);
+test("operator path delegates authorization exclusively to protected SQL",async()=>{
+ let calls=0;
+ const db={$transaction:async fn=>fn({$queryRaw:async()=>{calls++;return [{status:"UNDER_REVIEW"}]}})};
+ const r=await advanceDispute({db,owner,sessionToken,caseId,status:"UNDER_REVIEW",enabled:true});
+ assert.deepEqual(r,{code:"RECORDED",status:"UNDER_REVIEW"}); assert.equal(calls,1);
 });
-test("authorized result only after inspector and SQL within same transaction",async()=>{
- const f=calls();const r=await advanceDispute({db:f.db,owner,sessionToken,caseId,status:"UNDER_REVIEW",enabled:true,inspector:async({tx,owner:o})=>({transactionInspectionPassed:true,...o})});
- assert.deepEqual(r,{code:"RECORDED",status:"UNDER_REVIEW"});assert.equal(f.count(),1);
-});
-test("unknown SQL result and error fail closed",async()=>{
- for(const rows of [[],[{status:"PAID"}],null,[{status:"OPEN"}]]){
-  const r=await advanceDispute({db:{$transaction:async f=>f({$queryRaw:async()=>rows})},owner,sessionToken,caseId,status:"UNDER_REVIEW",enabled:true,inspector:async()=>({transactionInspectionPassed:true,...owner})});
+test("unknown and unexpected SQL statuses fail closed",async()=>{
+ for(const rows of [[],[{status:"PAID"}],null,[{status:"OPEN"}],[{status:"RESOLVED"}]]){
+  const r=await advanceDispute({db:{$transaction:async f=>f({$queryRaw:async()=>rows})},owner,sessionToken,caseId,status:"UNDER_REVIEW",enabled:true});
   assert.equal(r.code,"UNAVAILABLE");
  }
  const r=await advanceDispute({db:{$transaction:async()=>{throw Error("PRIVATE_DB_MESSAGE")}},owner,sessionToken,caseId,status:"UNDER_REVIEW",enabled:true});
  assert.deepEqual(r,{code:"UNAVAILABLE"});
+});
+test("authorization row locks occur inside SECURITY DEFINER function",()=>{
+ const sql=fs.readFileSync("apps/api/prisma/review-proposals/marketplace-web04-operator-transitions-review.sql","utf8");
+ for(const t of ['StorvexAccount','StorvexAccountSession','StorvexBusinessMembership','Tenant'])
+  assert.match(sql,new RegExp('"'+t+'"[^;]+FOR UPDATE;','s'));
 });
 test("SQL proposal denies public execution and validates account session tenant case",()=>{
  const sql=fs.readFileSync("apps/api/prisma/review-proposals/marketplace-web04-operator-transitions-review.sql","utf8");

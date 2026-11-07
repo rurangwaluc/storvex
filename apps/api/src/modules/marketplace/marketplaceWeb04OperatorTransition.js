@@ -1,6 +1,5 @@
 "use strict";
 
-const { inspectMarketplaceFinancialTransaction } = require("./marketplaceFinancialTransactionAuthorization");
 const { readAccountSessionCookie } = require("../auth/businessAccess.guard");
 
 const FEATURE = "MARKETPLACE_DISPUTE_OPERATOR_TRANSITIONS_ENABLED";
@@ -11,12 +10,12 @@ const STATES = new Set(["UNDER_REVIEW", "WAITING_FOR_BUYER", "RESOLVED", "CLOSED
 /**
  * An operator update is NON-FINANCIAL case progress only. No refund approval,
  * ledger movement, payout, transaction modification or payment confirmation.
- * The active session, account, tenant and membership are locked and checked
- * in the SAME transaction as the proposed database function call.
+ * A SECURITY DEFINER database function locks and checks the account,
+ * session, membership and tenant in the SAME transaction as the status change.
+ * The application role has EXECUTE only, never direct auth-table UPDATE.
  */
 async function advanceDispute({ db, owner, sessionToken, caseId, status,
-  enabled = process.env[FEATURE] === "true",
-  inspector = inspectMarketplaceFinancialTransaction } = {}) {
+  enabled = process.env[FEATURE] === "true" } = {}) {
   if (!enabled) return Object.freeze({ code: "DISABLED" });
   if (!owner || typeof owner !== "object" ||
       ![owner.accountId, owner.membershipId, owner.tenantId].every(v => typeof v === "string" && ID.test(v)) ||
@@ -24,16 +23,11 @@ async function advanceDispute({ db, owner, sessionToken, caseId, status,
     return Object.freeze({ code: "UNAUTHORIZED" });
   if (typeof caseId !== "string" || !CASE_ID.test(caseId) || !STATES.has(status))
     return Object.freeze({ code: "INVALID" });
-  if (typeof db?.$transaction !== "function" || typeof inspector !== "function")
+  if (typeof db?.$transaction !== "function")
     return Object.freeze({ code: "UNAVAILABLE" });
 
   try {
     const result = await db.$transaction(async tx => {
-      const proof = await inspector({ tx, owner, sessionToken });
-      if (proof?.transactionInspectionPassed !== true ||
-          proof.accountId !== owner.accountId ||
-          proof.membershipId !== owner.membershipId ||
-          proof.tenantId !== owner.tenantId) throw new Error("OPERATOR_AUTHORIZATION_DENIED");
       const rows = await tx.$queryRaw`
         SELECT public."marketplaceOperatorAdvanceDispute"(
           ${owner.tenantId}, ${caseId}, ${status},
@@ -41,8 +35,7 @@ async function advanceDispute({ db, owner, sessionToken, caseId, status,
           ${sessionToken}
         ) AS status
       `;
-      if (!Array.isArray(rows) || rows.length !== 1 ||
-          !["UNDER_REVIEW", "WAITING_FOR_BUYER", "RESOLVED", "CLOSED"].includes(rows[0]?.status))
+      if (!Array.isArray(rows) || rows.length !== 1 || rows[0]?.status !== status)
         throw new Error("DISPUTE_UPDATE_NOT_VERIFIED");
       return rows[0].status;
     }, { timeout: 10000 });
@@ -52,7 +45,7 @@ async function advanceDispute({ db, owner, sessionToken, caseId, status,
   }
 }
 
-function createPostDisputeTransition({ db, inspector } = {}) {
+function createPostDisputeTransition({ db } = {}) {
   return async function postDisputeTransition(req, res) {
     res.set("Cache-Control", "no-store");
     const owner = req.marketplaceFinancialOwner;
@@ -62,7 +55,7 @@ function createPostDisputeTransition({ db, inspector } = {}) {
         Object.keys(body).length !== 1 || !Object.hasOwn(body, "status"))
       return res.status(400).json({ code: "DISPUTE_UPDATE_INVALID" });
     const result = await advanceDispute({
-      db, inspector, owner, sessionToken: readAccountSessionCookie(req),
+      db, owner, sessionToken: readAccountSessionCookie(req),
       caseId: req.params?.caseId, status: body.status,
     });
     if (result.code === "DISABLED") return res.status(503).json({ code: "DISPUTE_UPDATES_NOT_ENABLED" });
