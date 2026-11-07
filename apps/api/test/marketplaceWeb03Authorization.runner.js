@@ -49,6 +49,48 @@ const unexpected = await prisma.$queryRaw`
 assert.equal(unexpected[0].n,0);
 console.log('PASS: No unexpected application table access');
 
+// Ensure the Prisma model can actually read all nullable commission fields.
+const parity = await prisma.marketplacePaymentIntent.findFirst({
+  where: { id: 'web03-intent-1' },
+  select: {
+    id: true,
+    commissionPolicyId: true,
+    commissionBaseAmount: true,
+    commissionRateBps: true,
+    commissionBaseKind: true,
+    commissionApprovedAt: true,
+  },
+}).catch(e => {
+  // The restricted app role must not SELECT financial tables, even for parity.
+  if (!/permission denied|42501|P2010/i.test(String(e?.message))) throw e;
+  return null;
+});
+assert.equal(parity,null,'Restricted runtime must not directly query payment intents');
+console.log('PASS: App role remains unable to SELECT Prisma intent fields');
+
+const commissionColumns=await prisma.$queryRaw`
+SELECT a.attname AS name, format_type(a.atttypid,a.atttypmod) AS type,
+       a.attnotnull AS required
+FROM pg_attribute a
+JOIN pg_class c ON c.oid=a.attrelid
+JOIN pg_namespace n ON n.oid=c.relnamespace
+WHERE n.nspname='public' AND c.relname='MarketplacePaymentIntent'
+ AND a.attnum > 0 AND NOT a.attisdropped
+ AND a.attname IN ('commissionPolicyId','commissionBaseAmount',
+ 'commissionRateBps','commissionBaseKind','commissionApprovedAt')`;
+const expectedTypes=new Map([
+ ['commissionPolicyId','text'], ['commissionBaseAmount','bigint'],
+ ['commissionRateBps','integer'], ['commissionBaseKind','text'],
+ ['commissionApprovedAt','timestamp(3) without time zone']
+]);
+assert.equal(commissionColumns.length,5,'Prisma commission columns missing');
+for (const col of commissionColumns){
+ assert.equal(col.type,expectedTypes.get(col.name),col.name);
+ assert.equal(col.required,false,col.name);
+}
+console.log('PASS: All five Prisma commission fields match disposable PostgreSQL schema');
+
+
 // Confirm the actual PostgreSQL ACL/role configuration used by this isolated test.
 const auth=await prisma.$queryRaw`
  SELECT

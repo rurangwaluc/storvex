@@ -83,6 +83,9 @@ print('BEGIN; SET LOCAL statement_timeout = \'120s\'; SET LOCAL lock_timeout = \
 for s in body: print(s)
 print('COMMIT;')
 PY
+echo '=== WEB-03 PRISMA SCHEMA COMPATIBILITY (DISPOSABLE DB ONLY) ==='
+$POSTGRES psql -X -w -q -v ON_ERROR_STOP=1 -d "$DB" -1 < \
+  "apps/api/prisma/review-proposals/marketplace-web03-intent-schema-parity.sql"
 echo '=== LOAD TEST-ONLY ORDERS AND VERIFIED TRANSACTIONS ==='
 $POSTGRES psql -X -w -q -v ON_ERROR_STOP=1 -d "$DB" <<'SQL'
 BEGIN;
