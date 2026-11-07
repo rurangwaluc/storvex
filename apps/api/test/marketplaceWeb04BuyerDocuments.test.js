@@ -47,3 +47,23 @@ test("unknown and malformed status cannot become paid", async () => {
     readPaymentStatus:async()=>({status:"SUCCESS",verified:false,label:"Untrusted"})});
   assert.equal(doc.paymentStatus.verified,false);
 });
+
+test("provides only order-snapshot support information; never claims a dispute case", async () => {
+  const doc=await readBuyerOrderDocument({customerId:"buyer-A",orderId:id,
+    db:{marketplaceRequest:{findFirst:async()=>fixture({sellerPhoneSnapshot:" +250 700 000 000 "})}},
+    readPaymentStatus:async()=>({status:"UNAVAILABLE",verified:false}),
+    readRefundProgress:async()=>({status:"NONE_RECORDED",label:"No recorded refund",message:"Not recorded"})});
+  assert.equal(doc.support.disputeCaseAvailable,false);
+  assert.equal(doc.support.storePhone,"+250 700 000 000");
+  assert.equal(doc.refundDispute.dispute.status,"UNAVAILABLE");
+  assert.equal(doc.refundDispute.refund.status,"NONE_RECORDED");
+  assert.equal(JSON.stringify(doc).includes("tenant-A"),false);
+});
+test("missing store phone provides no fabricated contact", async () => {
+  const doc=await readBuyerOrderDocument({customerId:"buyer-A",orderId:id,
+    db:{marketplaceRequest:{findFirst:async()=>fixture({sellerPhoneSnapshot:null})}},
+    readPaymentStatus:async()=>({status:"UNAVAILABLE",verified:false}),
+    readRefundProgress:async()=>({status:"UNAVAILABLE"})});
+  assert.equal(doc.support.storePhone,null);
+  assert.equal(doc.support.disputeCaseAvailable,false);
+});

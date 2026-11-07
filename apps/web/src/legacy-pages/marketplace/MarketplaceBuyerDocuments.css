@@ -16,3 +16,12 @@
 .svx-web04-document-total { font-weight:750; }
 @media (max-width:600px) { .svx-web04-document { padding:18px; } .svx-web04-document-actions { justify-content:flex-start; } }
 @media print { body * { visibility:hidden !important; } .svx-web04-document,.svx-web04-document * { visibility:visible !important; } .svx-web04-document { position:fixed; inset:0; width:100%; max-height:none; overflow:visible; border:0; box-shadow:none; padding:12px; background:#fff !important; color:#111 !important; } .svx-web04-document-actions { display:none !important; } }
+
+/* WEB-04: explicit limited support workflow; no misleading case-status badges. */
+.svx-web04-support { border:1px solid var(--landing-border); border-radius:10px; padding:14px 16px; margin-top:12px; }
+.svx-web04-support p { overflow-wrap:anywhere; }
+.svx-web04-document-error { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.svx-web04-document-error button { border:1px solid var(--landing-border); border-radius:9px; padding:9px 13px; font:inherit; background:var(--landing-bg); color:var(--landing-text); cursor:pointer; }
+.svx-web04-document-error button:disabled { cursor:wait; opacity:.6; }
+.svx-web04-document :focus-visible, .svx-web04-document-error button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+@media print { .svx-web04-support { border-color:#999; } }

@@ -66,6 +66,12 @@ async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStat
     })),
     documentType: receiptNumber ? "STORE_RECEIPT_REFERENCE" : "ORDER_SUMMARY",
     receiptNumber,
+    // Contact details are order snapshots, not proof of a dispute case.
+    support: {
+      disputeCaseAvailable: false,
+      storePhone: typeof order.sellerPhoneSnapshot === "string"
+        ? (order.sellerPhoneSnapshot.trim().slice(0, 80) || null) : null,
+    },
     paymentStatus: {
       status: value.status,
       verified: value.status === "SUCCESS" && value.verified === true,

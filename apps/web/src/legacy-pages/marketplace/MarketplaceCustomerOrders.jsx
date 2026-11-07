@@ -6,7 +6,7 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useQuery,
 } from "@tanstack/react-query";
@@ -219,9 +219,41 @@ export default function MarketplaceCustomerOrders() {
   const [document, setDocument] = useState(null);
   const [documentError, setDocumentError] = useState("");
   const [documentLoading, setDocumentLoading] = useState(false);
+  const [lastRequestedOrderId, setLastRequestedOrderId] = useState(null);
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+  const documentPendingRef = useRef(false);
+
+  useEffect(() => {
+    if (!document) return undefined;
+    const previouslyFocused = window.document.activeElement;
+    closeRef.current?.focus();
+    function onKeyDown(event) {
+      if (event.key === "Escape") setDocument(null);
+      // Keep keyboard focus inside the modal while it is open.
+      if (event.key === "Tab" && dialogRef.current) {
+        const elements = Array.from(dialogRef.current.querySelectorAll("button:not([disabled]), a[href]"));
+        if (!elements.length) return;
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        if (event.shiftKey && window.document.activeElement === first) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && window.document.activeElement === last) {
+          event.preventDefault(); first.focus();
+        }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [document]);
 
   async function openDocument(orderId) {
-    if (documentLoading) return;
+    if (documentPendingRef.current) return;
+    documentPendingRef.current = true;
+    setLastRequestedOrderId(orderId);
     setDocumentLoading(true);
     setDocumentError("");
     try {
@@ -233,6 +265,7 @@ export default function MarketplaceCustomerOrders() {
     } catch {
       setDocumentError("Could not load this order summary. Try again or contact the store.");
     } finally {
+      documentPendingRef.current = false;
       setDocumentLoading(false);
     }
   }
@@ -242,7 +275,6 @@ export default function MarketplaceCustomerOrders() {
       marketplaceQueryKeys.customerOrders(),
     queryFn:
       loadMarketplaceCustomerOrders,
-  marketplaceCustomerRequest,
     staleTime: 60_000,
     gcTime: 15 * 60_000,
     retry: 1,
@@ -453,11 +485,22 @@ export default function MarketplaceCustomerOrders() {
           );
         })}
       </div>
-      {documentError ? <p role="alert" className="svx-web04-document-error">{documentError}</p> : null}
+      {documentError ? (
+        <div className="svx-web04-document-error" role="alert">
+          <p>{documentError}</p>
+          {lastRequestedOrderId ? (
+            <button type="button" disabled={documentLoading}
+              onClick={() => void openDocument(lastRequestedOrderId)}>
+              {documentLoading ? "Trying again…" : "Retry order summary"}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {document ? (
         <div className="svx-web04-document-backdrop" role="presentation" onClick={() => setDocument(null)}>
           <section
             className="svx-web04-document"
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={`Order summary ${document.orderNumber || ""}`}
@@ -465,7 +508,7 @@ export default function MarketplaceCustomerOrders() {
           >
             <div className="svx-web04-document-actions">
               <button type="button" onClick={() => window.print()}>Print summary</button>
-              <button type="button" onClick={() => setDocument(null)}>Close</button>
+              <button type="button" ref={closeRef} onClick={() => setDocument(null)}>Close</button>
             </div>
             <p className="svx-web04-eyebrow">Storvex Marketplace · Buyer order document</p>
             <h2>{document.receiptNumber ? "Store receipt reference" : "Order summary"}</h2>
@@ -492,8 +535,17 @@ export default function MarketplaceCustomerOrders() {
             <h3>Refunds and disputes</h3>
             <p><strong>{document.refundDispute?.refund?.label || "Refund progress unavailable"}</strong></p>
             <p>{document.refundDispute?.refund?.message || "Contact the store for a refund update."}</p>
-            <p><strong>Disputes:</strong> {document.refundDispute?.dispute?.message || "Dispute progress is not yet available."}</p>
-            <p className="svx-web04-document-footnote">For help with a refund or dispute, contact the store using your order tracking page. This document never authorizes payment or a refund.</p>
+            <h3>Need help with an order or dispute?</h3>
+            <div className="svx-web04-support">
+              <p><strong>Dispute case tracking is not available yet.</strong> This page cannot confirm whether a complaint has been received, reviewed, or resolved.</p>
+              <p>Contact the store and provide your order reference <strong>{document.orderNumber}</strong>. Ask for the next steps and keep any correspondence for your records.</p>
+              {document.support?.storePhone ? (
+                <p><strong>Store contact:</strong> <span>{document.support.storePhone}</span></p>
+              ) : (
+                <p>The store's direct phone number is unavailable here. Use your order tracking page for the available store contact details.</p>
+              )}
+              <p className="svx-web04-document-footnote">Contacting the store does not create a dispute or refund case in STORVEX. Do not pay again solely because a status is unavailable.</p>
+            </div>
           </section>
         </div>
       ) : null}
