@@ -537,14 +537,16 @@ export default function MarketplaceCustomerOrders() {
             <p>{document.refundDispute?.refund?.message || "Contact the store for a refund update."}</p>
             <h3>Need help with an order or dispute?</h3>
             <div className="svx-web04-support">
-              <p><strong>Dispute case tracking is not available yet.</strong> This page cannot confirm whether a complaint has been received, reviewed, or resolved.</p>
+              <p><strong>{document.refundDispute?.dispute?.label || "Dispute progress unavailable"}</strong></p>
+              <p>{document.refundDispute?.dispute?.message || "No authorized dispute update is available."}</p>
+              {!document.support?.disputeCaseAvailable ? <p>STORVEX cannot confirm that a dispute case exists for this order.</p> : null}
               <p>Contact the store and provide your order reference <strong>{document.orderNumber}</strong>. Ask for the next steps and keep any correspondence for your records.</p>
               {document.support?.storePhone ? (
                 <p><strong>Store contact:</strong> <span>{document.support.storePhone}</span></p>
               ) : (
                 <p>The store's direct phone number is unavailable here. Use your order tracking page for the available store contact details.</p>
               )}
-              <p className="svx-web04-document-footnote">Contacting the store does not create a dispute or refund case in STORVEX. Do not pay again solely because a status is unavailable.</p>
+              <p className="svx-web04-document-footnote">Contacting the store does not itself create a dispute or refund case in STORVEX. Do not pay again solely because a status is unavailable.</p>
             </div>
           </section>
         </div>

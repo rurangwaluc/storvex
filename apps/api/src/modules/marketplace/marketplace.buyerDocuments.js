@@ -3,6 +3,7 @@
 const prisma = require("../../config/database");
 const { readBuyerAuthorizedPaymentStatus } = require("./marketplaceBuyerAuthorizedPaymentRead");
 const { readBuyerAuthorizedRefundProgress } = require("./marketplaceBuyerAuthorizedRefundRead");
+const { readBuyerAuthorizedDisputeProgress } = require("./marketplaceBuyerAuthorizedDisputeRead");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_AVAILABLE = Object.freeze({
@@ -13,7 +14,7 @@ const NOT_AVAILABLE = Object.freeze({
 
 // No direct reads of financial tables; status comes exclusively from WEB-03's
 // protected backend reader. A POS receipt number is not payment evidence.
-async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStatus, readRefundProgress = readBuyerAuthorizedRefundProgress }) {
+async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStatus, readRefundProgress = readBuyerAuthorizedRefundProgress, readDisputeProgress = readBuyerAuthorizedDisputeProgress }) {
   if (typeof customerId !== "string" || !customerId.trim() ||
       typeof orderId !== "string" || !UUID.test(orderId)) return null;
   const order = await db.marketplaceRequest.findFirst({
@@ -34,6 +35,7 @@ async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStat
 
   const paymentStatus = await readPaymentStatus(order.trackingToken, { db });
   const refundProgress = await readRefundProgress(order.trackingToken, { db });
+  const disputeProgress = await readDisputeProgress(order.trackingToken, { db });
   const safeStatus = paymentStatus &&
     ["PENDING", "SUCCESS", "FAILED", "CANCELLED", "UNAVAILABLE"].includes(paymentStatus.status)
     ? paymentStatus : null;
@@ -68,7 +70,7 @@ async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStat
     receiptNumber,
     // Contact details are order snapshots, not proof of a dispute case.
     support: {
-      disputeCaseAvailable: false,
+      disputeCaseAvailable: Boolean(disputeProgress && ["OPEN", "UNDER_REVIEW", "WAITING_FOR_BUYER", "RESOLVED", "CLOSED"].includes(disputeProgress.status)),
       storePhone: typeof order.sellerPhoneSnapshot === "string"
         ? (order.sellerPhoneSnapshot.trim().slice(0, 80) || null) : null,
     },
@@ -86,7 +88,9 @@ async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStat
           status:"UNAVAILABLE", label:"Refund progress unavailable",
           message:"No authorized refund status is available. Contact the store."
         },
-      dispute: NOT_AVAILABLE,
+      dispute: disputeProgress && typeof disputeProgress.status === "string" &&
+        ["UNAVAILABLE", "NONE_RECORDED", "OPEN", "UNDER_REVIEW", "WAITING_FOR_BUYER", "RESOLVED", "CLOSED"].includes(disputeProgress.status)
+        ? disputeProgress : NOT_AVAILABLE,
     },
   };
 }

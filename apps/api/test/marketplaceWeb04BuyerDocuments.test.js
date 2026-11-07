@@ -67,3 +67,23 @@ test("missing store phone provides no fabricated contact", async () => {
   assert.equal(doc.support.storePhone,null);
   assert.equal(doc.support.disputeCaseAvailable,false);
 });
+
+test("only authoritative dispute reader result can mark recorded case", async () => {
+  const doc=await readBuyerOrderDocument({customerId:"buyer-A",orderId:id,
+    db:{marketplaceRequest:{findFirst:async()=>fixture()}},
+    readPaymentStatus:async()=>({status:"UNAVAILABLE",verified:false}),
+    readRefundProgress:async()=>({status:"UNAVAILABLE"}),
+    readDisputeProgress:async()=>({status:"UNDER_REVIEW",label:"Under review",message:"The recorded dispute is under review."})});
+  assert.equal(doc.support.disputeCaseAvailable,true);
+  assert.equal(doc.refundDispute.dispute.status,"UNDER_REVIEW");
+  assert.equal(JSON.stringify(doc).includes("tenant-A"),false);
+});
+test("unavailable dispute reader never creates a case", async () => {
+  const doc=await readBuyerOrderDocument({customerId:"buyer-A",orderId:id,
+    db:{marketplaceRequest:{findFirst:async()=>fixture()}},
+    readPaymentStatus:async()=>({status:"UNAVAILABLE",verified:false}),
+    readRefundProgress:async()=>({status:"UNAVAILABLE"}),
+    readDisputeProgress:async()=>({status:"SOMETHING_ELSE",label:"Approved"})});
+  assert.equal(doc.support.disputeCaseAvailable,false);
+  assert.equal(doc.refundDispute.dispute.status,"UNAVAILABLE");
+});
