@@ -2,6 +2,7 @@
 
 const prisma = require("../../config/database");
 const { readBuyerAuthorizedPaymentStatus } = require("./marketplaceBuyerAuthorizedPaymentRead");
+const { readBuyerAuthorizedRefundProgress } = require("./marketplaceBuyerAuthorizedRefundRead");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_AVAILABLE = Object.freeze({
@@ -12,7 +13,7 @@ const NOT_AVAILABLE = Object.freeze({
 
 // No direct reads of financial tables; status comes exclusively from WEB-03's
 // protected backend reader. A POS receipt number is not payment evidence.
-async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStatus }) {
+async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStatus, readRefundProgress = readBuyerAuthorizedRefundProgress }) {
   if (typeof customerId !== "string" || !customerId.trim() ||
       typeof orderId !== "string" || !UUID.test(orderId)) return null;
   const order = await db.marketplaceRequest.findFirst({
@@ -32,6 +33,7 @@ async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStat
   if (!order || !order.tenantId || !order.trackingToken) return null;
 
   const paymentStatus = await readPaymentStatus(order.trackingToken, { db });
+  const refundProgress = await readRefundProgress(order.trackingToken, { db });
   const safeStatus = paymentStatus &&
     ["PENDING", "SUCCESS", "FAILED", "CANCELLED", "UNAVAILABLE"].includes(paymentStatus.status)
     ? paymentStatus : null;
@@ -70,7 +72,16 @@ async function readBuyerOrderDocument({ db, customerId, orderId, readPaymentStat
       label: value.label || fallback.label,
       message: value.message || fallback.message,
     },
-    refundDispute: NOT_AVAILABLE,
+    refundDispute: {
+      status: "UNAVAILABLE", // Legacy combined-status field stays fail-closed.
+      refund: refundProgress && typeof refundProgress.status === "string" &&
+        ["UNAVAILABLE", "NONE_RECORDED", "REQUESTED", "PROCESSING", "SUCCEEDED", "FAILED", "CANCELLED"].includes(refundProgress.status)
+        ? refundProgress : {
+          status:"UNAVAILABLE", label:"Refund progress unavailable",
+          message:"No authorized refund status is available. Contact the store."
+        },
+      dispute: NOT_AVAILABLE,
+    },
   };
 }
 

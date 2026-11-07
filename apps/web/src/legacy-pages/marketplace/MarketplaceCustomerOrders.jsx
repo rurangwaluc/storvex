@@ -490,7 +490,9 @@ export default function MarketplaceCustomerOrders() {
             <p><strong>{document.paymentStatus?.label || "Unavailable"}</strong></p>
             <p>{document.paymentStatus?.message}</p>
             <h3>Refunds and disputes</h3>
-            <p>{document.refundDispute?.message}</p>
+            <p><strong>{document.refundDispute?.refund?.label || "Refund progress unavailable"}</strong></p>
+            <p>{document.refundDispute?.refund?.message || "Contact the store for a refund update."}</p>
+            <p><strong>Disputes:</strong> {document.refundDispute?.dispute?.message || "Dispute progress is not yet available."}</p>
             <p className="svx-web04-document-footnote">For help with a refund or dispute, contact the store using your order tracking page. This document never authorizes payment or a refund.</p>
           </section>
         </div>
