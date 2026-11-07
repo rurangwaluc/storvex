@@ -13,6 +13,7 @@ DECLARE
   v_order record;
   v_intent record;
   v_tx record;
+  v_attempt record;
   v_refund record;
   v_count bigint;
 BEGIN
@@ -32,11 +33,24 @@ BEGIN
   SELECT count(*) INTO v_count FROM public."MarketplaceVerifiedTransaction" t
     WHERE t."intentId" = v_intent.id AND t."tenantId" = v_order."tenantId";
   IF v_count <> 1 THEN RETURN 'UNAVAILABLE'; END IF;
-  SELECT id, amount, currency, "verifiedAt" INTO v_tx
+  SELECT id, "attemptId", provider, "providerTransactionId", amount, currency, "verifiedAt" INTO v_tx
     FROM public."MarketplaceVerifiedTransaction" t
     WHERE t."intentId" = v_intent.id AND t."tenantId" = v_order."tenantId";
   IF v_tx.amount <> v_intent.amount OR v_tx.currency <> v_intent.currency
-     OR v_tx."verifiedAt" IS NULL THEN RETURN 'UNAVAILABLE'; END IF;
+     OR v_tx."verifiedAt" IS NULL OR v_tx."attemptId" IS NULL
+     OR v_tx."providerTransactionId" IS NULL OR v_tx."providerTransactionId" = ''
+     THEN RETURN 'UNAVAILABLE'; END IF;
+  SELECT a.id, a.status, a."verifiedAt", a.provider,
+         a."providerTransactionId", a.amount, a.currency INTO v_attempt
+    FROM public."MarketplacePaymentAttempt" a
+    WHERE a.id=v_tx."attemptId" AND a."tenantId"=v_order."tenantId"
+      AND a."intentId"=v_intent.id;
+  IF NOT FOUND OR v_attempt.status <> 'VERIFIED'
+     OR v_attempt."verifiedAt" IS NULL
+     OR v_attempt.provider IS DISTINCT FROM v_tx.provider
+     OR v_attempt."providerTransactionId" IS DISTINCT FROM v_tx."providerTransactionId"
+     OR v_attempt.amount <> v_intent.amount OR v_attempt.currency <> v_intent.currency
+     THEN RETURN 'UNAVAILABLE'; END IF;
   SELECT count(*) INTO v_count FROM public."MarketplaceRefund" f
     WHERE f."tenantId" = v_order."tenantId" AND f."transactionId" = v_tx.id;
   -- Conflicting/multiple refund records need reconciled authoritative handling.

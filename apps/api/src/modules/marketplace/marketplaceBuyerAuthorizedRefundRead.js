@@ -6,7 +6,7 @@ const TOKEN = /^[A-Za-z0-9_-]{20,240}$/;
 const LABELS = Object.freeze({
   REQUESTED: ["Refund requested", "A refund request has been recorded. This does not mean it has been approved."],
   PROCESSING: ["Refund being processed", "A refund is being processed. Funds are not yet confirmed as returned."],
-  SUCCEEDED: ["Refund recorded as completed", "The provider-verified backend records this refund as completed. Processing times may vary."],
+  SUCCEEDED: ["Refund recorded as completed", "The refund record is marked completed. Confirm the returned funds with your payment provider or store; processing times can vary."],
   FAILED: ["Refund not completed", "The recorded refund attempt failed. Contact the store for assistance."],
   CANCELLED: ["Refund cancelled", "The recorded refund request was cancelled. Contact the store for assistance."],
   NONE_RECORDED: ["No recorded refund", "No refund is recorded for the verified payment in this system. This does not rule out other store arrangements."],
