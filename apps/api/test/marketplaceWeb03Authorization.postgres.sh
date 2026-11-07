@@ -35,25 +35,8 @@ echo '=== STORVEX / WEB-03 PERMANENT AUTH ACCEPTANCE ==='
 PACKAGE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo 'DISPOSABLE DATABASE / NO LIVE FINANCE / NO DEPLOYMENT'
 test "$(git branch --show-current)" = 'fix/flutterwave-renewal-concurrency-2026-10-27'
-test "$(git rev-parse --short HEAD)" = '4fd8219'
-python3 - <<'STAGED_CHECK'
-import subprocess
-
-expected = {
-    "apps/api/test/marketplaceWeb03Authorization.postgres.sh",
-    "apps/api/test/marketplaceWeb03Authorization.runner.js",
-}
-
-actual = set(subprocess.check_output(
-    ["git", "diff", "--cached", "--name-only"],
-    text=True
-).splitlines())
-
-if actual != expected:
-    raise SystemExit("STOP: Unexpected staged files")
-
-print("PASS: WEB-03 staging scope verified")
-STAGED_CHECK
+# No fixed Git commit or staging prerequisite: this acceptance script must remain reusable.
+# Execution requires an isolated disposable database; Git staging is not an authority boundary.
 test "$ROLE" = 'rurangwa' || { echo 'STOP: Unexpected local user'; exit 1; }
 # Verify existing role has no elevated attributes or memberships.
 ROLE_FLAGS="$($POSTGRES psql -X -w -At -v ON_ERROR_STOP=1 -d postgres -v role="$ROLE" \

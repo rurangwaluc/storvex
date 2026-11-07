@@ -49,6 +49,67 @@ const unexpected = await prisma.$queryRaw`
 assert.equal(unexpected[0].n,0);
 console.log('PASS: No unexpected application table access');
 
+// Confirm the actual PostgreSQL ACL/role configuration used by this isolated test.
+const auth=await prisma.$queryRaw`
+ SELECT
+  f.prosecdef AS definer,
+  pg_get_userbyid(f.proowner) AS owner,
+  f.proconfig AS settings,
+  EXISTS (
+    SELECT 1 FROM aclexplode(coalesce(f.proacl,acldefault('f',f.proowner))) a
+    WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
+  ) AS public_execute,
+  pg_has_role(current_user, 'storvex_web03_protected_reader_owner','MEMBER') AS app_member,
+  o.rolcanlogin AS owner_login,
+  o.rolsuper AS owner_super,
+  o.rolbypassrls AS owner_bypass,
+  o.rolcreaterole AS owner_createrole,
+  o.rolcreatedb AS owner_createdb,
+  o.rolinherit AS owner_inherit,
+  has_function_privilege(current_user,f.oid,'EXECUTE') AS app_execute
+ FROM pg_proc f
+ JOIN pg_namespace n ON n.oid=f.pronamespace
+ JOIN pg_roles o ON o.oid=f.proowner
+ WHERE n.nspname='public'
+ AND f.proname='marketplaceBuyerPaymentStatusByTrackingToken'
+ AND pg_get_function_identity_arguments(f.oid)='p_token text'
+`;
+assert.equal(auth.length,1,'Only one exact authorized function should exist');
+const a=auth[0];
+assert.equal(a.definer,true);
+assert.equal(a.owner,'storvex_web03_protected_reader_owner');
+assert.ok(a.settings.includes('search_path=pg_catalog, pg_temp') ||
+          a.settings.includes('search_path=pg_catalog,pg_temp'));
+for (const k of ['public_execute','app_member','owner_login','owner_super',
+                 'owner_createrole','owner_createdb','owner_inherit'])
+ assert.equal(a[k],false,k);
+assert.equal(a.owner_bypass,true,'Disposable owner BYPASSRLS must be explicit');
+assert.equal(a.app_execute,true);
+const ownerAcl=await prisma.$queryRaw`
+ SELECT
+  has_table_privilege('storvex_web03_protected_reader_owner',c.oid,'SELECT') AS can_read,
+  has_table_privilege('storvex_web03_protected_reader_owner',c.oid,'INSERT') AS can_insert,
+  has_table_privilege('storvex_web03_protected_reader_owner',c.oid,'UPDATE') AS can_update,
+  has_table_privilege('storvex_web03_protected_reader_owner',c.oid,'DELETE') AS can_delete,
+  has_table_privilege('storvex_web03_protected_reader_owner',c.oid,'TRUNCATE') AS can_truncate,
+  c.relrowsecurity AS rls_enabled,
+  c.relforcerowsecurity AS force_rls
+ FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+ WHERE n.nspname='public' AND c.relname IN
+ ('MarketplacePaymentIntent','MarketplacePaymentAttempt',
+  'MarketplaceVerifiedTransaction','MarketplaceRefund')
+`;
+assert.equal(ownerAcl.length,4);
+for (const t of ownerAcl){
+ assert.equal(t.can_read,true);
+ for(const k of ['can_insert','can_update','can_delete','can_truncate'])
+  assert.equal(t[k],false,k);
+ assert.equal(t.rls_enabled,true);
+ assert.equal(t.force_rls,true);
+}
+console.log('PASS: Actual function owner, BYPASSRLS, no membership, grants, forced RLS and PUBLIC denial');
+
+
  for(const [n,expected] of cases){
   const token=String(n).padStart(2,'0').repeat(32);
   for(let refresh=0;refresh<2;refresh++){
