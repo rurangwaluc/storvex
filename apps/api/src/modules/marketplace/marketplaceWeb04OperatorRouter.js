@@ -1,0 +1,21 @@
+"use strict";
+// This is mounted through the existing public marketplace API but uses the
+// separate account-session + fresh business membership authentication chain.
+// It MUST NEVER be protected solely by the public marketplace customer cookie.
+const express = require("express");
+const prisma = require("../../config/database");
+const { createBusinessAccessGuard } = require("../auth/businessAccess.guard");
+const { createAccountSignupSessionService } = require("../auth/accountSignupSession.service");
+const { requireMarketplaceFinancialOwner } = require("./marketplaceFinancialOwnerGuard");
+const { createPostDisputeTransition } = require("./marketplaceWeb04OperatorTransition");
+
+function createRouter({ db = prisma, sessions = createAccountSignupSessionService({ prisma: db }) } = {}) {
+  const router = express.Router();
+  router.post("/tenants/:tenantId/disputes/:caseId/status",
+    express.json({ limit: "2kb" }),
+    createBusinessAccessGuard({ prisma: db, accountSessions: sessions }),
+    requireMarketplaceFinancialOwner,
+    createPostDisputeTransition({ db }));
+  return router;
+}
+module.exports = Object.freeze({ createRouter });

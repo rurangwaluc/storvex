@@ -149,4 +149,9 @@ router.post(
 
 router.get("/products", controller.listProducts);
 
+// WEB-04 local-only operator progress path. Separate account-session auth,
+// active tenant membership and fresh transaction-scoped OWNER verification.
+// Remains unavailable until explicitly authorized SQL installation.
+router.use("/operator", require("./marketplaceWeb04OperatorRouter").createRouter());
+
 module.exports = router;
