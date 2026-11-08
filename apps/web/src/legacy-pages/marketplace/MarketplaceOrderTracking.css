@@ -1395,3 +1395,28 @@
   .storvex-marketplace.svx-tracking-page *::before,
   .storvex-marketplace.svx-tracking-page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* WEB-04 / TRACKING BACK LINK BREATHING SPACE / 2026-11-08 */
+.storvex-marketplace.svx-tracking-page .svx-tracking-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  margin: 10px 0 20px;
+  border: 1px solid var(--tracking-border-soft, var(--color-border));
+  border-radius: 10px;
+  background: var(--tracking-card-soft, var(--color-card));
+  text-decoration: none;
+}
+.storvex-marketplace.svx-tracking-page .svx-tracking-heading {
+  margin-top: 0;
+}
+@media (max-width: 639px) {
+  .storvex-marketplace.svx-tracking-page .svx-tracking-back {
+    margin: 8px 0 18px;
+    padding: 10px 13px;
+  }
+}
