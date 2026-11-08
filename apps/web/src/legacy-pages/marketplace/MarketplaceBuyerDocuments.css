@@ -155,3 +155,143 @@
   .svx-web04-status-card,.svx-web04-document-facts{background:#f7f7f7!important;color:#16191b!important}
   .svx-web04-status-card h3,.svx-web04-status-card>strong,.svx-web04-document-facts strong{color:#16191b!important}
 }
+
+/* WEB-04 FINAL | HOME PAGE MATCH | REMOVE NAVY AND DECORATIVE TOOLBAR BRAND
+   Strictly scoped to the buyer order document. Strong explicit surfaces prevent
+   legacy marketplace CSS from recoloring the item list / calculations. */
+html body .svx-web04-document {
+  --svx-order-surface:#ffffff;
+  --svx-order-panel:#f6f7f8;
+  --svx-order-ink:#191b1e;
+  --svx-order-muted:#62676e;
+  --svx-order-border:#e4e6e9;
+  background:var(--svx-order-surface)!important;
+  color:var(--svx-order-ink)!important;
+  border:1px solid var(--svx-order-border)!important;
+  border-radius:16px;
+  box-shadow:0 8px 28px rgba(0,0,0,.14);
+}
+html body .svx-web04-document .svx-web04-document-brand,
+html body .svx-web04-document .svx-web04-kicker,
+html body .svx-web04-document .svx-web04-document-footer>span {display:none!important}
+html body .svx-web04-document .svx-web04-document-toolbar {
+  position:sticky;top:0;z-index:3;
+  display:flex!important;justify-content:flex-end!important;
+  min-height:58px;padding:10px clamp(18px,3vw,38px)!important;
+  background:var(--svx-order-surface)!important;
+  color:var(--svx-order-ink)!important;
+  border:0!important;border-bottom:1px solid var(--svx-order-border)!important;
+}
+html body .svx-web04-document .svx-web04-document-content {
+  background:var(--svx-order-surface)!important;
+  color:var(--svx-order-ink)!important;
+  padding:clamp(22px,3.4vw,40px)!important;
+}
+html body .svx-web04-document .svx-web04-document-section,
+html body .svx-web04-document .svx-web04-document-items,
+html body .svx-web04-document .svx-web04-document-item,
+html body .svx-web04-document .svx-web04-document-calculation,
+html body .svx-web04-document .svx-web04-document-calculation>div,
+html body .svx-web04-document .svx-web04-section-head,
+html body .svx-web04-document .svx-web04-document-heading,
+html body .svx-web04-document .svx-web04-document-footer {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  color:var(--svx-order-ink)!important;
+  box-shadow:none!important;
+}
+html body .svx-web04-document .svx-web04-document-items {
+  display:block!important;border:0!important;border-radius:0!important;
+  padding:0!important;margin:0!important;
+}
+html body .svx-web04-document .svx-web04-document-item {
+  display:flex!important;justify-content:space-between!important;
+  padding:18px 0!important;
+  border:0!important;border-bottom:1px solid var(--svx-order-border)!important;
+}
+html body .svx-web04-document .svx-web04-document-calculation {
+  padding:6px 0 0!important;border:0!important;
+  max-width:340px!important;margin:16px 0 30px auto!important;
+}
+html body .svx-web04-document .svx-web04-document-calculation>div {
+  display:flex!important;justify-content:space-between!important;
+  border:0!important;padding:8px 0!important;
+}
+html body .svx-web04-document .svx-web04-document-grand-total {
+  margin-top:8px!important;padding-top:14px!important;
+  border-top:1px solid var(--svx-order-border)!important;
+}
+html body .svx-web04-document .svx-web04-document-grand-total strong,
+html body .svx-web04-document .svx-web04-document-grand-total span,
+html body .svx-web04-document .svx-web04-document-calculation strong,
+html body .svx-web04-document .svx-web04-document-item strong,
+html body .svx-web04-document .svx-web04-section-head h3 {
+  color:var(--svx-order-ink)!important;
+}
+html body .svx-web04-document .svx-web04-document-heading h2 {margin-top:0!important}
+html body .svx-web04-document .svx-web04-document-facts,
+html body .svx-web04-document .svx-web04-status-card,
+html body .svx-web04-document .svx-web04-close {
+  background:var(--svx-order-panel)!important;
+  background-image:none!important;
+  color:var(--svx-order-ink)!important;
+  border:1px solid var(--svx-order-border)!important;
+  box-shadow:none!important;
+}
+html body .svx-web04-document .svx-web04-document-facts strong,
+html body .svx-web04-document .svx-web04-status-card strong,
+html body .svx-web04-document .svx-web04-status-card h3,
+html body .svx-web04-document .svx-web04-document-help>strong {
+  color:var(--svx-order-ink)!important;
+}
+html body .svx-web04-document .svx-web04-document-facts span,
+html body .svx-web04-document .svx-web04-status-card p,
+html body .svx-web04-document .svx-web04-status-detail p,
+html body .svx-web04-document .svx-web04-document-item span,
+html body .svx-web04-document .svx-web04-document-calculation span {
+  color:var(--svx-order-muted)!important;
+}
+html body .svx-web04-document .svx-web04-document-total-highlight {
+  background:#e8ff47!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+  color:#191b1e!important;
+}
+html body .svx-web04-document .svx-web04-document-total-highlight span,
+html body .svx-web04-document .svx-web04-document-total-highlight strong {
+  color:#191b1e!important;
+}
+html body .svx-web04-document .svx-web04-print {
+  background:#ff5865!important;background-image:none!important;
+  color:#ffffff!important;border:1px solid #ff5865!important;
+  box-shadow:none!important;
+}
+html body .svx-web04-document .svx-web04-status-icon {
+  background:#e8ff47!important;color:#191b1e!important;border-color:#e8ff47!important;
+}
+html[data-theme="dark"] body .svx-web04-document,
+html body[data-theme="dark"] .svx-web04-document,
+html body .svx-web04-document[data-theme="dark"] {
+  --svx-order-surface:#19191b;
+  --svx-order-panel:#242427;
+  --svx-order-ink:#f5f5f6;
+  --svx-order-muted:#bfc0c5;
+  --svx-order-border:#3b3b3e;
+}
+@media(max-width:700px){
+  html body .svx-web04-document {border:0!important;border-radius:0!important;box-shadow:none!important}
+  html body .svx-web04-document .svx-web04-document-content {padding:22px 18px 36px!important}
+  html body .svx-web04-document .svx-web04-document-calculation{max-width:none!important}
+  html body .svx-web04-document .svx-web04-document-item{gap:16px!important}
+}
+@media print {
+  html body .svx-web04-document {
+    --svx-order-surface:#ffffff!important;--svx-order-panel:#f7f7f7!important;
+    --svx-order-ink:#151515!important;--svx-order-muted:#515151!important;
+    --svx-order-border:#d8d8d8!important;
+    box-shadow:none!important;
+  }
+  html body .svx-web04-document .svx-web04-document-toolbar{display:none!important}
+  html body .svx-web04-document .svx-web04-document-content{padding:0!important}
+  html body .svx-web04-document .svx-web04-document-total-highlight{background:#f3f3f3!important;border:1px solid #ddd!important}
+}
