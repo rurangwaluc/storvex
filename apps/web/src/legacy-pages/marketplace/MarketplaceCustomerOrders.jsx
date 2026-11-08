@@ -497,51 +497,51 @@ export default function MarketplaceCustomerOrders() {
         </div>
       ) : null}
       {document ? (
-        <div className="svx-web04-document-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDocument(null); }}>
+        <div className="svx-orderdoc-v3-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDocument(null); }}>
           <section
-            className="svx-web04-document"
+            className="svx-orderdoc-v3"
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="svx-web04-document-title"
-            aria-describedby="svx-web04-document-disclaimer"
+            aria-labelledby="svx-orderdoc-v3-title"
+            aria-describedby="svx-orderdoc-v3-disclaimer"
           >
-            <header className="svx-web04-document-toolbar">
-              <h2 id="svx-web04-document-title">Order summary</h2>
-              <div className="svx-web04-document-actions">
-                <button type="button" className="svx-web04-print" onClick={() => window.print()}>Print summary</button>
-                <button type="button" className="svx-web04-close" ref={closeRef} onClick={() => setDocument(null)} aria-label="Close order summary">×</button>
+            <header className="svx-orderdoc-v3-toolbar">
+              <h2 id="svx-orderdoc-v3-title">Order summary</h2>
+              <div className="svx-orderdoc-v3-actions">
+                <button type="button" className="svx-orderdoc-v3-print" onClick={() => window.print()}>Print summary</button>
+                <button type="button" className="svx-orderdoc-v3-close" ref={closeRef} onClick={() => setDocument(null)} aria-label="Close order summary">×</button>
               </div>
             </header>
-            <div className="svx-web04-document-content">
-              <div className="svx-web04-document-heading">
-                <div className="svx-web04-document-identity">
-                  <span className="svx-web04-document-store">{document.storeName}</span>
+            <div className="svx-orderdoc-v3-content">
+              <div className="svx-orderdoc-v3-heading">
+                <div className="svx-orderdoc-v3-identity">
+                  <span className="svx-orderdoc-v3-store">{document.storeName}</span>
                   <p>Order {document.orderNumber}</p>
                   {document.receiptNumber ? <p>Store receipt reference: <strong>{document.receiptNumber}</strong></p> : null}
                 </div>
-                <div className="svx-web04-document-total-highlight">
+                <div className="svx-orderdoc-v3-total-highlight">
                   <span>Order total</span>
                   <strong>{formatMoney(document.total, document.currency)}</strong>
                 </div>
               </div>
-              <section className="svx-web04-document-section" aria-labelledby="svx-web04-items-title">
+              <section className="svx-orderdoc-v3-section" aria-labelledby="svx-web04-items-title">
                 <h3 id="svx-web04-items-title">Items ordered</h3>
-                <div className="svx-web04-document-items">
+                <div className="svx-orderdoc-v3-items">
                   {(document.items || []).map((item) => (
-                    <div className="svx-web04-document-item" key={item.id}>
+                    <div className="svx-orderdoc-v3-item" key={item.id}>
                       <div><strong>{item.name}</strong><span>Quantity: {item.quantity}</span></div>
                       <strong>{formatMoney(item.lineTotal, document.currency)}</strong>
                     </div>
                   ))}
                 </div>
-                <div className="svx-web04-document-calculation">
+                <div className="svx-orderdoc-v3-calculation">
                   <div><span>Subtotal</span><strong>{formatMoney(document.subtotal, document.currency)}</strong></div>
                   <div><span>Delivery</span><strong>{formatMoney(document.deliveryFee, document.currency)}</strong></div>
-                  <div className="svx-web04-document-grand-total"><span>Total</span><strong>{formatMoney(document.total, document.currency)}</strong></div>
+                  <div className="svx-orderdoc-v3-grand-total"><span>Total</span><strong>{formatMoney(document.total, document.currency)}</strong></div>
                 </div>
               </section>
-              <section className="svx-web04-document-status" aria-label="Payment and case status">
+              <section className="svx-orderdoc-v3-status" aria-label="Payment and case status">
                 <div>
                   <h3>Payment status</h3>
                   <strong>{document.paymentStatus?.label || "Payment status unavailable"}</strong>
@@ -554,13 +554,13 @@ export default function MarketplaceCustomerOrders() {
                   {!document.support?.disputeCaseAvailable ? <p>No confirmed dispute case is available for this order.</p> : null}
                 </div>
               </section>
-              <footer className="svx-web04-document-footer">
+              <footer className="svx-orderdoc-v3-footer">
                 <div>
                   <strong>Need help?</strong>
                   <p>Contact {document.storeName} with order reference <b>{document.orderNumber}</b>.</p>
                   {document.support?.storePhone ? <p>Store contact: {document.support.storePhone}</p> : <p>Use the order tracking page for available store contact details.</p>}
                 </div>
-                <p id="svx-web04-document-disclaimer">This document is not proof of payment or a tax receipt. Do not pay again solely because payment status is unavailable. Contacting the store does not create a refund or dispute case.</p>
+                <p id="svx-orderdoc-v3-disclaimer">This document is not proof of payment or a tax receipt. Do not pay again solely because payment status is unavailable. Contacting the store does not create a refund or dispute case.</p>
               </footer>
             </div>
           </section>
