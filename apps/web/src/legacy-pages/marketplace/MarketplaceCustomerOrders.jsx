@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import {
   AlertCircle,
   ArrowRight,
@@ -496,10 +497,10 @@ export default function MarketplaceCustomerOrders() {
           ) : null}
         </div>
       ) : null}
-      {document ? (
+      {document ? createPortal(
         <div className="svx-orderdoc-v3-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDocument(null); }}>
           <section
-            className="svx-orderdoc-v3"
+            className="svx-orderdoc-v3 svx-seller-document"
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
@@ -516,23 +517,32 @@ export default function MarketplaceCustomerOrders() {
               </div>
             </header>
             <div className="svx-orderdoc-v3-content">
-              <div className="svx-orderdoc-v3-heading">
-                <div className="svx-orderdoc-v3-identity">
-                  <span className="svx-orderdoc-v3-store">{document.storeName}</span>
-                  <p>Order {document.orderNumber}</p>
-                  {document.receiptNumber ? <p>Store receipt reference: <strong>{document.receiptNumber}</strong></p> : null}
+              <div className="svx-seller-document-heading">
+                <div className="svx-seller-document-store">
+                  <span className="svx-seller-document-caption">ORDERED FROM</span>
+                  <strong>{document.storeName}</strong>
+                  {document.support?.storePhone ? <span>Contact: {document.support.storePhone}</span> : null}
                 </div>
-                <div className="svx-orderdoc-v3-total-highlight">
-                  <span>Order total</span>
-                  <strong>{formatMoney(document.total, document.currency)}</strong>
+                <div className="svx-seller-document-ref">
+                  <span className="svx-seller-document-caption">ORDER SUMMARY</span>
+                  <strong>{document.orderNumber}</strong>
+                  {document.placedAt ? <span>{formatDate(document.placedAt)}</span> : null}
                 </div>
+              </div>
+              <div className="svx-seller-document-facts">
+                <div><span>Order status</span><strong>{String(document.status || "Not available").replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}</strong></div>
+                <div><span>Fulfilment</span><strong>{receiveByLabel(document.fulfilmentMethod)}</strong></div>
+                {document.receiptNumber ? <div><span>Store receipt reference</span><strong>{document.receiptNumber}</strong></div> : null}
               </div>
               <section className="svx-orderdoc-v3-section" aria-labelledby="svx-web04-items-title">
                 <h3 id="svx-web04-items-title">Items ordered</h3>
-                <div className="svx-orderdoc-v3-items">
+                <div className="svx-seller-document-items-head" aria-hidden="true"><span>Item</span><span>Qty</span><span>Unit price</span><span>Amount</span></div>
+                <div className="svx-seller-document-items">
                   {(document.items || []).map((item) => (
-                    <div className="svx-orderdoc-v3-item" key={item.id}>
-                      <div><strong>{item.name}</strong><span>Quantity: {item.quantity}</span></div>
+                    <div className="svx-seller-document-item" key={item.id}>
+                      <strong>{item.name}</strong>
+                      <span className="svx-seller-document-item-qty">{item.quantity}</span>
+                      <span>{item.unitPrice == null ? "—" : formatMoney(item.unitPrice, document.currency)}</span>
                       <strong>{formatMoney(item.lineTotal, document.currency)}</strong>
                     </div>
                   ))}
@@ -540,33 +550,28 @@ export default function MarketplaceCustomerOrders() {
                 <div className="svx-orderdoc-v3-calculation">
                   <div><span>Subtotal</span><strong>{formatMoney(document.subtotal, document.currency)}</strong></div>
                   <div><span>Delivery</span><strong>{formatMoney(document.deliveryFee, document.currency)}</strong></div>
-                  <div className="svx-orderdoc-v3-grand-total"><span>Total</span><strong>{formatMoney(document.total, document.currency)}</strong></div>
+                  <div className="svx-orderdoc-v3-grand-total"><span>Order total</span><strong>{formatMoney(document.total, document.currency)}</strong></div>
                 </div>
               </section>
-              <section className="svx-orderdoc-v3-status" aria-label="Payment and case status">
-                <div>
-                  <h3>Payment status</h3>
-                  <strong>{document.paymentStatus?.label || "Payment status unavailable"}</strong>
-                  <p>{document.paymentStatus?.message || "No independently verified payment update is available."}</p>
-                </div>
-                <div>
-                  <h3>Refunds &amp; disputes</h3>
-                  <p><strong>{document.refundDispute?.refund?.label || "Refund progress unavailable"}</strong></p>
-                  <p><strong>{document.refundDispute?.dispute?.label || "Dispute progress unavailable"}</strong></p>
-                  {!document.support?.disputeCaseAvailable ? <p>No confirmed dispute case is available for this order.</p> : null}
-                </div>
+              <section className="svx-seller-document-payment" aria-label="Payment verification">
+                <div><strong>Payment status</strong><p>{document.paymentStatus?.label || "Payment confirmation unavailable"}</p></div>
+                <p>{document.paymentStatus?.message || "No independently verified payment update is available."}</p>
               </section>
-              <footer className="svx-orderdoc-v3-footer">
-                <div>
-                  <strong>Need help?</strong>
-                  <p>Contact {document.storeName} with order reference <b>{document.orderNumber}</b>.</p>
-                  {document.support?.storePhone ? <p>Store contact: {document.support.storePhone}</p> : <p>Use the order tracking page for available store contact details.</p>}
-                </div>
-                <p id="svx-orderdoc-v3-disclaimer">This document is not proof of payment or a tax receipt. Do not pay again solely because payment status is unavailable. Contacting the store does not create a refund or dispute case.</p>
+              {(document.refundDispute?.refund?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.refund.status)) ||
+                (document.refundDispute?.dispute?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.dispute.status)) ? (
+                  <section className="svx-seller-document-case" aria-label="Refund and dispute information">
+                    <strong>Refunds &amp; disputes</strong>
+                    <p>{document.refundDispute?.refund?.label || "Refund progress unavailable"}</p>
+                    <p>{document.refundDispute?.dispute?.label || "Dispute progress unavailable"}</p>
+                  </section>
+                ) : null}
+              <footer className="svx-seller-document-footer">
+                <div><strong>{document.storeName}</strong><span>{document.support?.storePhone ? `Contact: ${document.support.storePhone}` : "Contact the store using your order tracking page"}</span></div>
+                <p id="svx-orderdoc-v3-disclaimer">Store order summary only — not proof of payment or a tax receipt. Do not pay again solely because payment status is unavailable.</p>
               </footer>
             </div>
           </section>
-        </div>
+        </div>, window.document.body
       ) : null}
     </section>
   );
