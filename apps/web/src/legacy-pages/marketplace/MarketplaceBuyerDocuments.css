@@ -109,3 +109,102 @@
  .svx-seller-document-items,.svx-seller-document .svx-orderdoc-v3-calculation{background:#fff!important}
  .svx-seller-document *{box-shadow:none!important;text-shadow:none!important}
 }
+
+/* WEB-04 SELLER PRINT FIX v2 — print only the seller-issued document. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body {
+    color-scheme: light !important;
+    background: #fff !important;
+    background-color: #fff !important;
+    background-image: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html::before, html::after,
+  body::before, body::after,
+  body > .svx-orderdoc-v3-backdrop::before,
+  body > .svx-orderdoc-v3-backdrop::after,
+  body > .svx-orderdoc-v3-backdrop > .svx-seller-document::before,
+  body > .svx-orderdoc-v3-backdrop > .svx-seller-document::after {
+    content: none !important;
+    display: none !important;
+    background: transparent !important;
+  }
+  body > :not(.svx-orderdoc-v3-backdrop) {
+    display: none !important;
+  }
+  body > .svx-orderdoc-v3-backdrop {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+  body > .svx-orderdoc-v3-backdrop > .svx-seller-document {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    background-image: none !important;
+    color: #1d211d !important;
+    color-scheme: light !important;
+  }
+  .svx-seller-document .svx-orderdoc-v3-toolbar { display: none !important; }
+  .svx-seller-document .svx-orderdoc-v3-content,
+  .svx-seller-document .svx-orderdoc-v3-section,
+  .svx-seller-document .svx-orderdoc-v3-calculation,
+  .svx-seller-document .svx-seller-document-payment,
+  .svx-seller-document .svx-seller-document-case,
+  .svx-seller-document .svx-seller-document-footer {
+    position: static !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+  .svx-seller-document .svx-orderdoc-v3-content { padding: 0 !important; }
+  .svx-seller-document .svx-seller-document-heading,
+  .svx-seller-document .svx-seller-document-facts,
+  .svx-seller-document .svx-seller-document-items,
+  .svx-seller-document .svx-seller-document-item,
+  .svx-seller-document .svx-orderdoc-v3-calculation,
+  .svx-seller-document .svx-seller-document-payment,
+  .svx-seller-document .svx-seller-document-footer {
+    break-inside: avoid-page;
+    background: #fff !important;
+    background-image: none !important;
+  }
+  .svx-seller-document *::before,
+  .svx-seller-document *::after {
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+  .svx-seller-document * { text-shadow: none !important; }
+}
