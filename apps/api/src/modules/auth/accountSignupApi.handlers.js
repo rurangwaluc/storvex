@@ -21,7 +21,8 @@ const { createRetailEmailLoginProtectionAdapter } =
   require("./retailEmailLoginProtection.adapter");
 
 const COOKIE = "storvex_account_session";
-const PATH = "/api/auth/account";
+const PATH = "/api";
+const LEGACY_PATH = "/api/auth/account";
 const MAX_AGE = 8 * 60 * 60 * 1000;
 
 function readCookie(req) {
@@ -214,6 +215,12 @@ function createAccountSignupApiHandlers({
             });
           }
 
+          res.clearCookie(COOKIE, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production" || req.secure === true,
+            sameSite: "lax",
+            path: LEGACY_PATH
+          });
           res.cookie(
             COOKIE,
             accountSessionToken,
@@ -273,6 +280,12 @@ function createAccountSignupApiHandlers({
           }
 
           const { accountSessionToken, ...publicBody } = body;
+          res.clearCookie(COOKIE, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production" || req.secure === true,
+            sameSite: "lax",
+            path: LEGACY_PATH
+          });
           res.cookie(
             COOKIE,
             accountSessionToken,
@@ -315,6 +328,12 @@ function createAccountSignupApiHandlers({
           secure: process.env.NODE_ENV === "production" || req.secure === true,
           sameSite: "lax",
           path: PATH
+        });
+        res.clearCookie(COOKIE, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production" || req.secure === true,
+          sameSite: "lax",
+          path: LEGACY_PATH
         });
         res.set("Cache-Control", "no-store");
 
