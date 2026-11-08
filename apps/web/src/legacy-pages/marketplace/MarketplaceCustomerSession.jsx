@@ -7,8 +7,10 @@ import {
 } from "react";
 
 import marketplaceQueryKeys from "../../lib/marketplaceQueryKeys";
+import { isMarketplaceSessionExpired, verifiedSessionReady } from "./marketplaceSessionVerification.mjs";
 import {
   getMarketplaceCustomerSession,
+  clearMarketplaceCustomerSession,
   loadMarketplaceCustomer,
   MARKETPLACE_CUSTOMER_SESSION_EVENT,
 } from "../../services/marketplaceCustomerAuth";
@@ -29,13 +31,24 @@ function readSession() {
 export function useMarketplaceCustomerSession({
   verify = false,
 } = {}) {
-  const [session, setSession] =
-    useState(readSession);
+  // Keep the initial server and client markup identical.
+  // Restore the browser session after hydration.
+  const [session, setSession] = useState(() => ({
+    token: "",
+    customer: null,
+    expiresAt: null,
+  }));
+
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     function refreshSession() {
       setSession(readSession());
     }
+
+    // Browser storage is available only after hydration.
+    refreshSession();
+    setHydrated(true);
 
     window.addEventListener(
       MARKETPLACE_CUSTOMER_SESSION_EVENT,
@@ -60,43 +73,54 @@ export function useMarketplaceCustomerSession({
     };
   }, []);
 
+  const expired = isMarketplaceSessionExpired(session.expiresAt);
+  const usableToken = Boolean(hydrated && session.token && !expired);
+
+  useEffect(() => {
+    if (hydrated && expired && session.token) {
+      clearMarketplaceCustomerSession();
+    }
+  }, [hydrated, expired, session.token]);
+
   const customerQuery = useQuery({
-    queryKey:
-      marketplaceQueryKeys.customerSession(),
-    queryFn:
-      loadMarketplaceCustomer,
-    enabled:
-      Boolean(
-        verify &&
-          session.token,
-      ),
-    initialData:
-      session.customer || undefined,
-    initialDataUpdatedAt: 0,
-    staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
-    retry: 1,
+    // A cached customer is never proof that this browser token is valid.
+    // Bind query identity to the token and require a fresh server response.
+    queryKey: [...marketplaceQueryKeys.customerSession(), session.token],
+    queryFn: loadMarketplaceCustomer,
+    enabled: Boolean(verify && usableToken),
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
     refetchOnWindowFocus: false,
   });
 
-  const verifiedCustomer =
+  const serverVerified = Boolean(
     verify &&
-    customerQuery.data?.id
-      ? customerQuery.data
-      : session.customer;
+      customerQuery.isSuccess &&
+      customerQuery.isFetchedAfterMount &&
+      customerQuery.data?.id,
+  );
+  const verifiedCustomer = verify
+    ? serverVerified ? customerQuery.data : null
+    : session.customer;
+
+  const checking = !hydrated || Boolean(
+    verify &&
+      usableToken &&
+      !customerQuery.isFetchedAfterMount &&
+      !customerQuery.isError,
+  );
 
   return {
     ...session,
     customer: verifiedCustomer || null,
-    checking: Boolean(
-      verify &&
-        session.token &&
-        customerQuery.isFetching &&
-        customerQuery.dataUpdatedAt === 0,
-    ),
-    signedIn: Boolean(
-      session.token &&
-        verifiedCustomer?.id,
-    ),
+    checking,
+    signedIn: verifiedSessionReady({
+      hydrated,
+      usableToken,
+      verify,
+      serverVerified,
+      storedCustomer: session.customer,
+    }),
   };
 }
