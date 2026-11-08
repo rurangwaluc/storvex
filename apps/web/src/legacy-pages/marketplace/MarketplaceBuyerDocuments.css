@@ -47,6 +47,20 @@
 .svx-orderdoc-v3-footer p{font-size:12px;line-height:1.65;margin:6px 0 0;color:var(--order-muted)}
 .svx-orderdoc-v3-footer>p{flex:1;max-width:315px;margin-top:0}
 .svx-orderdoc-v3-footer b{overflow-wrap:anywhere;color:var(--order-ink)}
+/* Hard stop for upstream marketplace section/background rules: order document surfaces only. */
+.svx-orderdoc-v3.svx-orderdoc-v3,
+.svx-orderdoc-v3 .svx-orderdoc-v3-section,
+.svx-orderdoc-v3 .svx-orderdoc-v3-status{
+  background-color:var(--order-bg)!important;
+  background-image:none!important;
+}
+.svx-orderdoc-v3 .svx-orderdoc-v3-items,
+.svx-orderdoc-v3 .svx-orderdoc-v3-calculation,
+.svx-orderdoc-v3 .svx-orderdoc-v3-item,
+.svx-orderdoc-v3 .svx-orderdoc-v3-calculation>div{
+  background-color:transparent!important;
+  background-image:none!important;
+}
 :root[data-theme="dark"] .svx-orderdoc-v3,html[data-theme="dark"] .svx-orderdoc-v3{--order-bg:#19191b;--order-panel:#242427;--order-ink:#f7f7f8;--order-muted:#c3c3c8;--order-line:#3a3a3f;--order-accent:#e4fa45;--order-accent-ink:#1a2110}
 @media(max-width:650px){.svx-orderdoc-v3-backdrop{padding:0}.svx-orderdoc-v3{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0}.svx-orderdoc-v3-toolbar{padding:14px 17px}.svx-orderdoc-v3-content{padding:21px 17px}.svx-orderdoc-v3-heading{align-items:stretch;flex-direction:column}.svx-orderdoc-v3-total-highlight{min-width:0;text-align:left}.svx-orderdoc-v3-status{grid-template-columns:1fr}.svx-orderdoc-v3-footer{flex-direction:column;gap:14px}.svx-orderdoc-v3-footer>p{max-width:none}.svx-orderdoc-v3-calculation{width:100%}}
 @media(max-width:360px){.svx-orderdoc-v3-toolbar h2{font-size:18px}.svx-orderdoc-v3-print{padding:9px 10px}.svx-orderdoc-v3-actions{gap:6px}}
