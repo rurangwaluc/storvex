@@ -497,56 +497,80 @@ export default function MarketplaceCustomerOrders() {
         </div>
       ) : null}
       {document ? (
-        <div className="svx-web04-document-backdrop" role="presentation" onClick={() => setDocument(null)}>
+        <div className="svx-web04-document-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDocument(null); }}>
           <section
             className="svx-web04-document"
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-label={`Order summary ${document.orderNumber || ""}`}
-            onClick={(event) => event.stopPropagation()}
+            aria-labelledby="svx-web04-document-title"
+            aria-describedby="svx-web04-document-disclaimer"
           >
-            <div className="svx-web04-document-actions">
-              <button type="button" onClick={() => window.print()}>Print summary</button>
-              <button type="button" ref={closeRef} onClick={() => setDocument(null)}>Close</button>
-            </div>
-            <p className="svx-web04-eyebrow">Storvex Marketplace · Buyer order document</p>
-            <h2>{document.receiptNumber ? "Store receipt reference" : "Order summary"}</h2>
-            <p>Order {document.orderNumber} · {document.storeName}</p>
-            {document.receiptNumber ? (
-              <p><strong>Store receipt:</strong> {document.receiptNumber}</p>
-            ) : (
-              <p>This is an order summary, not proof of payment or a tax receipt.</p>
-            )}
-            <div className="svx-web04-document-items">
-              {(document.items || []).map((item) => (
-                <div key={item.id}>
-                  <span>{item.name} × {item.quantity}</span>
-                  <strong>{formatMoney(item.lineTotal, document.currency)}</strong>
+            <header className="svx-web04-document-toolbar">
+              <div className="svx-web04-document-brand"><span className="svx-web04-document-brandmark" aria-hidden="true">S</span><span>STORVEX <small>MARKETPLACE</small></span></div>
+              <div className="svx-web04-document-actions">
+                <button type="button" className="svx-web04-print" onClick={() => window.print()}>Print document</button>
+                <button type="button" className="svx-web04-close" ref={closeRef} onClick={() => setDocument(null)} aria-label="Close order summary">×</button>
+              </div>
+            </header>
+            <div className="svx-web04-document-content">
+              <div className="svx-web04-document-heading">
+                <div>
+                  <p className="svx-web04-kicker">ORDER DOCUMENT</p>
+                  <h2 id="svx-web04-document-title">{document.receiptNumber ? "Order & receipt reference" : "Order summary"}</h2>
+                  <p className="svx-web04-document-subtitle">A clear record of your order with {document.storeName}.</p>
                 </div>
-              ))}
-              <div><span>Subtotal</span><strong>{formatMoney(document.subtotal, document.currency)}</strong></div>
-              <div><span>Delivery</span><strong>{formatMoney(document.deliveryFee, document.currency)}</strong></div>
-              <div className="svx-web04-document-total"><span>Total</span><strong>{formatMoney(document.total, document.currency)}</strong></div>
-            </div>
-            <h3>Payment status</h3>
-            <p><strong>{document.paymentStatus?.label || "Unavailable"}</strong></p>
-            <p>{document.paymentStatus?.message}</p>
-            <h3>Refunds and disputes</h3>
-            <p><strong>{document.refundDispute?.refund?.label || "Refund progress unavailable"}</strong></p>
-            <p>{document.refundDispute?.refund?.message || "Contact the store for a refund update."}</p>
-            <h3>Need help with an order or dispute?</h3>
-            <div className="svx-web04-support">
-              <p><strong>{document.refundDispute?.dispute?.label || "Dispute progress unavailable"}</strong></p>
-              <p>{document.refundDispute?.dispute?.message || "No authorized dispute update is available."}</p>
-              {!document.support?.disputeCaseAvailable ? <p>STORVEX cannot confirm that a dispute case exists for this order.</p> : null}
-              <p>Contact the store and provide your order reference <strong>{document.orderNumber}</strong>. Ask for the next steps and keep any correspondence for your records.</p>
-              {document.support?.storePhone ? (
-                <p><strong>Store contact:</strong> <span>{document.support.storePhone}</span></p>
-              ) : (
-                <p>The store's direct phone number is unavailable here. Use your order tracking page for the available store contact details.</p>
-              )}
-              <p className="svx-web04-document-footnote">Contacting the store does not itself create a dispute or refund case in STORVEX. Do not pay again solely because a status is unavailable.</p>
+                <div className="svx-web04-document-total-highlight">
+                  <span>Order total</span>
+                  <strong>{formatMoney(document.total, document.currency)}</strong>
+                </div>
+              </div>
+              <div className="svx-web04-document-facts">
+                <div><span>ORDER NUMBER</span><strong>{document.orderNumber}</strong></div>
+                <div><span>STORE</span><strong>{document.storeName}</strong></div>
+                {document.receiptNumber ? <div><span>STORE RECEIPT REFERENCE</span><strong>{document.receiptNumber}</strong></div> : null}
+              </div>
+              <p id="svx-web04-document-disclaimer" className="svx-web04-document-notice">{document.receiptNumber ? "A store receipt reference does not independently confirm payment or constitute a tax receipt." : "This order summary is not proof of payment or a tax receipt."}</p>
+              <section className="svx-web04-document-section" aria-labelledby="svx-web04-items-title">
+                <div className="svx-web04-section-head"><h3 id="svx-web04-items-title">Items ordered</h3><span>{(document.items || []).length} {(document.items || []).length === 1 ? "item" : "items"}</span></div>
+                <div className="svx-web04-document-items">
+                  {(document.items || []).map((item) => (
+                    <div className="svx-web04-document-item" key={item.id}>
+                      <div><strong>{item.name}</strong><span>Quantity: {item.quantity}</span></div>
+                      <strong>{formatMoney(item.lineTotal, document.currency)}</strong>
+                    </div>
+                  ))}
+                </div>
+                <div className="svx-web04-document-calculation">
+                  <div><span>Subtotal</span><strong>{formatMoney(document.subtotal, document.currency)}</strong></div>
+                  <div><span>Delivery</span><strong>{formatMoney(document.deliveryFee, document.currency)}</strong></div>
+                  <div className="svx-web04-document-grand-total"><span>Total</span><strong>{formatMoney(document.total, document.currency)}</strong></div>
+                </div>
+              </section>
+              <div className="svx-web04-document-status-grid">
+                <section className="svx-web04-status-card" aria-labelledby="svx-web04-payment-title">
+                  <span className="svx-web04-status-icon" aria-hidden="true">i</span>
+                  <h3 id="svx-web04-payment-title">Payment information</h3>
+                  <strong>{document.paymentStatus?.label || "Payment status unavailable"}</strong>
+                  <p>{document.paymentStatus?.message || "No independently verified payment update is available."}</p>
+                </section>
+                <section className="svx-web04-status-card" aria-labelledby="svx-web04-support-title">
+                  <span className="svx-web04-status-icon" aria-hidden="true">?</span>
+                  <h3 id="svx-web04-support-title">Refunds & disputes</h3>
+                  <div className="svx-web04-status-detail"><strong>{document.refundDispute?.refund?.label || "Refund progress unavailable"}</strong><p>{document.refundDispute?.refund?.message || "Contact the store for a refund update."}</p></div>
+                  <div className="svx-web04-status-detail"><strong>{document.refundDispute?.dispute?.label || "Dispute progress unavailable"}</strong><p>{document.refundDispute?.dispute?.message || "No authorized dispute update is available."}</p></div>
+                  {!document.support?.disputeCaseAvailable ? <p>STORVEX cannot confirm that a dispute case exists for this order.</p> : null}
+                </section>
+              </div>
+              <footer className="svx-web04-document-footer">
+                <div className="svx-web04-document-help">
+                  <strong>Need help with this order?</strong>
+                  <p>Contact the store and provide order reference <b>{document.orderNumber}</b>. Keep any correspondence for your records.</p>
+                  {document.support?.storePhone ? <p><strong>Store contact:</strong> {document.support.storePhone}</p> : <p>The store’s direct phone number is unavailable here. Use your order tracking page for available contact details.</p>}
+                  <p>Contacting the store does not itself create a dispute or refund case. Do not pay again solely because a status is unavailable.</p>
+                </div>
+                <span>STORVEX · Buyer order document</span>
+              </footer>
             </div>
           </section>
         </div>
