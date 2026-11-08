@@ -306,6 +306,8 @@ function buildRequestConfig(path, options = {}) {
     method: String(options.method || "GET").toLowerCase(),
     headers,
     params: options.query ? { ...options.query } : undefined,
+    // Explicit opt-in only: account-session endpoints require their HttpOnly cookie.
+    withCredentials: options.withCredentials === true,
   };
 
   if (options.body !== undefined && options.body !== null) {
