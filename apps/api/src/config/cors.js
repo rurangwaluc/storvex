@@ -35,7 +35,7 @@ function corsOptions(env = process.env) {
       "x-branch-id",
       "x-storvex-onboarding-token",
     ],
-    credentials: false,
+    credentials: env.NODE_ENV !== "production",
   };
 }
 
