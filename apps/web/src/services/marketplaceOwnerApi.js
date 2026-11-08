@@ -181,3 +181,15 @@ export function cancelOwnerMarketplaceRequest(
     },
   );
 }
+
+// Separate account-session guard: server checks fresh OWNER membership.
+export function getOwnerOrderDispute(tenantId, orderId) {
+  return apiFetch(`/marketplace/operator/tenants/${encodeURIComponent(tenantId)}/orders/${encodeURIComponent(orderId)}/dispute`);
+}
+
+export function changeOwnerDisputeStatus(tenantId, caseId, status) {
+  return apiFetch(`/marketplace/operator/tenants/${encodeURIComponent(tenantId)}/disputes/${encodeURIComponent(caseId)}/status`, {
+    method: "POST",
+    body: JSON.stringify({ status }),
+  });
+}

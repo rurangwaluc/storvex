@@ -1,0 +1,12 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readOwnerDispute } = require("../src/modules/marketplace/marketplaceWeb04OwnerDisputeRead");
+const owner = { tenantId:"tenant_a",accountId:"account_a",membershipId:"membership_a" };
+const token="a".repeat(64),orderId="11111111-1111-4111-8111-111111111111";
+test("disabled reader never queries database",async()=>{let calls=0;const r=await readOwnerDispute({db:{$queryRaw:async()=>{calls++;}},owner,sessionToken:token,orderId,enabled:false});assert.equal(r.code,"DISABLED");assert.equal(calls,0)});
+test("missing owner denied",async()=>assert.equal((await readOwnerDispute({db:{$queryRaw:async()=>[]},sessionToken:token,orderId,enabled:true})).code,"UNAUTHORIZED"));
+test("invalid id denied without DB call",async()=>{let calls=0;const r=await readOwnerDispute({db:{$queryRaw:async()=>{calls++;}},owner,sessionToken:token,orderId:"../../other",enabled:true});assert.equal(r.code,"UNAVAILABLE");assert.equal(calls,0)});
+test("DB failure fails closed",async()=>assert.equal((await readOwnerDispute({db:{$queryRaw:async()=>{throw Error("failure")}},owner,sessionToken:token,orderId,enabled:true})).code,"UNAVAILABLE"));
+test("one authorized record is accepted",async()=>{const r=await readOwnerDispute({db:{$queryRaw:async()=>[{record:{caseId:orderId,status:"OPEN",history:[{status:"OPEN",actor:"BUYER",at:"2026-11-08T12:00:00Z"}]}}]},owner,sessionToken:token,orderId,enabled:true});assert.equal(r.code,"RECORDED");assert.equal(r.history.length,1)});
+test("unknown statuses never surface",async()=>assert.equal((await readOwnerDispute({db:{$queryRaw:async()=>[{record:{caseId:orderId,status:"PAID",history:[]}}]},owner,sessionToken:token,orderId,enabled:true})).code,"UNAVAILABLE"));

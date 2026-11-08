@@ -3306,3 +3306,17 @@
 }
 
 /* ORDER ACTION BUTTON POLISH END */
+
+/* WEB-04: owner-only dispute progress, distinct from financial refunds. */
+.svx-web04-owner-case {margin:20px 0;padding:22px;border:1px solid var(--svx-border, #dededc);border-radius:16px;background:var(--svx-card-bg, #fff);color:inherit;}
+.svx-web04-owner-case h3 {margin:0 0 8px;font-size:1.14rem;}
+.svx-web04-owner-case p {margin:6px 0;line-height:1.55;}
+.svx-web04-owner-case .svx-web04-owner-muted {opacity:.75;font-size:.9rem;}
+.svx-web04-owner-case .svx-web04-owner-case-controls {display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:end;}
+.svx-web04-owner-case label {display:grid;gap:5px;min-width:200px;flex:1;}
+.svx-web04-owner-case select {min-height:44px;padding:10px;border:1px solid #8b8d86;border-radius:9px;background:inherit;color:inherit;}
+.svx-web04-owner-case button {min-height:44px;padding:9px 16px;border:0;border-radius:9px;background:#293b0b;color:#fff;font-weight:650;cursor:pointer;}
+.svx-web04-owner-case button:disabled {opacity:.5;cursor:not-allowed;}
+.svx-web04-owner-case button:focus-visible,.svx-web04-owner-case select:focus-visible {outline:3px solid #ff5865;outline-offset:2px;}
+.svx-web04-owner-case ul {margin:10px 0 0;padding-left:20px;}
+@media(max-width:650px){.svx-web04-owner-case{padding:16px;margin:16px 0}.svx-web04-owner-case .svx-web04-owner-case-controls{display:grid}.svx-web04-owner-case label{min-width:0}}

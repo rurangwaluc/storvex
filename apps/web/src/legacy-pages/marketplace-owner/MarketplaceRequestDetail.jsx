@@ -30,6 +30,7 @@ import {
 } from "../../services/branchApi";
 import marketplaceQueryKeys from "../../lib/marketplaceQueryKeys";
 import MarketplaceOwnerHeader from "./MarketplaceOwnerHeader";
+import MarketplaceOwnerDispute from "./MarketplaceOwnerDispute";
 import "./MarketplaceOwner.css";
 
 function cleanString(value) {
@@ -1143,6 +1144,7 @@ export default function MarketplaceRequestDetail() {
               </span>
             </section>
 
+            <MarketplaceOwnerDispute request={request} />
             <div className="svx-market-owner-detail-grid">
               <main className="svx-market-owner-detail-main">
                 <section className="svx-market-owner-detail-card">

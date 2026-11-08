@@ -8,9 +8,14 @@ const { createBusinessAccessGuard } = require("../auth/businessAccess.guard");
 const { createAccountSignupSessionService } = require("../auth/accountSignupSession.service");
 const { requireMarketplaceFinancialOwner } = require("./marketplaceFinancialOwnerGuard");
 const { createPostDisputeTransition } = require("./marketplaceWeb04OperatorTransition");
+const { createGetOwnerDispute } = require("./marketplaceWeb04OwnerDisputeRead");
 
 function createRouter({ db = prisma, sessions = createAccountSignupSessionService({ prisma: db }) } = {}) {
   const router = express.Router();
+  router.get("/tenants/:tenantId/orders/:orderId/dispute",
+    createBusinessAccessGuard({ prisma: db, accountSessions: sessions }),
+    requireMarketplaceFinancialOwner,
+    createGetOwnerDispute({ db }));
   router.post("/tenants/:tenantId/disputes/:caseId/status",
     express.json({ limit: "2kb" }),
     createBusinessAccessGuard({ prisma: db, accountSessions: sessions }),
