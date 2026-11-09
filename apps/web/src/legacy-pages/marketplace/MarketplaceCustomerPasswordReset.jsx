@@ -24,6 +24,7 @@ import {
   resetMarketplaceCustomerPassword,
 } from "../../services/marketplaceCustomerAuth";
 import {
+  MarketplaceFooter,
   MarketplaceHeader,
 } from "./MarketplaceHome";
 
@@ -430,6 +431,7 @@ export default function MarketplaceCustomerPasswordReset({
           </form>
         </div>
       </main>
+      <MarketplaceFooter showCta={false} />
     </div>
   );
 }

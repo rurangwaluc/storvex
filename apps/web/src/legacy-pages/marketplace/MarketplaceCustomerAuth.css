@@ -2151,3 +2151,737 @@
   box-shadow:
     0 0 0 1000px #171717 inset !important;
 }
+
+
+/* STORVEX CUSTOMER ACCOUNT-17 / authentic Marketplace dashboard */
+.storvex-marketplace.svx-marketplace-auth-page {
+  --svx17-text: #101319;
+  --svx17-subtle: #596172;
+  --svx17-surface: #fff;
+  --svx17-border: #e2e6ec;
+  --svx17-accent: #ff5c62;
+  --svx17-hero: #f5f8e7;
+}
+:root.dark .storvex-marketplace.svx-marketplace-auth-page,
+:root[data-theme="dark"] .storvex-marketplace.svx-marketplace-auth-page {
+  --svx17-text: #f5f6f2;
+  --svx17-subtle: #b6bcc2;
+  --svx17-surface: #1e1e1e;
+  --svx17-border: #373737;
+  --svx17-hero: #293b0b;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-marketplace-auth-main:has(.svx-customer-account) {
+  padding: clamp(24px, 4vw, 48px) 20px 64px;
+  min-height: 0;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account {
+  width: min(100%, 1120px) !important;
+  color: var(--svx17-text);
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-hero {
+  background: var(--svx17-hero);
+  border: 1px solid var(--svx17-border);
+  border-radius: 16px;
+  padding: clamp(22px, 3vw, 34px);
+  margin-bottom: 24px;
+  align-items: center;
+  gap: 20px;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-account17-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .13em;
+  color: #465c16;
+  margin-bottom: 12px;
+}
+:root.dark .storvex-marketplace.svx-marketplace-auth-page .svx-account17-eyebrow,
+:root[data-theme="dark"] .storvex-marketplace.svx-marketplace-auth-page .svx-account17-eyebrow {
+  color: #e4fa45;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-hero h1 {
+  color: var(--svx17-text);
+  font-size: clamp(27px, 3.2vw, 39px);
+  letter-spacing: -.045em;
+  line-height: 1.13;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-hero p {
+  color: var(--svx17-subtle);
+  max-width: 570px;
+  font-size: 13px;
+  margin-top: 9px;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-shop-link {
+  border-color: #ff5c62;
+  background: #ff5c62;
+  color: #171717;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+  min-height: 44px;
+  transition: background .15s ease;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-shop-link:hover {
+  background: #ff777b;
+  color: #171717;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav {
+  gap: 8px;
+  padding: 6px;
+  margin-bottom: 26px;
+  border: 1px solid var(--svx17-border);
+  border-radius: 12px;
+  background: var(--svx17-surface);
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--svx17-subtle);
+  font-size: 12px;
+  justify-content: center;
+  font-weight: 750;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav button.is-active {
+  border-color: var(--svx17-border);
+  color: var(--svx17-text);
+  background: var(--svx17-hero);
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav button:hover {
+  color: var(--svx17-text);
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-section-heading h2 {
+  color: var(--svx17-text);
+  font-size: clamp(21px, 2.5vw, 27px);
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-section-heading p {
+  color: var(--svx17-subtle);
+}
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-profile-card,
+.storvex-marketplace.svx-marketplace-auth-page .svx-customer-order-card {
+  border-color: var(--svx17-border);
+  border-radius: 14px;
+  background: var(--svx17-surface);
+}
+.svx-account17-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 20px;
+  padding: 17px;
+  border: 1px solid var(--svx17-border);
+  border-radius: 12px;
+  background: var(--svx17-hero);
+  color: var(--svx17-text);
+}
+.svx-account17-security-note > svg { flex: 0 0 auto; }
+.svx-account17-security-note strong { display: block; font-size: 13px; }
+.svx-account17-security-note span { display: block; margin-top: 5px; font-size: 12px; line-height: 1.6; color: var(--svx17-subtle); }
+@media (max-width: 700px) {
+  .storvex-marketplace.svx-marketplace-auth-page .svx-marketplace-auth-main:has(.svx-customer-account) {
+    padding: 18px 14px 42px;
+  }
+  .storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-hero {
+    align-items: stretch;
+    padding: 22px 18px;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav {
+    gap: 4px;
+    padding: 4px;
+    overflow-x: auto;
+  }
+  .storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav button {
+    padding: 9px 8px;
+    font-size: 11px;
+    min-height: 48px;
+  }
+}
+@media (max-width: 390px) {
+  .storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav button { gap: 5px; font-size: 10px; }
+  .storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav button svg { width: 15px; height: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-shop-link,
+  .storvex-marketplace.svx-marketplace-auth-page .svx-customer-account-nav button { transition: none; }
+}
+
+
+/* STORVEX CUSTOMER ACCOUNT-18 */
+/* Marketplace-aligned customer dashboard. */
+
+.storvex-marketplace.svx-marketplace-auth-page {
+  --svx17-accent: #ff5c62;
+  --svx17-hero: #f4f7e8;
+}
+
+:root.dark .storvex-marketplace.svx-marketplace-auth-page,
+:root[data-theme="dark"] .storvex-marketplace.svx-marketplace-auth-page {
+  --svx17-hero: #293b0b;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-marketplace-auth-main:has(.svx-customer-account) {
+  min-height: 0;
+  padding: 24px 20px 48px;
+  background: transparent;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-hero {
+  padding: 25px 28px;
+  margin-bottom: 18px;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-nav {
+  margin-bottom: 22px;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-orders-empty,
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-account-saved-empty {
+  padding: 30px 22px;
+  border-color: var(--svx17-border);
+  background: var(--svx17-surface);
+  border-radius: 13px;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-orders-empty a,
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-orders-error button,
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-account-saved-empty a,
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-primary-action {
+  background: #ff5c62;
+  border-color: #ff5c62;
+  color: #171717;
+  border-radius: 9px;
+  font-weight: 800;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-orders-empty a:hover,
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-account-saved-empty a:hover {
+  background: #ff777b;
+  border-color: #ff777b;
+  color: #171717;
+}
+
+@media (max-width: 700px) {
+  .storvex-marketplace.svx-marketplace-auth-page
+  .svx-marketplace-auth-main:has(.svx-customer-account) {
+    padding: 16px 14px 32px;
+  }
+
+  .storvex-marketplace.svx-marketplace-auth-page
+  .svx-customer-account-hero {
+    padding: 22px 18px;
+  }
+}
+
+
+
+/* STORVEX CUSTOMER ACCOUNT-18B START */
+/* Approved Marketplace palette / customer dashboard only */
+
+/* Light mode */
+.storvex-marketplace.svx-marketplace-auth-page:has(.svx-customer-account) {
+  --svx17-text: #171717;
+  --svx17-subtle: #62666d;
+  --svx17-surface: #ffffff;
+  --svx17-border: #e3e5e8;
+  --svx17-hero: #f4f7e8;
+  --svx17-accent: #ff5c62;
+  background: #ffffff;
+  color: #171717;
+}
+
+/* Dark mode: charcoal, never navy */
+:root.dark
+.storvex-marketplace.svx-marketplace-auth-page:has(.svx-customer-account),
+:root[data-theme="dark"]
+.storvex-marketplace.svx-marketplace-auth-page:has(.svx-customer-account) {
+  --svx17-text: #f5f5f5;
+  --svx17-subtle: #bcbec1;
+  --svx17-surface: #212121;
+  --svx17-border: #363636;
+  --svx17-hero: #293b0b;
+  --svx17-accent: #ff5c62;
+  background: #141414;
+  color: #f5f5f5;
+}
+
+/* Correct the large navy area around account content */
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-marketplace-auth-main:has(.svx-customer-account) {
+  background: #ffffff;
+  min-height: 0;
+  padding: 24px 20px 46px;
+}
+
+:root.dark
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-marketplace-auth-main:has(.svx-customer-account),
+:root[data-theme="dark"]
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-marketplace-auth-main:has(.svx-customer-account) {
+  background: #141414;
+}
+
+/* Welcome area */
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-hero {
+  background: var(--svx17-hero);
+  border-color: var(--svx17-border);
+  margin-bottom: 18px;
+}
+
+/* Account tabs */
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-nav {
+  background: var(--svx17-surface);
+  border-color: var(--svx17-border);
+  margin-bottom: 22px;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-nav button.is-active {
+  background: var(--svx17-hero);
+  color: var(--svx17-text);
+  border-color: var(--svx17-border);
+}
+
+/* Orders, saved products and profile surfaces */
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-profile-card,
+  .svx-customer-order-card,
+  .svx-customer-orders-empty,
+  .svx-account-saved-empty
+) {
+  background: var(--svx17-surface);
+  border-color: var(--svx17-border);
+  color: var(--svx17-text);
+}
+
+/* Compact empty states */
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders-empty,
+  .svx-account-saved-empty
+) {
+  padding: 30px 22px;
+  border-radius: 13px;
+}
+
+/* Coral-red customer actions, replacing blue */
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders-empty a,
+  .svx-account-saved-empty a,
+  .svx-customer-account-primary-action,
+  .svx-customer-account-shop-link
+) {
+  background: #ff5c62;
+  border-color: #ff5c62;
+  color: #171717;
+  border-radius: 9px;
+  font-weight: 800;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders-empty a,
+  .svx-account-saved-empty a,
+  .svx-customer-account-primary-action,
+  .svx-customer-account-shop-link
+):hover:not(:disabled) {
+  background: #ff777b;
+  border-color: #ff777b;
+  color: #171717;
+}
+
+/* Mobile spacing */
+@media (max-width: 700px) {
+  .storvex-marketplace.svx-marketplace-auth-page
+  .svx-marketplace-auth-main:has(.svx-customer-account) {
+    padding: 16px 14px 32px;
+  }
+}
+
+/* STORVEX CUSTOMER ACCOUNT-18B END */
+
+
+
+/* STORVEX CUSTOMER ACCOUNT-19A */
+/* Account Details / Marketplace charcoal styling */
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-details {
+  --account-bg: #ffffff;
+  --account-card: #ffffff;
+  --account-field: #ffffff;
+  --account-border: #e3e5e8;
+  --account-text: #171717;
+  --account-muted: #62666d;
+
+  background: transparent !important;
+  color: var(--account-text);
+  border: 0;
+  box-shadow: none;
+}
+
+:root.dark
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-details,
+:root[data-theme="dark"]
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-details {
+  --account-bg: #141414;
+  --account-card: #212121;
+  --account-field: #292929;
+  --account-border: #393939;
+  --account-text: #f5f5f5;
+  --account-muted: #bfc0c3;
+
+  background: transparent !important;
+}
+
+/* Heading */
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-section-heading {
+  background: transparent !important;
+  border: 0;
+  padding: 0;
+  margin-bottom: 20px;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-section-heading h2 {
+  color: var(--account-text);
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-section-heading p {
+  color: var(--account-muted);
+}
+
+/* Profile card */
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-card {
+  background: var(--account-card) !important;
+  border: 1px solid var(--account-border);
+  border-radius: 15px;
+  padding: 26px;
+  color: var(--account-text);
+  box-shadow: none;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-main {
+  border-bottom-color: var(--account-border);
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-main h3 {
+  color: var(--account-text);
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-main p {
+  color: var(--account-muted);
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-icon {
+  background: #e4fa45;
+  border-color: #e4fa45;
+  color: #171717;
+}
+
+/* Two-column desktop editing form */
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 22px;
+  padding-top: 24px;
+  background: transparent !important;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field > span {
+  color: var(--account-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field
+:is(input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 13px;
+  box-sizing: border-box;
+  border: 1px solid var(--account-border) !important;
+  border-radius: 9px;
+  background: var(--account-field) !important;
+  color: var(--account-text) !important;
+  font-family: inherit;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field
+:is(input, select):focus-visible {
+  outline: 2px solid #ff5c62;
+  outline-offset: 2px;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field input:disabled {
+  opacity: 1;
+  color: var(--account-muted) !important;
+  cursor: not-allowed;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field small {
+  color: var(--account-muted);
+  line-height: 1.5;
+  font-size: 11px;
+}
+
+:root.dark
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field select,
+:root[data-theme="dark"]
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field select {
+  color-scheme: dark;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form-field select option {
+  background: var(--account-card);
+  color: var(--account-text);
+}
+
+/* Save button */
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-form
+.svx-customer-account-primary-action {
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: min(100%, 220px);
+  min-height: 46px;
+  border: 1px solid #ff5c62 !important;
+  border-radius: 9px;
+  background: #ff5c62 !important;
+  color: #171717 !important;
+  font-weight: 800;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-primary-action:hover:not(:disabled) {
+  background: #ff777b !important;
+  border-color: #ff777b !important;
+}
+
+/* Read-only account information */
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-details,
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-security,
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-footer {
+  background: transparent !important;
+  border-color: var(--account-border);
+  color: var(--account-text);
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-details dt {
+  color: var(--account-muted);
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-profile-details dd {
+  color: var(--account-text);
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .storvex-marketplace.svx-marketplace-auth-page
+  .svx-customer-profile-card {
+    padding: 20px;
+  }
+
+  .storvex-marketplace.svx-marketplace-auth-page
+  .svx-customer-account-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
+  }
+
+  .storvex-marketplace.svx-marketplace-auth-page
+  .svx-customer-account-form
+  .svx-customer-account-primary-action {
+    width: 100%;
+  }
+}
+
+
+
+/* STORVEX CUSTOMER ACCOUNT-20 START */
+/* Exact Marketplace light/dark color pairing. */
+
+/* Light mode */
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account {
+  --svx-account20-page: #ffffff;
+  --svx-account20-surface: #ffffff;
+  --svx-account20-text: #171717;
+  --svx-account20-muted: #62666d;
+  --svx-account20-brand: #e4fa45;
+  --svx-account20-border: #e3e5e8;
+
+  --svx17-hero: #e4fa45;
+  --svx17-text: #171717;
+  --svx17-subtle: #62666d;
+}
+
+/* Dark mode */
+:root.dark
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account,
+:root[data-theme="dark"]
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account {
+  --svx-account20-page: #141414;
+  --svx-account20-surface: #212121;
+  --svx-account20-text: #f5f5f5;
+  --svx-account20-muted: #bcbec1;
+  --svx-account20-brand: #293b0b;
+  --svx-account20-border: #363636;
+
+  --svx17-hero: #293b0b;
+  --svx17-text: #f5f5f5;
+  --svx17-subtle: #bcbec1;
+}
+
+/* Remove navy from the complete content area. */
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account {
+  background: transparent !important;
+  color: var(--svx-account20-text);
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders,
+  .svx-account-saved-section,
+  .svx-customer-account-details
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--svx-account20-text);
+  box-shadow: none;
+}
+
+/* Remove rectangular navy backgrounds behind headings. */
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders-heading,
+  .svx-customer-account-section-heading
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent;
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders-heading,
+  .svx-customer-account-section-heading
+) h2 {
+  color: var(--svx-account20-text);
+}
+
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders-heading,
+  .svx-customer-account-section-heading
+) p {
+  color: var(--svx-account20-muted);
+}
+
+/* Approved Marketplace welcome color. */
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-hero {
+  background: var(--svx-account20-brand) !important;
+  border-color: var(--svx-account20-border);
+}
+
+/* Active tabs follow exactly the same theme pairing. */
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-customer-account-nav button.is-active {
+  background: var(--svx-account20-brand) !important;
+  color: var(--svx-account20-text) !important;
+  border-color: var(--svx-account20-border);
+}
+
+/* Neutral surfaces for empty states and saved product cards. */
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders-empty,
+  .svx-customer-orders-error,
+  .svx-account-saved-empty,
+  .svx-account-saved-card
+) {
+  background: var(--svx-account20-surface) !important;
+  border-color: var(--svx-account20-border);
+  color: var(--svx-account20-text);
+}
+
+/* Consistent coral browsing actions. */
+.storvex-marketplace.svx-marketplace-auth-page
+:is(
+  .svx-customer-orders-empty a,
+  .svx-account-saved-empty a
+) {
+  background: #ff5c62 !important;
+  border-color: #ff5c62 !important;
+  color: #171717 !important;
+}
+
+/* STORVEX CUSTOMER ACCOUNT-20 END */

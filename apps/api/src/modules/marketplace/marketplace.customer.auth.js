@@ -944,4 +944,7 @@ module.exports = {
   listCustomerOrders,
   publicCustomer,
   publicCustomerOrder,
+  createCustomerSession,
+  resolveCustomerMarket,
+  normalizeCustomerPhone,
 };

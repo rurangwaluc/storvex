@@ -19,7 +19,7 @@ import MarketplaceStorePage from "./legacy-pages/marketplace/MarketplaceStorePag
 import MarketplaceProductDetails from "./legacy-pages/marketplace/MarketplaceProductDetails";
 import MarketplaceOrderTracking from "./legacy-pages/marketplace/MarketplaceOrderTracking";
 import MarketplaceCustomerAuth from "./legacy-pages/marketplace/MarketplaceCustomerAuth";
-import MarketplaceCustomerPasswordReset from "./legacy-pages/marketplace/MarketplaceCustomerPasswordReset";
+import MarketplaceCustomerOtpAuth from "./legacy-pages/marketplace/MarketplaceCustomerOtpAuth";
 import MarketplaceRequests from "./legacy-pages/marketplace-owner/MarketplaceRequests";
 import MarketplaceAnalytics from "./legacy-pages/marketplace-owner/MarketplaceAnalytics";
 import MarketplaceRequestDetail from "./legacy-pages/marketplace-owner/MarketplaceRequestDetail";
@@ -164,24 +164,24 @@ export default function App() {
         />
         <Route
           path="/marketplace/account/sign-in"
-          element={<MarketplaceCustomerAuth mode="login" />}
+          element={<MarketplaceCustomerOtpAuth mode="login" />}
         />
         <Route
           path="/marketplace/account/create"
-          element={<MarketplaceCustomerAuth mode="register" />}
+          element={<MarketplaceCustomerOtpAuth mode="register" />}
         />
 
           <Route
             path="/marketplace/account/forgot-password"
             element={
-              <MarketplaceCustomerPasswordReset mode="forgot" />
+              <Navigate to="/marketplace/account/sign-in" replace />
             }
           />
 
           <Route
             path="/marketplace/account/reset-password"
             element={
-              <MarketplaceCustomerPasswordReset mode="reset" />
+              <Navigate to="/marketplace/account/sign-in" replace />
             }
           />
         <Route

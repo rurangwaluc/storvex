@@ -1,0 +1,13 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const core=require("../src/modules/marketplace/marketplace.customer.otp.core");
+const crypto=require("node:crypto");
+const pepper="x".repeat(48);
+const base={email:"  TEST@Example.com ",id:crypto.randomUUID(),purpose:"LOGIN",code:"123456",pepper};
+test("normalizes email",()=>assert.equal(core.normalizeEmail(" TEST@Example.com "),"test@example.com"));
+test("requires strong secret",()=>assert.throws(()=>core.hashCode({...base,pepper:"short"})));
+test("six-digit unpredictable code shape",()=>assert.match(core.generateCode(),/^\d{6}$/));
+test("verifies only matching code",()=>{const expected=core.hashCode(base);assert.equal(core.verifyCode({...base,expected}),true);assert.equal(core.verifyCode({...base,expected,code:"654321"}),false);});
+test("OTP is purpose and challenge scoped",()=>{const expected=core.hashCode(base);assert.equal(core.verifyCode({...base,expected,purpose:"SIGNUP"}),false);assert.equal(core.verifyCode({...base,expected,id:crypto.randomUUID()}),false);assert.equal(core.verifyCode({...base,expected,email:"other@example.com"}),false);});
+test("rejects malformed OTP",()=>assert.equal(core.verifyCode({...base,expected:"x",code:"123"}),false));
