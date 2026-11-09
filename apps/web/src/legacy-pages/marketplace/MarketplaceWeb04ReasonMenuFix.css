@@ -1,0 +1,70 @@
+/* WEB-04 buyer issue selector — isolated, theme-aware portal styling. */
+.svx-web04-reason-options.svx-web04-reason-popover {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 7px;
+  border: 1px solid var(--svx-reason-border);
+  border-radius: 13px;
+  background: var(--svx-reason-bg);
+  color: var(--svx-reason-fg);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.15);
+  isolation: isolate;
+}
+.svx-web04-reason-popover.is-light {
+  --svx-reason-bg: #fff;
+  --svx-reason-fg: #17233b;
+  --svx-reason-muted: #556178;
+  --svx-reason-border: #d9dee7;
+  --svx-reason-hover: #f2f4f7;
+  --svx-reason-selected: #fff0f1;
+}
+.svx-web04-reason-popover.is-dark {
+  --svx-reason-bg: #252525;
+  --svx-reason-fg: #f7f8fb;
+  --svx-reason-muted: #bfc5ce;
+  --svx-reason-border: #454545;
+  --svx-reason-hover: #343434;
+  --svx-reason-selected: #432a30;
+}
+.svx-web04-reason-popover .svx-web04-reason-option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 43px;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: transparent;
+  color: var(--svx-reason-fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.svx-web04-reason-popover .svx-web04-reason-option:hover,
+.svx-web04-reason-popover .svx-web04-reason-option:focus-visible {
+  background: var(--svx-reason-hover);
+}
+.svx-web04-reason-popover .svx-web04-reason-option.is-selected {
+  background: var(--svx-reason-selected);
+}
+.svx-web04-reason-popover .svx-web04-reason-option.is-selected svg { color: #ff5564; }
+.svx-web04-reason-popover .svx-web04-reason-option:focus-visible {
+  outline: 2px solid #ff5564;
+  outline-offset: -2px;
+}
+.svx-web04-reason .svx-web04-reason-trigger {
+  background: transparent;
+  color: inherit;
+}
+.svx-web04-reason .svx-web04-reason-trigger .is-placeholder { opacity: 0.78; }

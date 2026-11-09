@@ -35,6 +35,7 @@ import "../public/LandingPage.css";
 import "./MarketplacePublic.css";
 import "./MarketplaceCustomerPanel.css";
 import "./MarketplaceOrderTracking.css";
+import "./MarketplaceBuyerDisputes.css";
 
 function formatDateTime(
   value,
@@ -638,6 +639,12 @@ export default function MarketplaceOrderTracking() {
                   </div>
                 </div>
               ) : null}
+
+              <div className="svx-web04-tracking-help">
+                <strong>Need help with this order?</strong>
+                <p>For a recorded issue and its progress, sign in and open <b>My orders</b>. Only the buyer who placed the order can submit an issue.</p>
+                <Link to="/marketplace/account">Open My orders</Link>
+              </div>
 
               <div className="svx-tracking-contact-actions">
                 {order.seller

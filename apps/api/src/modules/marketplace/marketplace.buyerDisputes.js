@@ -1,5 +1,5 @@
 "use strict";
-const prisma = require("../../config/database");
+const { getWeb04RestrictedDb } = require("./marketplaceWeb04RestrictedDb");
 const FLAG = "MARKETPLACE_BUYER_DISPUTE_CREATE_ENABLED";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const REASONS = new Set(["DELIVERY_ISSUE","ITEM_ISSUE","PAYMENT_ISSUE","OTHER"]);
@@ -28,7 +28,7 @@ async function postBuyerDispute(req,res) {
   if (!input || typeof input!=="object" || Array.isArray(input) ||
       Object.keys(input).some(k=>k!=="reason"))
     return res.status(400).json({message:"Choose a dispute reason."});
-  const result=await createBuyerDispute({db:prisma,customerId,orderId:req.params.orderId,reason:input.reason});
+  const result=await createBuyerDispute({db:getWeb04RestrictedDb(),customerId,orderId:req.params.orderId,reason:input.reason});
   if (result.code==="DISABLED") return res.status(503).json({message:"Dispute requests are not available yet. Contact the store using your order details."});
   if (result.code==="INVALID") return res.status(400).json({message:"Choose a valid dispute reason."});
   if (result.code==="NOT_FOUND") return res.status(404).json({message:"Order not found or dispute cannot be recorded."});

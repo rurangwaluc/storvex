@@ -1,0 +1,110 @@
+/* WEB-04: buyer issue reporting; scoped to existing marketplace order surfaces. */
+.svx-web04-issue { border-top: 1px solid var(--svx-border, #d9dee5); padding: 14px 18px 18px; }
+.svx-web04-issue-toggle { display: inline-flex; align-items: center; gap: 8px; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; font: inherit; font-weight: 650; padding: 10px 14px; }
+.svx-web04-issue-toggle:focus-visible, .svx-web04-issue button:focus-visible, .svx-web04-tracking-help a:focus-visible { outline: 2px solid #1687e4; outline-offset: 3px; }
+.svx-web04-issue-form { display: grid; gap: 10px; max-width: 540px; padding: 16px 0 2px; }
+.svx-web04-issue-form label { font-weight: 700; }
+.svx-web04-issue-form select { width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 9px; border: 1px solid #8c96a6; background: var(--svx-card, #fff); color: inherit; font: inherit; }
+.svx-web04-issue-form p, .svx-web04-issue-result p, .svx-web04-tracking-help p { margin: 0; line-height: 1.55; font-size: .9rem; }
+.svx-web04-issue-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.svx-web04-issue-form-actions button, .svx-web04-issue-result button { cursor: pointer; padding: 10px 14px; border: 1px solid #8c96a6; border-radius: 9px; background: transparent; color: inherit; font: inherit; font-weight: 650; }
+.svx-web04-issue-form-actions button[type=submit] { background: #0877c7; border-color: #0877c7; color: #fff; }
+.svx-web04-issue-form-actions button:disabled, .svx-web04-issue-toggle:disabled { opacity: .55; cursor: not-allowed; }
+.svx-web04-issue-result { margin-top: 12px; display: grid; justify-items: start; gap: 8px; padding: 12px; border: 1px solid #a4abb5; border-radius: 10px; }
+.svx-web04-issue-result.is-success { border-color: #7b9c7d; }
+.svx-web04-tracking-help { padding: 14px; border: 1px solid currentColor; border-radius: 10px; margin-bottom: 18px; display: grid; gap: 9px; }
+.svx-web04-tracking-help a { justify-self: start; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+
+/* WEB-04 premium refinement — buyer order UI only. Brand coral matches Sell on Storvex. */
+.svx-customer-orders .svx-customer-order-link,
+.svx-customer-orders .svx-web04-issue-form-actions button[type="submit"]:not(:disabled),
+.svx-customer-orders .svx-web04-issue-result button {
+  background: #ff5564;
+  border-color: #ff5564;
+  color: #fff;
+  box-shadow: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.svx-customer-orders .svx-customer-order-link:hover,
+.svx-customer-orders .svx-web04-issue-form-actions button[type="submit"]:not(:disabled):hover,
+.svx-customer-orders .svx-web04-issue-result button:hover {
+  background: #ec4355;
+  border-color: #ec4355;
+  color: #fff;
+}
+.svx-customer-orders .svx-web04-issue-form-actions button[type="submit"]:disabled {
+  background: #ff5564;
+  border-color: #ff5564;
+  color: #fff;
+  opacity: .52;
+}
+.svx-web04-reason { position: relative; width: 100%; min-width: 0; }
+.svx-web04-issue-form .svx-web04-reason-trigger {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 15px;
+  border: 1px solid #bcc4d1;
+  border-radius: 12px;
+  background: var(--svx-card, #fff);
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+}
+.svx-web04-reason-trigger[aria-expanded="true"] { border-color: #ff5564; }
+.svx-web04-reason-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.svx-web04-reason-trigger svg { flex-shrink: 0; transition: transform 150ms ease; }
+.svx-web04-reason-trigger .is-placeholder { opacity: .67; font-weight: 500; }
+.svx-web04-reason-options {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid #d2d7df;
+  border-radius: 12px;
+  background: var(--svx-card, #fff);
+  color: inherit;
+  box-shadow: 0 8px 22px rgb(0 0 0 / .10);
+}
+.svx-web04-issue-form .svx-web04-reason-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+.svx-web04-reason-option:hover,
+.svx-web04-reason-option:focus-visible { background: rgb(127 127 127 / .10); }
+.svx-web04-reason-option.is-selected { font-weight: 700; }
+.svx-web04-reason-option.is-selected svg { color: #ff5564; }
+.svx-web04-issue-form .svx-web04-reason-trigger:focus-visible,
+.svx-web04-issue-form .svx-web04-reason-option:focus-visible {
+  outline: 2px solid #ff5564;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .svx-web04-issue-form { max-width: 100%; }
+  .svx-web04-reason-options { right: 0; }
+}

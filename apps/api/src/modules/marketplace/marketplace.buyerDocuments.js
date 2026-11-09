@@ -4,6 +4,7 @@ const prisma = require("../../config/database");
 const { readBuyerAuthorizedPaymentStatus } = require("./marketplaceBuyerAuthorizedPaymentRead");
 const { readBuyerAuthorizedRefundProgress } = require("./marketplaceBuyerAuthorizedRefundRead");
 const { readBuyerAuthorizedDisputeProgress } = require("./marketplaceBuyerAuthorizedDisputeRead");
+const { getWeb04RestrictedDb } = require("./marketplaceWeb04RestrictedDb");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_AVAILABLE = Object.freeze({
@@ -103,6 +104,7 @@ async function getBuyerOrderDocument(req, res) {
     const document = await readBuyerOrderDocument({
       db: prisma, customerId, orderId: req.params.orderId,
       readPaymentStatus: readBuyerAuthorizedPaymentStatus,
+      readDisputeProgress: token => readBuyerAuthorizedDisputeProgress(token, { db: getWeb04RestrictedDb() }),
     });
     if (!document) return res.status(404).json({ message: "Order not found." });
     return res.json({ document });

@@ -6,6 +6,9 @@ import {
   Clock3,
   PackageCheck,
   ShoppingBag,
+  MessageCircleWarning,
+  ChevronDown,
+  Check,
   Truck,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +17,8 @@ import {
 } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import "./MarketplaceBuyerDocuments.css";
+import "./MarketplaceBuyerDisputes.css";
+import "./MarketplaceWeb04ReasonMenuFix.css";
 
 import marketplaceQueryKeys from "../../lib/marketplaceQueryKeys";
 import {
@@ -143,6 +148,210 @@ function statusIcon(status) {
   }
 
   return Clock3;
+}
+
+const ISSUE_REASONS = Object.freeze([
+  { value: "DELIVERY_ISSUE", label: "Delivery or pickup issue" },
+  { value: "ITEM_ISSUE", label: "Item issue" },
+  { value: "PAYMENT_ISSUE", label: "Payment concern" },
+  { value: "OTHER", label: "Other order issue" },
+]);
+
+function OrderIssueAction({ order, onViewProgress }) {
+  const [expanded, setExpanded] = useState(false);
+  const [reason, setReason] = useState("");
+  const [reasonOpen, setReasonOpen] = useState(false);
+  const reasonMenuRef = useRef(null);
+  const reasonOptionsRef = useRef([]);
+  const reasonPopoverRef = useRef(null);
+  const [reasonPosition, setReasonPosition] = useState(null);
+  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState(null);
+  const pendingRef = useRef(false);
+
+  useEffect(() => {
+    if (!reasonOpen) return undefined;
+
+    function reposition() {
+      const trigger = reasonMenuRef.current?.querySelector(".svx-web04-reason-trigger");
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const menuHeight = 224;
+      const gap = 8;
+      const spaceBelow = window.innerHeight - rect.bottom - 12;
+      const spaceAbove = rect.top - 12;
+      const above = spaceBelow < menuHeight && spaceAbove > spaceBelow;
+      const maxHeight = Math.max(100, Math.min(menuHeight, above ? spaceAbove - gap : spaceBelow - gap));
+      const background = window.getComputedStyle(trigger.closest(".svx-customer-order-card") || document.body).backgroundColor;
+      const channels = background.match(/[\d.]+/g)?.slice(0, 3).map(Number) || [];
+      const dark = channels.length === 3 && channels.every(Number.isFinite)
+        ? (channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722) < 128
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      setReasonPosition({
+        top: above ? Math.max(8, rect.top - maxHeight - gap) : rect.bottom + gap,
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(rect.width, window.innerWidth - 16) - 8)),
+        width: Math.min(rect.width, window.innerWidth - 16),
+        maxHeight,
+        dark,
+      });
+    }
+    function dismiss(event) {
+      if (!reasonMenuRef.current?.contains(event.target) && !reasonPopoverRef.current?.contains(event.target)) {
+        setReasonOpen(false);
+      }
+    }
+    function escape(event) {
+      if (event.key === "Escape") {
+        setReasonOpen(false);
+        reasonMenuRef.current?.querySelector(".svx-web04-reason-trigger")?.focus();
+      }
+    }
+    reposition();
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("scroll", reposition, true);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [reasonOpen]);
+
+  function selectReason(value) {
+    setReason(value);
+    setReasonOpen(false);
+    reasonMenuRef.current?.querySelector(".svx-web04-reason-trigger")?.focus();
+  }
+
+  function onReasonKeyDown(event) {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const focusedIndex = reasonOptionsRef.current.findIndex(option => option === document.activeElement);
+    const selectedIndex = ISSUE_REASONS.findIndex(item => item.value === reason);
+    const activeIndex = focusedIndex >= 0 ? focusedIndex : selectedIndex;
+    const next = event.key === "Home" ? 0
+      : event.key === "End" ? ISSUE_REASONS.length - 1
+      : event.key === "ArrowDown" ? (activeIndex + 1 + ISSUE_REASONS.length) % ISSUE_REASONS.length
+      : (activeIndex < 0 ? ISSUE_REASONS.length - 1 : (activeIndex - 1 + ISSUE_REASONS.length) % ISSUE_REASONS.length);
+    setReasonOpen(true);
+    requestAnimationFrame(() => reasonOptionsRef.current[next]?.focus());
+  }
+
+  async function submitIssue(event) {
+    event.preventDefault();
+    if (pendingRef.current || !reason || !order?.id) return;
+    pendingRef.current = true;
+    setPending(true);
+    setResult(null);
+    try {
+      const response = await marketplaceCustomerRequest(
+        `/marketplace/customer/orders/${encodeURIComponent(order.id)}/disputes`,
+        { method: "POST", body: { reason } },
+      );
+      if (!response || !["OPEN", "UNDER_REVIEW", "WAITING_FOR_BUYER", "RESOLVED", "CLOSED"].includes(response.status)) {
+        throw new Error("Case confirmation is unavailable. Please check the order summary before trying again.");
+      }
+      setResult({ ok: true, message: "Your issue has been recorded. Review its current status in your order summary. This does not confirm a refund or payment." });
+      setExpanded(false);
+    } catch (error) {
+      const message = error?.status === 401
+        ? "Your session has ended. Sign in again to report an issue."
+        : error?.status === 404
+          ? "This order cannot be used to open a case. Check the order details or contact the store."
+          : error?.status === 503
+            ? "Issue reporting is temporarily unavailable. Contact the store using your order details."
+            : error?.message || "We could not confirm your request. Check the order summary before trying again.";
+      setResult({ ok: false, message });
+    } finally {
+      pendingRef.current = false;
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="svx-web04-issue">
+      <button
+        type="button"
+        className="svx-web04-issue-toggle"
+        aria-expanded={expanded}
+        onClick={() => { setExpanded(value => !value); setReasonOpen(false); setResult(null); }}
+        disabled={pending}
+      >
+        <MessageCircleWarning size={17} aria-hidden="true" />
+        Report an issue
+      </button>
+      {expanded ? (
+        <form className="svx-web04-issue-form" onSubmit={submitIssue}>
+          <label htmlFor={`svx-web04-issue-${order.id}`}>What went wrong with this order?</label>
+          <div className="svx-web04-reason" ref={reasonMenuRef} onKeyDown={onReasonKeyDown}>
+            <button
+              id={`svx-web04-issue-${order.id}`}
+              type="button"
+              className="svx-web04-reason-trigger"
+              aria-haspopup="listbox"
+              aria-expanded={reasonOpen}
+              aria-controls={`svx-web04-reason-options-${order.id}`}
+              disabled={pending}
+              onClick={() => setReasonOpen(value => !value)}
+            >
+              <span className={reason ? "is-selected" : "is-placeholder"}>
+                {ISSUE_REASONS.find(item => item.value === reason)?.label || "Select an issue type"}
+              </span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </button>
+            {reasonOpen && reasonPosition ? createPortal(
+              <div
+                ref={reasonPopoverRef}
+                id={`svx-web04-reason-options-${order.id}`}
+                className={`svx-web04-reason-options svx-web04-reason-popover ${reasonPosition.dark ? "is-dark" : "is-light"}`}
+                role="listbox"
+                aria-label="Issue type"
+                onKeyDown={onReasonKeyDown}
+                style={{
+                  position: "fixed",
+                  top: reasonPosition.top,
+                  left: reasonPosition.left,
+                  width: reasonPosition.width,
+                  maxHeight: reasonPosition.maxHeight,
+                  zIndex: 1100,
+                }}
+              >
+                {ISSUE_REASONS.map((item, index) => (
+                  <button
+                    key={item.value}
+                    ref={element => { reasonOptionsRef.current[index] = element; }}
+                    type="button"
+                    role="option"
+                    aria-selected={reason === item.value}
+                    className={reason === item.value ? "svx-web04-reason-option is-selected" : "svx-web04-reason-option"}
+                    onClick={() => selectReason(item.value)}
+                  >
+                    <span>{item.label}</span>
+                    {reason === item.value ? <Check size={17} aria-hidden="true" /> : null}
+                  </button>
+                ))}
+              </div>, document.body
+            ) : null}
+          </div>
+          <p>The store or authorized team may review your case. Submitting an issue does not authorize a refund or confirm payment.</p>
+          <div className="svx-web04-issue-form-actions">
+            <button type="submit" disabled={pending || !reason}>
+              {pending ? "Submitting…" : "Submit issue"}
+            </button>
+            <button type="button" onClick={() => setExpanded(false)} disabled={pending}>Cancel</button>
+          </div>
+        </form>
+      ) : null}
+      {result ? (
+        <div role={result.ok ? "status" : "alert"} className={result.ok ? "svx-web04-issue-result is-success" : "svx-web04-issue-result"}>
+          <p>{result.message}</p>
+          {result.ok ? <button type="button" onClick={onViewProgress}>View case progress</button> : null}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function OrdersSkeleton() {
@@ -483,6 +692,7 @@ export default function MarketplaceCustomerOrders() {
                   <ArrowRight size={17} />
                 </Link>
               </footer>
+              <OrderIssueAction order={order} onViewProgress={() => void openDocument(order.id)} />
             </article>
           );
         })}
@@ -560,10 +770,30 @@ export default function MarketplaceCustomerOrders() {
               </section>
               {(document.refundDispute?.refund?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.refund.status)) ||
                 (document.refundDispute?.dispute?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.dispute.status)) ? (
-                  <section className="svx-seller-document-case" aria-label="Refund and dispute information">
-                    <strong>Refunds &amp; disputes</strong>
-                    <p>{document.refundDispute?.refund?.label || "Refund progress unavailable"}</p>
-                    <p>{document.refundDispute?.dispute?.label || "Dispute progress unavailable"}</p>
+                  <section className="svx-seller-document-case" aria-label="Order issue and refund progress">
+                    {document.refundDispute?.dispute?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.dispute.status) ? (
+                      <>
+                        <strong>Your reported issue</strong>
+                        <p><b>Status: {({
+                          OPEN: "Received",
+                          UNDER_REVIEW: "Being reviewed",
+                          WAITING_FOR_BUYER: "More information needed",
+                          RESOLVED: "Resolved",
+                          CLOSED: "Closed",
+                        })[document.refundDispute.dispute.status] || document.refundDispute.dispute.label || "Update unavailable"}</b></p>
+                        <p>{({
+                          OPEN: "Your issue has been recorded. The store can now review it.",
+                          UNDER_REVIEW: "Your issue is being reviewed. No outcome has been confirmed yet.",
+                          WAITING_FOR_BUYER: "More details are needed to continue reviewing your issue. Please contact the store using the contact details on this order.",
+                          RESOLVED: "Your issue is marked resolved. This does not confirm a payment or refund.",
+                          CLOSED: "Your issue is marked closed. This does not confirm a payment or refund.",
+                        })[document.refundDispute.dispute.status] || document.refundDispute.dispute.message || "Please contact the store for an update."}</p>
+                      </>
+                    ) : null}
+                    {document.refundDispute?.refund?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.refund.status) ? (
+                      <><strong>Refund update</strong><p>{document.refundDispute.refund.label || "Refund update unavailable"}</p></>
+                    ) : null}
+                    <p>Payment and refunds are handled separately.</p>
                   </section>
                 ) : null}
               <footer className="svx-seller-document-footer">
