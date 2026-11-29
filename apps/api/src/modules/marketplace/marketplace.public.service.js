@@ -1417,13 +1417,23 @@ function matchesShopSubcategory(product, child) {
     [product.subcategorySlug, product.leafCategorySlug].some((slug) => slugs.includes(slug));
 }
 
+function matchesPublishedShopCategory(product, parent) {
+  const aliases = {
+    electronics: "electronics",
+    hardware: "hardware", "hardware quincaillerie": "hardware", quincaillerie: "hardware",
+    "home and kitchen": "home-and-kitchen", "home kitchen": "home-and-kitchen", "home and kitchen materials": "home-and-kitchen",
+    lighting: "lighting", "spare parts": "spare-parts",
+  };
+  const target = aliases[normalizeMarketplaceCategory(parent)];
+  if (!target) return false;
+  const slug = product.categorySlug;
+  if (slug) return slug === target;
+  return aliases[normalizeMarketplaceCategory(product.category)] === target;
+}
+
 function matchesShopMultiSelection(product, categories, subcategories) {
   if (!categories.length && !subcategories.length) return true;
-  const categoryMatch = (parent) => productMatchesMarketplaceCategory({
-    marketplaceCategory: product.category, category: product.category,
-    subcategory: product.subcategory, subcategoryOther: product.leafCategory,
-    marketplaceAttributes: product.attributes,
-  }, parent);
+  const categoryMatch = (parent) => matchesPublishedShopCategory(product, parent);
   return categories.some(categoryMatch) || subcategories.some(({ parent, child }) =>
     categoryMatch(parent) && matchesShopSubcategory(product, child));
 }
@@ -1432,13 +1442,7 @@ function buildShopFacets(eligible) {
   const categories = SHOP_FACET_CATEGORIES.map((value) => ({
     value,
     count: eligible.filter((product) =>
-      productMatchesMarketplaceCategory({
-        marketplaceCategory: product.category,
-        category: product.category,
-        subcategory: product.subcategory,
-        subcategoryOther: product.leafCategory,
-        marketplaceAttributes: product.attributes,
-      }, value),
+      matchesPublishedShopCategory(product, value),
     ).length,
   }));
   const availability = ["in_stock", "low_stock", "out_of_stock"]
@@ -1471,6 +1475,8 @@ function buildShopFacets(eligible) {
   };
 }
 
+const { searchRank } = require("./marketplaceSearchRank.cjs");
+
 async function listPublicProducts(query = {}) {
   const search = cleanString(query.search, 100);
   const requestedCategory = cleanString(
@@ -1491,6 +1497,7 @@ async function listPublicProducts(query = {}) {
     ? ""
     : requestedCategory;
   const storeSlug = cleanString(query.store, 72);
+  const shopStore = cleanString(query.shopStore, 72);
   const multiCategories = parseShopCategorySelection(query.categories);
   const multiSubcategories = parseShopSubcategorySelection(query.subcategories);
   const brands = parseFacetSelection(query.brands);
@@ -1504,8 +1511,8 @@ async function listPublicProducts(query = {}) {
     MAX_PAGE_SIZE,
   );
 
-  const minimumPriceValue = Number(query.minPrice);
-  const maximumPriceValue = Number(query.maxPrice);
+  const minimumPriceValue = cleanString(query.minPrice) ? Number(query.minPrice) : NaN;
+  const maximumPriceValue = cleanString(query.maxPrice) ? Number(query.maxPrice) : NaN;
 
   const minimumPrice =
     Number.isFinite(minimumPriceValue) &&
@@ -1533,6 +1540,7 @@ async function listPublicProducts(query = {}) {
 
   const sort = [
     "newest",
+    "relevance",
     "price_asc",
     "price_desc",
     "name",
@@ -1653,10 +1661,18 @@ async function listPublicProducts(query = {}) {
     left.localeCompare(right),
   );
 
-  const facets = buildShopFacets(allVisibleProducts);
-
-  const normalizedSearch =
-    String(search || "").toLowerCase();
+  const ranks = new Map(allVisibleProducts.map(product => [product, searchRank(product, search)]));
+  const searchEligible = allVisibleProducts.filter(product => ranks.get(product) >= 0);
+  const facets = buildShopFacets(searchEligible);
+  const storeMap = new Map();
+  for (const product of searchEligible) {
+    const seller = product.seller;
+    if (!seller?.slug || !seller?.name) continue;
+    const item = storeMap.get(seller.slug);
+    if (item) item.count++;
+    else storeMap.set(seller.slug, {value:seller.slug,label:seller.name,count:1});
+  }
+  facets.stores = [...storeMap.values()].sort((a,b)=>a.label.localeCompare(b.label));
 
   const requestedCategoryRow =
     findCatalogueRow(requestedCategory);
@@ -1694,7 +1710,9 @@ async function listPublicProducts(query = {}) {
   const filteredProducts =
     allVisibleProducts.filter((product) => {
       if (!matchesShopMultiSelection(product, multiCategories, multiSubcategories)) return false;
-      if (requestedCategory) {
+      if (requestedCategory && SHOP_FACET_CATEGORIES.includes(requestedCategory)) {
+        if (!matchesPublishedShopCategory(product, requestedCategory)) return false;
+      } else if (requestedCategory) {
         const matchesCatalogueCategory =
           requestedCategorySlugs.length > 0 &&
           [
@@ -1848,27 +1866,8 @@ async function listPublicProducts(query = {}) {
         }
       }
 
-      if (normalizedSearch) {
-        const searchable = [
-          product.title,
-          product.description,
-          product.category,
-          product.subcategory,
-          product.leafCategory,
-          product.seller?.name,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-
-        if (
-          !searchable.includes(
-            normalizedSearch,
-          )
-        ) {
-          return false;
-        }
-      }
+      if (ranks.get(product) < 0) return false;
+      if (shopStore && product.seller?.slug !== shopStore) return false;
 
       if (
         minimumPrice !== null &&
@@ -1916,6 +1915,9 @@ async function listPublicProducts(query = {}) {
     });
 
   filteredProducts.sort((left, right) => {
+    if (sort === "relevance" && search) {
+      return ranks.get(left)-ranks.get(right) || String(left.title).localeCompare(String(right.title)) || String(left.seller?.slug).localeCompare(String(right.seller?.slug)) || String(left.slug).localeCompare(String(right.slug));
+    }
     if (sort === "price_asc") {
       return (
         Number(left.price || 0) -
@@ -1967,6 +1969,7 @@ async function listPublicProducts(query = {}) {
   });
 
   const total = filteredProducts.length;
+  const approximateOnly = Boolean(search && total && filteredProducts.every(p=>ranks.get(p)>=10));
   const pages = Math.max(
     1,
     Math.ceil(total / limit),
@@ -1983,6 +1986,7 @@ async function listPublicProducts(query = {}) {
 
   return {
     products: ratedProducts,
+    searchInfo: { approximateOnly },
     categories,
     facets,
     pagination: {

@@ -47,6 +47,7 @@ import "./MarketplaceShopPolish.css";
 const SHOP_PAGE_SIZE = 9;
 
 const sortOptions = [
+  { value: "relevance", label: "Best match" },
   {
     value: "newest",
     label: "Newest",
@@ -206,7 +207,7 @@ export default function MarketplaceShop() {
   );
   const initialSort =
     cleanString(searchParams.get("sort")) ||
-    "newest";
+    (initialSearch ? "relevance" : "newest");
   const initialFulfilment = cleanString(
     searchParams.get("fulfilment"),
   );
@@ -244,6 +245,7 @@ export default function MarketplaceShop() {
     useState(initialMinimumPrice);
   const [maximumPrice, setMaximumPrice] =
     useState(initialMaximumPrice);
+  const [shopStore, setShopStore] = useState(cleanString(searchParams.get("shopStore")));
   const [brands, setBrands] = useState(initialBrands);
   const [availability, setAvailability] = useState(initialAvailability);
   const [brandSearch, setBrandSearch] = useState("");
@@ -282,6 +284,7 @@ export default function MarketplaceShop() {
   const productParams = useMemo(
     () => ({
       search,
+      shopStore,
       category,
       subcategory,
       categories: multiCategories,
@@ -298,6 +301,7 @@ export default function MarketplaceShop() {
     }),
     [
       search,
+      shopStore,
       category,
       subcategory,
       multiCategories,
@@ -337,6 +341,7 @@ export default function MarketplaceShop() {
       : [];
 
   const facets = productData?.facets || null;
+  const storeFacets = Array.isArray(facets?.stores) ? facets.stores : [];
   const brandFacets = Array.isArray(facets?.brands) ? facets.brands : [];
   const categoryFacets = Array.isArray(facets?.categories) ? facets.categories : [];
   const stockFacets = Array.isArray(facets?.availability) ? facets.availability : [];
@@ -408,6 +413,14 @@ export default function MarketplaceShop() {
       location.search,
     );
 
+    const nextSearch = cleanString(params.get("search"));
+    setSearch(nextSearch); setSearchInput(nextSearch);
+    setSort(cleanString(params.get("sort")) || (nextSearch ? "relevance" : "newest"));
+    setShopStore(cleanString(params.get("shopStore")));
+    setFulfilment(cleanString(params.get("fulfilment")));
+    setMinimumPrice(cleanString(params.get("minPrice")));
+    setMaximumPrice(cleanString(params.get("maxPrice")));
+    setOnSaleOnly(params.get("onSale") === "true");
     const nextCategory = cleanString(
       params.get("category"),
     );
@@ -465,6 +478,7 @@ export default function MarketplaceShop() {
     const next = {};
 
     if (search) next.search = search;
+    if (shopStore) next.shopStore = shopStore;
     if (category) next.category = category;
     if (subcategory) {
       next.subcategory = subcategory;
@@ -503,6 +517,7 @@ export default function MarketplaceShop() {
     });
   }, [
     search,
+    shopStore,
     category,
     subcategory,
     sort,
@@ -624,6 +639,7 @@ export default function MarketplaceShop() {
       : "Any price";
 
   const activeFilterCount = [
+    shopStore,
     category,
     subcategory,
     ...selectedCategories,
@@ -683,6 +699,7 @@ export default function MarketplaceShop() {
     event.preventDefault();
     setPage(1);
     setSearch(cleanString(searchInput));
+    setSort(cleanString(searchInput)?"relevance":"newest");
     scrollToProducts();
   }
 
@@ -800,15 +817,15 @@ export default function MarketplaceShop() {
     setter([...next].sort().join(","));
   }
 
-  function clearFilters() {
-    setSearchInput("");
-    setSearch("");
+  function clearFilters(preserveSearch = false) {
+    if (preserveSearch !== true) {setSearchInput("");setSearch("");}
+    setShopStore("");
     setCategory("");
     setSubcategory("");
     setMultiCategories("");
     setMultiSubcategories("");
     setExpandedCategory("");
-    setSort("newest");
+    setSort(preserveSearch === true && search ? "relevance" : "newest");
     setFulfilment("");
     setMinimumPrice("");
     setMaximumPrice("");
@@ -825,7 +842,7 @@ export default function MarketplaceShop() {
       <MarketplaceHeader />
 
       <main className="svx-shop">
-        <MarketplaceFeaturedStores />
+        {!search ? <MarketplaceFeaturedStores /> : null}
 
         <section
           id="marketplace-shop-products"
@@ -834,11 +851,7 @@ export default function MarketplaceShop() {
           <div className="svx-shop-catalogue-head">
             <div>
               <h2>
-                {subcategory ||
-                  selectedCategory?.label ||
-                  (search
-                    ? `Results for “${search}”`
-                    : "Products")}
+                {search ? `Results for “${search}”` : (subcategory || selectedCategory?.label || "Products")}
               </h2>
 
               <p>
@@ -846,6 +859,7 @@ export default function MarketplaceShop() {
                   ? "Loading products..."
                   : resultsLabel}
               </p>
+              {!loading && !error && productData?.searchInfo?.approximateOnly ? <p role="status">Showing similar matches for “{search}”. Check the spelling or refine your search.</p> : null}
             </div>
 
             <div className="svx-shop-catalogue-actions">
@@ -999,7 +1013,7 @@ export default function MarketplaceShop() {
               <div className="svx-shop-filters-head svx-shop-filters-head--reference">
                 <strong>Filters</strong>
                 <div className="svx-shop-filters-head-actions">
-                  <button type="button" className="svx-shop-clear-top" onClick={clearFilters}>Clear all</button>
+                  <button type="button" className="svx-shop-clear-top" onClick={()=>clearFilters(true)}>Clear all</button>
                   <button type="button" className="svx-shop-close-mobile" onClick={() => setFiltersOpen(false)} aria-label="Close filters"><X size={18}/></button>
                 </div>
               </div>
@@ -1045,6 +1059,11 @@ export default function MarketplaceShop() {
                 })}
               </section>
 
+              <section className="svx-shop-filter-section svx-shop-facet-section">
+                <h3>Store</h3>
+                <label className="svx-shop-facet-option"><input type="radio" name="ms-store" checked={!shopStore} onChange={()=>{setShopStore("");setPage(1);}}/><span>All stores</span></label>
+                {storeFacets.map(item=><label className="svx-shop-facet-option" key={item.value}><input type="radio" name="ms-store" checked={shopStore===item.value} onChange={()=>{setShopStore(item.value);setPage(1);}}/><span>{item.label}</span><b>{item.count}</b></label>)}
+              </section>
               <section className="svx-shop-filter-section svx-shop-facet-section">
                 <h3>Availability</h3>
                 {[
@@ -1250,12 +1269,11 @@ export default function MarketplaceShop() {
                 </label>
               </section>
 
-              {activeFilterCount > 0 ||
-              search ? (
+              {activeFilterCount > 0 ? (
                 <button
                   type="button"
                   className="svx-shop-clear"
-                  onClick={clearFilters}
+                  onClick={()=>clearFilters(true)}
                 >
                   Clear filters
                 </button>
@@ -1320,13 +1338,13 @@ export default function MarketplaceShop() {
 
                   <h2>
                     {search
-                      ? `We could not find “${search}”`
+                      ? (facets?.total > 0 ? "No products match these filters" : `We could not find “${search}”`)
                       : "No products found"}
                   </h2>
 
                   <p>
                     {search
-                      ? "Check the spelling, use fewer words, or browse every available product."
+                      ? (facets?.total > 0 ? "Try removing filters to see more matching products." : "Check the spelling, use fewer words, or browse every available product.")
                       : "Try another category, price range or search term."}
                   </p>
 
@@ -1341,14 +1359,9 @@ export default function MarketplaceShop() {
                     </div>
                   ) : null}
 
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                  >
-                    {search
-                      ? "Browse all products"
-                      : "Clear filters"}
-                  </button>
+                  {search && activeFilterCount > 0 ? <button type="button" onClick={()=>clearFilters(true)}>Clear filters and keep search</button> : null}
+                  {search && search.trim().split(/\s+/).length>1 ? <button type="button" onClick={()=>{const term=search.trim().split(/\s+/).slice(0,-1).join(" ");setSearch(term);setSearchInput(term);setPage(1);}}>Try fewer words</button> : null}
+                  <button type="button" onClick={()=>clearFilters()}>{search?"Browse all products":"Clear filters"}</button>
                 </div>
               ) : null}
 

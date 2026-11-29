@@ -33,8 +33,8 @@ export function getMarketplaceMarkets() {
   return apiFetch("/marketplace/markets");
 }
 
-export function listMarketplaceStores(params = {}) {
-  return apiFetch(`/marketplace/stores${buildQuery(params)}`);
+export function listMarketplaceStores(params = {}, options = {}) {
+  return apiFetch(`/marketplace/stores${buildQuery(params)}`, options);
 }
 
 export function getMarketplaceStore(storeSlug, params = {}) {

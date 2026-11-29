@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {searchRank,distance}=require('./marketplaceSearchRank.cjs');
+const p={title:'Samsung Galaxy A56',brand:'Samsung',category:'Electronics',subcategory:'Phones',seller:{name:'Gizmocean'},description:'Dual SIM smartphone'};
+assert.equal(searchRank(p,'Samsung Galaxy A56'),0);
+assert.equal(searchRank(p,'sams'),1);
+assert.ok(searchRank(p,'samsugn')>=10);
+assert.ok(searchRank(p,'samsng galaxy')>=10);
+assert.ok(searchRank(p,'phones samsung')>=0);
+assert.ok(searchRank(p,'gizmocean')>=0);
+assert.ok(searchRank(p,'dual sim')>=0);
+assert.equal(searchRank(p,'A57'),-1);
+assert.equal(searchRank(p,'washing machine'),-1);
+assert.equal(searchRank(p,'samsugn unrelated'),-1);
+assert.equal(distance('samsugn','samsung'),1);
+console.log('PASS: 11 public search relevance and typo assertions');
