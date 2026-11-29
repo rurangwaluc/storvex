@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -128,8 +128,12 @@ const EMPTY_CODE = () => Array(6).fill("");
 export default function AccountLogin() {
   const { resolvedTheme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
+  const exitedSetup = new URLSearchParams(location.search).get("exit-setup") === "1";
 
   const [stage, setStage] = useState("email");
+  // STORVEX_STAFF_MEMBERSHIP_REDIRECT_FIX_V1
+  const [membershipMissing, setMembershipMissing] = useState(false);
   const [email, setEmail] = useState("");
   const [digits, setDigits] = useState(EMPTY_CODE);
   const [challengeId, setChallengeId] = useState("");
@@ -149,12 +153,15 @@ export default function AccountLogin() {
     });
     const result = await response.json().catch(() => ({}));
     if (response.status === 404 && result?.code === "NO_BUSINESS_MEMBERSHIP") {
-      navigate("/business-setup", { replace: true });
+      // An account session does not prove whether this user is staff or an owner.
+      // Never route a staff member into business creation on this response.
+      setMembershipMissing(true);
       return;
     }
     if (!response.ok || !result?.token || !result?.user?.tenantId) {
       throw new Error(result?.message || "Could not open your business. Please try again.");
     }
+    setMembershipMissing(false);
     queryClient.clear();
     persistAuthSession(result);
     clearOnboardingState();
@@ -167,6 +174,9 @@ export default function AccountLogin() {
       .then(async (result) => {
         if (cancelled || !result.account) return;
         setStage("authenticated");
+        // Explicit Exit setup must show login instead of auto-resuming setup.
+        // No token, membership, draft, or authentication state is changed.
+        if (exitedSetup) return;
         // A valid account session is not by itself a retail session.
         // Only the server-issued membership-bound session can open /app.
         try {
@@ -177,7 +187,7 @@ export default function AccountLogin() {
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, []);
+  }, [exitedSetup]);
 
   useEffect(() => {
     if (resendWait <= 0) return undefined;
@@ -242,8 +252,27 @@ export default function AccountLogin() {
     await requestCode();
   }
 
+  // STORVEX_OTP_AUTO_02E
+  const lastAutoAttempt = useRef("");
+
+  useEffect(() => {
+    if (stage !== "otp" || busy || pending.current || !challengeId) return;
+
+    const value = digits.join("");
+    if (!/^[0-9]{6}$/.test(value)) {
+      lastAutoAttempt.current = "";
+      return;
+    }
+
+    const attempt = `${challengeId}:${value}`;
+    if (lastAutoAttempt.current === attempt) return;
+
+    lastAutoAttempt.current = attempt;
+    void verifyCode();
+  }, [stage, digits, challengeId, busy]);
+
   async function verifyCode(event) {
-    event.preventDefault();
+    event?.preventDefault();
     if (pending.current) return;
 
     const code = digits.join("");
@@ -504,12 +533,14 @@ export default function AccountLogin() {
                     <Check size={34} aria-hidden="true" />
                   </div>
 
-                  <h2>You're signed in</h2>
+                  <h2>{membershipMissing ? 'Select how to continue' : "You're signed in"}</h2>
                   <p className="svx-signup-description">
-                    Your Storvex account is ready.
-                    Continue to your business.
+                    {membershipMissing
+                      ? 'No business membership was found for this account session. Staff should use their existing workspace sign-in; business owners may continue setup.'
+                      : 'Your Storvex account is ready. Continue to your business.'}
                   </p>
 
+                  {!membershipMissing && (
                   <button
                     type="button"
                     className="svx-signup-primary"
@@ -526,6 +557,18 @@ export default function AccountLogin() {
                     {busy ? "Opening your business..." : "Continue to your business"}
                     <ArrowRight size={17} />
                   </button>
+                  )}
+
+                  {membershipMissing && (
+                    <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
+                      <Link className="svx-signup-primary" to="/login/workspace">
+                        Staff sign in <ArrowRight size={17} aria-hidden="true" />
+                      </Link>
+                      <Link className="svx-signup-text-action" to="/business-setup">
+                        Set up my own business
+                      </Link>
+                    </div>
+                  )}
 
                   <button
                     type="button"
@@ -548,10 +591,17 @@ export default function AccountLogin() {
             </div>
 
             {stage !== "authenticated" && (
-              <p className="svx-account-login-bottom">
-                New to Storvex?{" "}
-                <Link to="/signup">Create an account</Link>
-              </p>
+              <>
+                {/* STORVEX_STAFF_DIRECT_SIGNIN_ENTRY_V1: existing authorized retail staff login */}
+                <p className="svx-account-login-bottom">
+                  Working for a business?{" "}
+                  <Link to="/login/workspace">Staff sign in</Link>
+                </p>
+                <p className="svx-account-login-bottom">
+                  New to Storvex?{" "}
+                  <Link to="/signup">Create an account</Link>
+                </p>
+              </>
             )}
           </div>
         </div>

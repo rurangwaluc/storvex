@@ -1,3 +1,4 @@
+const { getPerformance } = require("../marketplace/marketplace.performance.service");
 const {
   getMarketplaceAnalytics,
 } = require("../marketplace/marketplace.analytics.service");
@@ -33,7 +34,7 @@ async function getMarketplaceAnalyticsController(
 ) {
   try {
     const analytics =
-      await getMarketplaceAnalytics(
+      await (req.query?.dashboard === "mp06" ? getPerformance : getMarketplaceAnalytics)(
         tenantIdFromRequest(req),
         req.query || {},
       );

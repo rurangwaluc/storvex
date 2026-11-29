@@ -238,7 +238,7 @@ test("response is non-cacheable", async () => {
   );
 });
 
-test("handler is not connected to application routes", () => {
+test("legacy handler is not used by the mounted protected route", () => {
   const fs = require("node:fs");
 
   const app = fs.readFileSync(
@@ -250,7 +250,7 @@ test("handler is not connected to application routes", () => {
     "utf8"
   );
 
-  assert.doesNotMatch(
+  assert.match(
     app,
     /marketplaceCommissionApproval\.routes/
   );

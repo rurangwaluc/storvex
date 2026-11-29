@@ -224,8 +224,26 @@ export default function AccountSignup() {
     }
   }
 
+  // STORVEX_OTP_AUTO_02E
+  const lastAutoAttempt = useRef("");
+
+  useEffect(() => {
+    if (stage !== "otp" || busy || pending.current || !challengeId) return;
+
+    if (!/^[0-9]{6}$/.test(code)) {
+      lastAutoAttempt.current = "";
+      return;
+    }
+
+    const attempt = `${challengeId}:${code}`;
+    if (lastAutoAttempt.current === attempt) return;
+
+    lastAutoAttempt.current = attempt;
+    void verifyCode();
+  }, [stage, code, challengeId, busy]);
+
   async function verifyCode(event) {
-    event.preventDefault();
+    event?.preventDefault();
     if (pending.current) return;
 
     if (!OTP.test(code)) {

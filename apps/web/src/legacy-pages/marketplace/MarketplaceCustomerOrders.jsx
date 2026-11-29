@@ -1,3 +1,8 @@
+import "./MarketplaceBuyerTabs.css";
+import BuyerOrderDetails from "./MarketplaceBuyerOrderDetails";
+import "./MarketplacePremiumOrders.css";
+import { BuyerPagination } from "./MarketplaceBuyerPagination";
+import { useNavigate } from "react-router-dom";
 import { printSellerOrderDocument } from "./sellerOrderPrint.mjs";
 import { createPortal } from "react-dom";
 import {
@@ -272,6 +277,7 @@ function OrderIssueAction({ order, onViewProgress }) {
 
   return (
     <div className="svx-web04-issue">
+      <p className="svx-web04-issue-prompt">Need help with an order or dispute?</p>
       <button
         type="button"
         className="svx-web04-issue-toggle"
@@ -426,7 +432,24 @@ function EmptyOrders() {
   );
 }
 
-export default function MarketplaceCustomerOrders() {
+export default function MarketplaceCustomerOrders({deepOrderId = null}) {
+  const [supportId, setSupportId] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [range, setRange] = useState("all");
+  const [page,setPage]=useState(1);
+  const [size,setSize]=useState(10);
+  const [sort,setSort]=useState("latest");
+  const [dates,setDates]=useState({from:"",to:""});
+  const [draft,setDraft]=useState({from:"",to:""});
+  const navigate=useNavigate();
+  const scroll=useRef(null);
+  const [debounced,setDebounced]=useState("");
+  useEffect(()=>{const timer=setTimeout(()=>setDebounced(search),250);return ()=>clearTimeout(timer);},[search]);
+  useEffect(()=>{if(!deepOrderId&&scroll.current!==null){const y=scroll.current;scroll.current=null;requestAnimationFrame(()=>window.scrollTo(0,y));}},[deepOrderId]);
+  function orderPath(id){return `/marketplace/account?order=${encodeURIComponent(id)}`;}
+  function openOrder(id){scroll.current=window.scrollY;setSupportId(null);navigate(orderPath(id));}
+
   const [document, setDocument] = useState(null);
   const [documentError, setDocumentError] = useState("");
   const [documentLoading, setDocumentLoading] = useState(false);
@@ -481,23 +504,15 @@ export default function MarketplaceCustomerOrders() {
     }
   }
 
-  const ordersQuery = useQuery({
-    queryKey:
-      marketplaceQueryKeys.customerOrders(),
-    queryFn:
-      loadMarketplaceCustomerOrders,
-    staleTime: 60_000,
-    gcTime: 15 * 60_000,
-    retry: 1,
-    refetchOnWindowFocus: false,
-  });
-
-  const orders = Array.isArray(
-    ordersQuery.data?.orders,
-  )
-    ? ordersQuery.data.orders
-    : [];
-
+  const params = new URLSearchParams(deepOrderId ? {orderId:deepOrderId} : {page:String(page),size:String(size),group:filter,search:debounced,range,sort,...(range==="custom"?dates:{})});
+  const ordersQuery=useQuery({queryKey:[...marketplaceQueryKeys.customerOrders(),"premium",params.toString()],queryFn:()=>marketplaceCustomerRequest(`/marketplace/customer/orders?${params}`),staleTime:30000,retry:1,refetchOnWindowFocus:false});
+  const orders=Array.isArray(ordersQuery.data?.orders)?ordersQuery.data.orders:[];
+  const group = order => order.status === "COMPLETED" ? "completed" : ["REJECTED", "CANCELLED"].includes(order.status) ? "cancelled" : ["REQUESTED", "CONFIRMED", "PREPARING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "DELIVERY_FAILED"].includes(order.status) ? "active" : "other";
+  const filters=[["all","All orders"],["active","Active"],["completed","Completed"],["cancelled","Cancelled"]];
+  const total=ordersQuery.data?.total||0, current=ordersQuery.data?.page||1;
+  const listing={start:(current-1)*size,end:Math.min(current*size,total),current,pages:Math.max(1,Math.ceil(total/size)),setPage:n=>{setPage(n);setSupportId(null);}};
+  const visible=orders;
+  useEffect(()=>{if(!deepOrderId&&ordersQuery.data&&current!==page)setPage(current);},[deepOrderId,ordersQuery.data,current,page]);
   const error =
     ordersQuery.error?.message ||
     "We could not load your orders.";
@@ -539,18 +554,20 @@ export default function MarketplaceCustomerOrders() {
     );
   }
 
-  if (!orders.length) {
-    return <EmptyOrders />;
+  if (deepOrderId && !orders.some(order => String(order.id) === deepOrderId)) {
+    return <section className="ba08"><Link className="ba08-back" to="/marketplace/account">Back to my orders</Link><p role="alert">This order is not available in your account.</p></section>;
+  }
+
+  if (!deepOrderId && !orders.length && !total && filter==="all" && !debounced && range==="all") {
+    return <>{deepOrderId && <p role="alert">This order is not available in your account.</p>}<EmptyOrders /></>;
   }
 
   return (
     <section className="svx-customer-orders">
+      {deepOrderId ? <BuyerOrderDetails key={deepOrderId} order={orders.find(order => String(order.id) === deepOrderId)} onSummary={openDocument} summaryLoading={documentLoading} IssueAction={OrderIssueAction}/> : <>
       <div className="svx-customer-orders-heading">
         <div>
-          <h2>My orders</h2>
-          <p>
-            Follow your orders and see what happens next.
-          </p>
+          <h2 className="ba03-sr-only">My orders</h2>
         </div>
 
         <strong>
@@ -561,8 +578,13 @@ export default function MarketplaceCustomerOrders() {
         </strong>
       </div>
 
+      <div className="ba02-filters" aria-label="Filter orders">{filters.map(([key,label]) => <button type="button" key={key} aria-pressed={filter===key} onClick={()=>{setFilter(key);setPage(1);}}>{label} ({ordersQuery.data?.counts?.[key] ?? 0})</button>)}</div>
+      <div className="ba02-search ba-premium-toolbar"><input type="search" aria-label="Search orders" placeholder="Search by product, store or order number" value={search} maxLength={150} onChange={e=>{setSearch(e.target.value);setPage(1);}}/>
+      <details className="ba03-date"><summary><Clock3 size={15}/>{({all:"All dates",30:"Last 30 days",90:"Last 90 days",365:"Last year",custom:"Custom dates"})[range]}<ChevronDown size={15}/></summary><div className="ba03-date-options">{[["all","All dates"],["30","Last 30 days"],["90","Last 90 days"],["365","Last year"]].map(([value,label])=><button key={value} type="button" aria-pressed={range===value} onClick={e=>{setRange(value);setPage(1);e.currentTarget.closest("details").open=false;}}>{label}{range===value&&<Check size={14}/>}</button>)}<form onSubmit={e=>{e.preventDefault();if(draft.from&&draft.to&&draft.from<=draft.to){setDates(draft);setRange("custom");setPage(1);e.currentTarget.closest("details").open=false;}}}><label>From<input type="date" required value={draft.from} onChange={e=>setDraft({...draft,from:e.target.value})}/></label><label>To<input type="date" required min={draft.from} value={draft.to} onChange={e=>setDraft({...draft,to:e.target.value})}/></label><button type="submit">Apply dates</button></form></div></details>
+      <details className="ba03-date"><summary>{sort==="latest"?"Latest first":"Oldest first"}<ChevronDown size={15}/></summary><div className="ba03-date-options">{[["latest","Latest first"],["oldest","Oldest first"]].map(([value,label])=><button key={value} type="button" aria-pressed={sort===value} onClick={e=>{setSort(value);setPage(1);e.currentTarget.closest("details").open=false;}}>{label}</button>)}</div></details></div>
+      {!visible.length && <div className="ba01-card ba01-empty">No matching orders. <button className="ba01-secondary" onClick={()=>{setSearch("");setFilter("all");setRange("all");setPage(1);}}>Clear filters</button></div>}
       <div className="svx-customer-orders-list">
-        {orders.map((order) => {
+        {visible.map((order) => {
           const StatusIcon =
             statusIcon(order.status);
 
@@ -576,127 +598,67 @@ export default function MarketplaceCustomerOrders() {
             );
 
           return (
-            <article
-              key={order.id}
-              className="svx-customer-order-card"
-            >
-              <header className="svx-customer-order-top">
-                <div>
-                  <span>Ordered from</span>
-                  <h3>{order.storeName}</h3>
-
-                  <p>
-                    Order {order.orderNumber}
-                  </p>
-                </div>
-
-                <div
-                  className={`svx-customer-order-status is-${String(
-                    order.status || "",
-                  ).toLowerCase()}`}
-                >
-                  <StatusIcon size={16} />
-                  {order.statusLabel}
-                </div>
+            <article key={order.id} className="svx-customer-order-card ba03-order ba-premium-order" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.target.closest("a,button,input,select,textarea,summary,label,form,[role=region]" )||window.getSelection()?.toString())return;openOrder(order.id);}}>
+              <header className="ba03-order-head">
+                <strong>Order {order.orderNumber}</strong>
+                <span><Clock3 size={14}/> {formatDate(order.placedAt,order.market)}</span>
+                <span><Truck size={14}/> {receiveByLabel(order.fulfilmentMethod)}</span>
+                <span className="ba03-order-status" data-status={order.status}><StatusIcon size={15}/>{order.statusLabel}</span>
               </header>
-
-              <div className="svx-customer-order-body">
-                <div className="svx-customer-order-product">
-                  {firstItem?.image ? (
-                    <img
-                      src={firstItem.image}
-                      alt=""
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="svx-customer-order-product-image">
-                      <ShoppingBag size={24} />
-                    </span>
-                  )}
-
-                  <div>
-                    <strong>
-                      {firstItem?.name ||
-                        "Marketplace order"}
-                    </strong>
-
-                    {categoryLabel(
-                      firstItem?.category,
-                    ) ? (
-                      <span>
-                        {categoryLabel(
-                          firstItem?.category,
-                        )}
-                      </span>
-                    ) : null}
-
-                    {remainingItems > 0 ? (
-                      <small>
-                        Plus {remainingItems} more{" "}
-                        {remainingItems === 1
-                          ? "product"
-                          : "products"}
-                      </small>
-                    ) : null}
-                  </div>
+              <div className="ba03-order-body">
+                <div className="ba03-product">
+                  <div className="ba03-product-image">{firstItem?.image ? <img src={firstItem.image} alt="" loading="lazy"/> : <ShoppingBag size={24}/>}</div>
+                  <div className="ba03-product-copy"><strong>{firstItem?.name || "Marketplace order"}</strong><span>{order.storeName}</span><div className="ba03-price"><strong>{formatMoney(order.total,order.currency)}</strong>{remainingItems > 0 && <small>+ {remainingItems} more {remainingItems===1?"product":"products"}</small>}</div></div>
                 </div>
-
-                <dl className="svx-customer-order-details">
-                  <div>
-                    <dt>Placed</dt>
-                    <dd>
-                      {formatDate(
-                        order.placedAt,
-                        order.market,
-                      )}
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt>Receive by</dt>
-                    <dd>
-                      {receiveByLabel(
-                        order.fulfilmentMethod,
-                      )}
-                    </dd>
-                  </div>
-                </dl>
+                <div className="ba03-order-actions">
+                  {order.id && <Link className={group(order)==="active" ? "ba01-primary" : "ba01-secondary"} to={orderPath(order.id)} onClick={()=>{scroll.current=window.scrollY;setSupportId(null);}}>{group(order)==="active"?"Track order":"View order"}<ArrowRight size={16}/></Link>}
+                  <button type="button" className="ba01-secondary" disabled={documentLoading} onClick={()=>void openDocument(order.id)}>{documentLoading && lastRequestedOrderId===order.id ? "Loading…" : "Order summary"}</button>
+                  <button type="button" className="ba01-secondary ba03-more-trigger" aria-label={`Order support for ${order.orderNumber}`} aria-expanded={supportId===order.id} onClick={()=>setSupportId(id=>id===order.id?null:order.id)}>…</button>
+                </div>
               </div>
-
-              <footer className="svx-customer-order-footer">
-                <div>
-                  <span>Order total</span>
-                  <strong>
-                    {formatMoney(
-                      order.total,
-                      order.currency,
-                    )}
-                  </strong>
-                </div>
-
-                <button
-                  type="button"
-                  className="svx-web04-document-open"
-                  disabled={documentLoading}
-                  onClick={() => void openDocument(order.id)}
-                >
-                  {documentLoading ? "Loading summary…" : "Order summary"}
-                </button>
-                <Link
-                  to={`/marketplace/orders/${encodeURIComponent(
-                    order.trackingToken,
-                  )}`}
-                  className="svx-customer-order-link"
-                >
-                  View order
-                  <ArrowRight size={17} />
-                </Link>
-              </footer>
-              <OrderIssueAction order={order} onViewProgress={() => void openDocument(order.id)} />
+              {supportId===order.id && <div className="ba03-support" role="region" aria-label="Order support"><OrderIssueAction order={order} onViewProgress={()=>void openDocument(order.id)}/></div>}
             </article>
           );
         })}
       </div>
+      <div className="ba-premium-pagination">
+<div className="ba-premium-page-count" aria-live="polite">
+  Showing {total ? listing.start + 1 : 0}–{listing.end} of {total} orders
+</div>
+<nav className="ba-premium-page-nav" aria-label="Order pages">
+  <button type="button"
+    aria-label="Previous page"
+    disabled={listing.current <= 1}
+    onClick={()=>listing.setPage(listing.current-1)}>
+    ‹
+  </button>
+  {Array.from(new Set([
+    1,
+    listing.current-1,
+    listing.current,
+    listing.current+1,
+    listing.pages
+  ])).filter(n=>n>=1&&n<=listing.pages)
+    .sort((a,b)=>a-b).map((n,i,all)=>
+      <span className="ba-premium-page-item" key={n}>
+        {i>0&&n-all[i-1]>1&&<span>…</span>}
+        <button type="button"
+          aria-label={`Page ${n}`}
+          aria-current={n===listing.current?"page":undefined}
+          onClick={()=>listing.setPage(n)}>
+          {n}
+        </button>
+      </span>
+    )}
+  <button type="button"
+    aria-label="Next page"
+    disabled={listing.current>=listing.pages}
+    onClick={()=>listing.setPage(listing.current+1)}>
+    ›
+  </button>
+</nav>
+<details className="ba03-date"><summary>Rows per page: {size}<ChevronDown size={15}/></summary><div className="ba03-date-options">{[10,20,50].map(n=><button key={n} type="button" aria-pressed={n===size} onClick={e=>{setSize(n);setPage(1);e.currentTarget.closest("details").open=false;}}>{n}</button>)}</div></details></div>
+      </>}
       {documentError ? (
         <div className="svx-web04-document-error" role="alert">
           <p>{documentError}</p>
@@ -721,7 +683,7 @@ export default function MarketplaceCustomerOrders() {
             <header className="svx-orderdoc-v3-toolbar">
               <h2 id="svx-orderdoc-v3-title">Order summary</h2>
               <div className="svx-orderdoc-v3-actions">
-                <button type="button" className="svx-orderdoc-v3-print" onClick={(event) => printSellerOrderDocument(event.currentTarget.closest(".svx-seller-document"))} aria-label="Print order summary" title="Print order summary">
+                <button type="button" className="svx-orderdoc-v3-print" onClick={(event) => printSellerOrderDocument(event.currentTarget.closest(".svx-seller-document"))} aria-label="Print summary" title="Print summary">
                   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M18 12h.01"/></svg>
                 </button>
                 <button type="button" className="svx-orderdoc-v3-close" ref={closeRef} onClick={() => setDocument(null)} aria-label="Close order summary">×</button>
@@ -768,9 +730,11 @@ export default function MarketplaceCustomerOrders() {
                 <div><strong>Payment status</strong><p>{document.paymentStatus?.label || "Payment confirmation unavailable"}</p></div>
                 <p>{document.paymentStatus?.message || "No independently verified payment update is available."}</p>
               </section>
-              {(document.refundDispute?.refund?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.refund.status)) ||
-                (document.refundDispute?.dispute?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.dispute.status)) ? (
-                  <section className="svx-seller-document-case" aria-label="Order issue and refund progress">
+              <section className="svx-seller-document-case" aria-label="Refunds and disputes">
+                <h3>Refunds and disputes</h3>
+                {(document.refundDispute?.refund?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.refund.status)) ||
+                  (document.refundDispute?.dispute?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.dispute.status)) ? (
+                  <>
                     {document.refundDispute?.dispute?.status && !["UNAVAILABLE", "NONE_RECORDED"].includes(document.refundDispute.dispute.status) ? (
                       <>
                         <strong>Your reported issue</strong>
@@ -794,8 +758,11 @@ export default function MarketplaceCustomerOrders() {
                       <><strong>Refund update</strong><p>{document.refundDispute.refund.label || "Refund update unavailable"}</p></>
                     ) : null}
                     <p>Payment and refunds are handled separately.</p>
-                  </section>
-                ) : null}
+                  </>
+                ) : (
+                  <p>No refund or dispute has been recorded for this order.</p>
+                )}
+              </section>
               <footer className="svx-seller-document-footer">
                 <div><strong>{document.storeName}</strong><span>{document.support?.storePhone ? `Contact: ${document.support.storePhone}` : "Contact the store using your order tracking page"}</span></div>
                 <p id="svx-orderdoc-v3-disclaimer">Store order summary only — not proof of payment or a tax receipt. Do not pay again solely because payment status is unavailable.</p>

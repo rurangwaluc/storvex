@@ -248,8 +248,8 @@ function toCashMovementDto(movement) {
 
 // -------- db helpers --------
 
-async function getOpenSession(tenantId, branchId) {
-  const rows = await prisma.$queryRaw`
+async function getOpenSession(tenantId, branchId, db = prisma) {
+  const rows = await db.$queryRaw`
     select
       cs.id,
       cs.tenant_id,
@@ -852,7 +852,27 @@ router.post(
 
       const closeNote = cleanString(req.body?.closeNote || req.body?.note);
 
-      const rows = await prisma.$queryRaw`
+      // MP03R: share the session row lock with Marketplace cash completion.
+      // READ COMMITTED gives the aggregate a fresh snapshot after lock acquisition.
+      const rows = await prisma.$transaction(async (tx) => {
+        const locked = await tx.$queryRaw`
+          select id from public.cash_sessions
+          where id::text = ${String(open.id)}::text
+            and tenant_id::text = ${String(tenantId)}::text
+            and branch_id::text = ${String(branchId)}::text
+            and closed_at is null
+          for update
+        `;
+        if (!locked?.length) return [];
+
+        const fresh = await getOpenSession(tenantId, branchId, tx);
+        if (!fresh || String(fresh.id) !== String(open.id)
+          || BigInt(String(fresh.expected_cash ?? 0)) !== expectedCash
+          || String(fresh.movement_count) !== String(open.movement_count)) {
+          return [];
+        }
+
+        return tx.$queryRaw`
         update public.cash_sessions
         set
           closed_at = now(),
@@ -887,11 +907,13 @@ router.post(
           created_at
       `;
 
+      }, { isolationLevel: "ReadCommitted" });
+
       const session = rows?.[0];
 
       if (!session) {
         return res.status(409).json({
-          message: "Drawer could not be closed because it is no longer open",
+          message: "Cash drawer changed or is no longer open. Refresh the balance and recount before closing.",
           code: "CASH_DRAWER_CLOSE_CONFLICT",
           branchId,
         });

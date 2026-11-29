@@ -278,8 +278,11 @@ async function forgotPassword(
     const now =
       new Date();
 
-    await prisma.$transaction([
-      prisma
+    const issued=await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT 1::int AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(${"BA06_V1:"+customer.id},0))) x`;
+      const live=await tx.marketplaceCustomer.findUnique({where:{id:customer.id}});
+      if(!live||live.status!=="ACTIVE"||live.email!==email)return false;
+      await tx
         .marketplaceCustomerPasswordReset
         .updateMany({
           where: {
@@ -290,9 +293,8 @@ async function forgotPassword(
           data: {
             usedAt: now,
           },
-        }),
-
-      prisma
+        });
+      await tx
         .marketplaceCustomerPasswordReset
         .create({
           data: {
@@ -304,8 +306,10 @@ async function forgotPassword(
             requestedIp:
               ipAddress,
           },
-        }),
-    ]);
+        });
+      return true;
+    });
+    if(!issued)return res.json({message:GENERIC_MESSAGE});
 
     const resetUrl =
       `${frontendBaseUrl(req)}` +
@@ -478,6 +482,7 @@ async function resetPassword(
     const transactionResult =
       await prisma.$transaction(
         async (tx) => {
+          await tx.$queryRaw`SELECT 1::int AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(${"BA06_V1:"+resetRecord.customerId},0))) x`;
           const consumed =
             await tx
               .marketplaceCustomerPasswordReset

@@ -40,10 +40,12 @@ function buildQuery(params = {}) {
     q: cleanString(params.q),
     active: params.active,
     category: cleanString(params.category),
+    productId: cleanString(params.productId),
     subcategory: cleanString(params.subcategory),
     brand: cleanString(params.brand),
     lowStock: params.lowStock,
     outOfStock: params.outOfStock,
+    inStock: params.inStock,
     threshold: params.threshold,
     sort: params.sort,
     limit: params.limit,
@@ -68,8 +70,11 @@ function normalizeProductPayload(payload = {}) {
     subcategory: cleanString(payload.subcategory),
     subcategoryOther: cleanString(payload.subcategoryOther),
     brand: cleanString(payload.brand),
+    notes: cleanString(payload.notes),
     minStockLevel: payload.minStockLevel,
     costPrice: payload.costPrice,
+    openingUnitCost: payload.openingUnitCost,
+    openingCostEvidenceReference: cleanString(payload.openingCostEvidenceReference),
     sellPrice: payload.sellPrice,
     stockQty: payload.stockQty,
     categoryAttributes: cleanPlainObject(payload.categoryAttributes),
@@ -86,6 +91,8 @@ function normalizeStockAdjustmentPayload(payload = {}) {
         payload.lossReason,
     ).toUpperCase(),
     note: cleanString(payload.note),
+    acquisitionUnitCost: payload.acquisitionUnitCost,
+    acquisitionEvidenceReference: cleanString(payload.acquisitionEvidenceReference),
   });
 }
 
@@ -259,6 +266,16 @@ function filenameFromResponse(response, fallback) {
  *   branchScope
  * }
  */
+/** STORVEX_P05_TENANT_CATEGORY_REUSE_V1
+ * Existing categories saved on products of the authenticated business.
+ */
+export function getProductCategories(options = {}) {
+  return apiFetch(`${INVENTORY_BASE}/products/categories`, {
+    method: "GET",
+    ...withBranchOptions(options),
+  });
+}
+
 export function getProducts(params = {}, options = {}) {
   return apiFetch(`${INVENTORY_BASE}/products`, {
     method: "GET",
@@ -673,6 +690,21 @@ export function adjustStock(productId, payload, options = {}) {
   });
 }
 
+// STORVEX_MANUAL_RESERVATION_V1 — current-branch, owner-only operations.
+export function getManualStockReservations(productId, options={}) {
+  return apiFetch(`${INVENTORY_BASE}/products/${encodeURIComponent(productId)}/manual-reservations`, { ...withBranchOptions(options) });
+}
+export function reserveManualStock(productId, payload, options={}) {
+  return apiFetch(`${INVENTORY_BASE}/products/${encodeURIComponent(productId)}/manual-reservations`, {
+    method:"POST", body:payload, ...withBranchOptions(options)
+  });
+}
+export function releaseManualStock(productId, reservationId, payload, options={}) {
+  return apiFetch(`${INVENTORY_BASE}/products/${encodeURIComponent(productId)}/manual-reservations/${encodeURIComponent(reservationId)}/release`, {
+    method:"POST", body:payload, ...withBranchOptions(options)
+  });
+}
+
 /**
  * Stock history for one product.
  */
@@ -717,6 +749,29 @@ export function getStockAdjustments(params = {}, options = {}) {
  *   }
  * }
  */
+
+// STORVEX_S06_COST_ENTRY_UI
+export function establishOpeningBalance(productId, payload, options = {}) {
+  const id = cleanString(productId);
+
+  if (!id) {
+    return Promise.reject(new Error("Product id is required"));
+  }
+
+  return apiFetch(
+    `${INVENTORY_BASE}/products/${encodeURIComponent(id)}/opening-balance`,
+    {
+      method: "POST",
+      body: {
+        unitCost: payload.unitCost,
+        expectedQuantity: payload.expectedQuantity,
+        evidenceReference: cleanString(payload.evidenceReference),
+      },
+      ...withBranchOptions(options),
+    }
+  );
+}
+
 export function getInventorySummary(params = {}, options = {}) {
   return apiFetch(`${INVENTORY_BASE}/summary`, {
     method: "GET",
@@ -836,6 +891,9 @@ const inventoryApi = {
   unpublishProductFromMarketplace,
 
   adjustStock,
+  getManualStockReservations,
+  reserveManualStock,
+  releaseManualStock,
   getProductStockAdjustments,
   getStockAdjustments,
   getInventorySummary,
@@ -848,3 +906,39 @@ const inventoryApi = {
 };
 
 export default inventoryApi;
+
+
+// STORVEX_C02_CORRECTIONS_API
+
+export function listInventoryCorrections(params={},options={}) {
+  return apiFetch(`${INVENTORY_BASE}/corrections`,{
+    method:"GET",
+    query:cleanObject({
+      status:params.status,
+      kind:params.kind,
+      q:params.q,
+      offset:params.offset,
+      pageSize:params.pageSize
+    }),
+    ...withBranchOptions(options)
+  });
+}
+
+export function submitInventoryCorrection(payload,options={}) {
+  return apiFetch(`${INVENTORY_BASE}/corrections`,{
+    method:"POST",
+    body:payload,
+    ...withBranchOptions(options)
+  });
+}
+
+export function decideInventoryCorrection(id,payload,options={}) {
+  return apiFetch(
+    `${INVENTORY_BASE}/corrections/${encodeURIComponent(id)}/decision`,
+    {
+      method:"POST",
+      body:payload,
+      ...withBranchOptions(options)
+    }
+  );
+}

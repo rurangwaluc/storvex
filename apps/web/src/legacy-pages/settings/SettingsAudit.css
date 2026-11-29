@@ -24,7 +24,7 @@
 .svx-audit-list-head h2 {
   margin: 8px 0 0;
   color: var(--settings-text, var(--color-text));
-  font-family: var(--settings-heading-font, Archivo, system-ui, sans-serif);
+  font-family: var(--settings-heading-font, Plus Jakarta Sans, system-ui, sans-serif);
   font-size: clamp(24px, 2.1vw, 34px);
   font-weight: 800;
   letter-spacing: -0.045em;
@@ -62,7 +62,7 @@
   display: block;
   margin-top: 6px;
   color: var(--settings-text, var(--color-text));
-  font-family: var(--settings-heading-font, Archivo, system-ui, sans-serif);
+  font-family: var(--settings-heading-font, Plus Jakarta Sans, system-ui, sans-serif);
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -266,7 +266,7 @@
 .svx-audit-drawer-header h3 {
   margin: 8px 0 0;
   color: var(--settings-text, var(--color-text));
-  font-family: var(--settings-heading-font, Archivo, system-ui, sans-serif);
+  font-family: var(--settings-heading-font, Plus Jakarta Sans, system-ui, sans-serif);
   font-size: clamp(24px, 2.1vw, 34px);
   font-weight: 800;
   letter-spacing: -0.045em;

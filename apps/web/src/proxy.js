@@ -20,6 +20,33 @@ export function proxy(request) {
     .split("/")
     .filter(Boolean);
 
+  // Isolated M6 financial acceptance page.
+  const isM6PlatformCommission =
+    process.env.NODE_ENV === "development" &&
+    process.env.VERCEL !== "1" &&
+    process.env.STORVEX_M6_FINANCIAL_ACCEPTANCE_ONLY === "true" &&
+    ["localhost", "127.0.0.1"].includes(
+      request.nextUrl.hostname
+    ) &&
+    request.nextUrl.port === "3001" &&
+    segments.join("/") === "platform/commission";
+
+  if (isM6PlatformCommission) {
+    const response = NextResponse.next();
+
+    response.headers.set(
+      "X-Robots-Tag",
+      "noindex, nofollow, noarchive"
+    );
+
+    response.headers.set(
+      "Cache-Control",
+      "private, no-store"
+    );
+
+    return response;
+  }
+
   const isSolutionPage =
     segments.length === 2 &&
     segments[0] === "solutions" &&

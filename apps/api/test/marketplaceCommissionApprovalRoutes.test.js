@@ -36,7 +36,7 @@ test("requires platform owner role", () => {
 test("uses commission approval access guard", () => {
   assert.match(
     source,
-    /requireMarketplaceCommissionApprovalOwner,\s*unavailable/
+    /requireMarketplaceCommissionApprovalOwner,\s*createWeb05ApprovalHandler/
   );
 });
 
@@ -54,22 +54,19 @@ test("does not accept client-supplied approver identity", () => {
   );
 });
 
-test("returns unavailable while approval is disabled", () => {
+test("mounted handler owns the disabled-by-default gate", () => {
   assert.match(
     source,
-    /status\(503\)\.json/
-  );
-  assert.match(
-    source,
-    /MARKETPLACE_COMMISSION_APPROVAL_NOT_ENABLED/
+    /createWeb05ApprovalHandler\(\{ makeProvider \}\)/
   );
 });
 
 test("responses cannot be cached", () => {
-  assert.match(
-    source,
-    /Cache-Control", "no-store"/
-  );
+  const handler = fs.readFileSync(path.join(
+    __dirname,
+    "../src/modules/marketplace/marketplaceCommissionApprovalWeb05Handler.js"
+  ), "utf8");
+  assert.match(handler, /Cache-Control", "no-store"/);
 });
 
 test("route module exports Express router", () => {
@@ -77,38 +74,31 @@ test("route module exports Express router", () => {
   assert.equal(typeof router, "function");
 });
 
-test("platform approval stays unavailable until authorized integration", () => {
+test("platform approval requires dedicated restricted integration", () => {
   const route = fs.readFileSync(routePath, "utf8");
 
-  assert.match(
-    route,
-    /MARKETPLACE_COMMISSION_APPROVAL_NOT_ENABLED/
-  );
-
-  assert.match(
-    route,
-    /return res\.status\(503\)\.json/
-  );
+  assert.match(route, /STORVEX_COMMISSION_APPROVAL_DATABASE_URL/);
+  assert.match(route, /storvex_marketplace_approval_http/);
 
   const app = fs.readFileSync(
     path.join(__dirname, "../src/app.js"),
     "utf8"
   );
 
-  assert.doesNotMatch(
+  assert.match(
     app,
     /require\(["'].*marketplaceCommissionApproval\.routes/
   );
 });
 
-test("approval route remains unmounted", () => {
+test("approval route is mounted under Platform only", () => {
   const app = fs.readFileSync(
     path.join(__dirname, "../src/app.js"),
     "utf8"
   );
 
-  assert.doesNotMatch(
+  assert.match(
     app,
-    /marketplaceCommissionApproval\.routes/
+    /\/api\/platform\/marketplace\/commission-policies/
   );
 });

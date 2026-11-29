@@ -213,7 +213,11 @@ async function createCustomerSession(
   const tokenId = crypto.randomUUID();
   const expiresAt = customerSessionExpiry();
 
-  await prisma.marketplaceCustomerSession.create({
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT 1::int AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(${"BA06_V1:"+customer.id},0))) x`;
+    const current=await tx.marketplaceCustomer.findUnique({where:{id:customer.id}});
+    if(!current || current.status!=="ACTIVE" || current.email!==customer.email || current.passwordHash!==customer.passwordHash || current.phone!==customer.phone) throw new Error("Account changed; sign in again.");
+    await tx.marketplaceCustomerSession.create({
     data: {
       customerId: customer.id,
       tokenId,
@@ -223,6 +227,7 @@ async function createCustomerSession(
       isRevoked: false,
       lastSeenAt: new Date(),
     },
+  });
   });
 
   return {
@@ -596,18 +601,20 @@ async function updateCustomerDetails(
       }
     }
 
-    const customer =
-      await prisma.marketplaceCustomer.update({
-        where: {
-          id:
-            req.marketplaceCustomer.id,
-        },
-        data: {
-          name,
-          phone,
-          countryCode: customerMarket.countryCode,
-        },
+    const previous = req.marketplaceCustomer;
+    const changedContact = phone !== previous.phone || customerMarket.countryCode !== previous.countryCode;
+    if (changedContact && previous.phoneVerifiedAt) {
+      return res.status(409).json({message: "Changing a verified phone requires verification of the new number.", code: "MARKETPLACE_CUSTOMER_PHONE_REVERIFICATION_REQUIRED"});
+    }
+    const customer = await prisma.$transaction(async (tx) => {
+      const result = await tx.marketplaceCustomer.updateMany({
+        where: {id: previous.id, status: "ACTIVE", phone: previous.phone, countryCode: previous.countryCode, phoneVerifiedAt: previous.phoneVerifiedAt},
+        data: {name, phone, countryCode: customerMarket.countryCode, ...(changedContact ? {phoneVerifiedAt: null} : {})},
       });
+      if (result.count !== 1) return null;
+      return tx.marketplaceCustomer.findUnique({where: {id: previous.id}});
+    });
+    if (!customer) return res.status(409).json({message: "Your account changed. Refresh and try again.", code: "MARKETPLACE_CUSTOMER_PROFILE_CONFLICT"});
 
     return res.json({
       message:
@@ -892,6 +899,42 @@ async function listCustomerOrders(
   res,
 ) {
   try {
+    if (req.query.orderId !== undefined || req.query.page !== undefined) {
+      const q=req.query;
+      const owner={marketplaceCustomerId:req.marketplaceCustomer.id};
+      const include={items:{orderBy:{createdAt:'asc'}}};
+      const invalid=()=>res.status(400).json({message:'Invalid order filters.'});
+      if(q.orderId!==undefined){
+        if(typeof q.orderId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(q.orderId))return invalid();
+        const order=await prisma.marketplaceRequest.findFirst({where:{...owner,id:q.orderId},include});
+        return res.json({orders:order?[publicCustomerOrder(order)]:[]});
+      }
+      const groups={active:['REQUESTED','CONFIRMED','PREPARING','READY_FOR_PICKUP','OUT_FOR_DELIVERY','DELIVERY_FAILED'],completed:['COMPLETED'],cancelled:['REJECTED','CANCELLED']};
+      const page=Number(q.page), size=Number(q.size||10), group=q.group||'all', sort=q.sort||'latest';
+      if(typeof q.page!=='string'||!/^\d+$/.test(q.page)||!Number.isSafeInteger(page)||page<1||page>1000000||![10,20,50].includes(size)||!['all',...Object.keys(groups)].includes(group)||!['latest','oldest'].includes(sort)||typeof (q.search||'')!=='string'||(q.search||'').length>150)return invalid();
+      const conditions=[]; const search=(q.search||'').trim();
+      if(search){const contains={contains:search,mode:'insensitive'};conditions.push({OR:[{requestNumber:contains},{sellerNameSnapshot:contains},{items:{some:{productTitleSnapshot:contains}}}]});}
+      const range=q.range||'all';
+      if(!['all','30','90','365','custom'].includes(range))return invalid();
+      const date={};
+      if(range==='custom'){
+        const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+        if(!day(q.from)||!day(q.to)||q.from>q.to)return invalid();
+        date.gte=new Date(q.from+'T00:00:00+02:00'); date.lt=new Date(Date.parse(q.to+'T00:00:00+02:00')+86400000);
+      }else if(range!=='all')date.gte=new Date(Date.now()-Number(range)*86400000);
+      if(Object.keys(date).length)conditions.push({OR:[{submittedAt:date},{submittedAt:null,createdAt:date}]});
+      const where={...owner,AND:conditions};
+      const selected=group==='all'?where:{...where,status:{in:groups[group]}};
+      const result=await prisma.$transaction(async tx=>{
+        const [total,all,active,completed,cancelled]=await Promise.all([tx.marketplaceRequest.count({where:selected}),tx.marketplaceRequest.count({where}),...Object.values(groups).map(inList=>tx.marketplaceRequest.count({where:{...where,status:{in:inList}}}))]);
+        const current=Math.min(page,Math.max(1,Math.ceil(total/size)));
+        const direction=sort==='oldest'?'asc':'desc';
+        const orders=await tx.marketplaceRequest.findMany({where:selected,include,orderBy:[{createdAt:direction},{id:direction}],skip:(current-1)*size,take:size});
+        return {orders:orders.map(publicCustomerOrder),total,page:current,size,counts:{all,active,completed,cancelled}};
+      },{isolationLevel:'RepeatableRead'});
+      return res.json(result);
+    }
+
     const orders =
       await prisma.marketplaceRequest.findMany({
         where: {

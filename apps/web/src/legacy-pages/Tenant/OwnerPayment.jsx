@@ -1272,7 +1272,7 @@ export default function OwnerPayment() {
             <button
               type="button"
               className="svx-business-premium__exit"
-              onClick={() => nav("/login")}
+              onClick={() => nav("/login?exit-setup=1")}
             >
               Exit setup
             </button>

@@ -1,4 +1,5 @@
 const prisma = require("../../config/database");
+const guestJourney = require("./marketplace.guestJourney");
 
 const {
   getPublicStore,
@@ -80,6 +81,7 @@ function normalizeVisitorId(value) {
   }
 
   if (
+    visitorId.startsWith(guestJourney.PREFIX) ||
     !/^[a-zA-Z0-9:_-]{16,80}$/.test(
       visitorId,
     )
@@ -368,6 +370,7 @@ async function visibleTenantAndProduct({
   storeSlug,
   productSlug,
 }) {
+  let observedAvailability = null;
   if (productSlug) {
     const publicProduct =
       await getPublicProduct(
@@ -386,6 +389,7 @@ async function visibleTenantAndProduct({
 
       throw error;
     }
+    observedAvailability = publicProduct.product?.availability || null;
   } else {
     const publicStore =
       await getPublicStore(
@@ -466,6 +470,7 @@ async function visibleTenantAndProduct({
 
   return {
     tenantId: profile.tenantId,
+    observedAvailability,
     productId:
       product?.id || null,
   };
@@ -504,6 +509,22 @@ async function recordMarketplaceAnalyticsEvent(
       normalized,
     );
 
+  const journey = !marketplaceCustomerId && payload.guestJourney === true
+    ? (() => {
+        const existing = guestJourney.readJourney(payload.journeyToken);
+        return existing?.tenant === target.tenantId ? existing : guestJourney.issueJourney(target.tenantId);
+      })() : null;
+  const visitorId = journey?.visitorId || normalized.visitorId;
+  const journeyResponse = journey ? {journeyToken:journey.token,journeyExpiresAt:journey.expiresAt} : {};
+  return prisma.$transaction(async tx => {
+  if (journey) {
+    await guestJourney.lockJourney(tx,journey);
+    if (Date.now() >= journey.expiresAt || await guestJourney.wasClaimed(tx,journey)) {
+      return {recorded:false,skipped:true,journeyReset:true};
+    }
+  }
+  const lockKey = JSON.stringify([target.tenantId,target.productId,normalized.eventType,normalized.searchTerm,marketplaceCustomerId ? `customer:${marketplaceCustomerId}` : `visitor:${visitorId}`]);
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))::text AS locked`;
   const cutoff = new Date(
     Date.now() -
       duplicateWindowMs(
@@ -517,12 +538,12 @@ async function recordMarketplaceAnalyticsEvent(
           marketplaceCustomerId,
         }
       : {
-          visitorId:
-            normalized.visitorId,
+          visitorId,
+          marketplaceCustomerId: null,
         };
 
   const duplicate =
-    await prisma
+    await tx
       .marketplaceAnalyticsEvent
       .findFirst({
         where: {
@@ -548,10 +569,11 @@ async function recordMarketplaceAnalyticsEvent(
     return {
       recorded: false,
       duplicate: true,
+      ...journeyResponse,
     };
   }
 
-  await prisma
+  await tx
     .marketplaceAnalyticsEvent
     .create({
       data: {
@@ -562,8 +584,8 @@ async function recordMarketplaceAnalyticsEvent(
         marketplaceCustomerId:
           marketplaceCustomerId ||
           null,
-        visitorId:
-          normalized.visitorId,
+        visitorId,
+        ...(journey ? {occurredAt:new Date()} : {}),
         eventType:
           normalized.eventType,
         searchTerm:
@@ -571,7 +593,9 @@ async function recordMarketplaceAnalyticsEvent(
         source:
           normalized.source,
         metadata:
-          normalized.metadata,
+          normalized.eventType === EVENT_TYPES.PRODUCT_VIEW && target.observedAvailability
+            ? {...(normalized.metadata || {}), observedAvailability: target.observedAvailability}
+            : normalized.metadata,
       },
       select: {
         id: true,
@@ -581,7 +605,9 @@ async function recordMarketplaceAnalyticsEvent(
   return {
     recorded: true,
     duplicate: false,
+    ...journeyResponse,
   };
+  }, {isolationLevel: "ReadCommitted", timeout: 10000});
 }
 
 function summarizeEventCounts(

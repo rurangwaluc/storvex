@@ -22,6 +22,7 @@ export default function LegacyClientApp({ queryClientInstance = queryClient }) {
           <App />
 
           <Toaster
+            containerStyle={{ zIndex: 2147483647 }}
           position="top-right"
           toastOptions={{
             duration: 3500,

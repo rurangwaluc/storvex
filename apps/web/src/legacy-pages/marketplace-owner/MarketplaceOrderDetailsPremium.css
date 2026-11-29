@@ -1,0 +1,1426 @@
+/* STORVEX MP03 — scoped order details, independent of the Orders list. */
+.svx-market-owner-detail-page {--mp03-primary:#FF5961;--mp03-accent:#E4F449;--mp03-surface:#fff;--mp03-soft:#f5f6f7;--mp03-text:#191919;--mp03-muted:#62676c;--mp03-line:#e4e6e8; color:var(--mp03-text);}
+:root[data-theme="dark"] .svx-market-owner-detail-page {--mp03-surface:#202020;--mp03-soft:#262626;--mp03-text:#f5f5f5;--mp03-muted:#b5b5b5;--mp03-line:#393939;}
+.svx-market-owner-detail-page.svx-market-owner-page .svx-market-owner-shell {container-type:inline-size;container-name:mp03-detail;width:100%;max-width:100%;padding:0;margin:0;overflow:visible;}
+.svx-mp03-heading {margin-bottom:20px;}
+.svx-mp03-heading nav {display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mp03-muted);margin-bottom:14px;}
+.svx-mp03-heading nav a {color:inherit;text-decoration:none;}
+.svx-mp03-heading-row {display:flex;align-items:center;gap:12px;}
+.svx-mp03-heading-row > div {flex:1;min-width:0;}
+.svx-mp03-heading h1 {font-size:30px;line-height:1.25;letter-spacing:-.035em;margin:0;font-weight:750;}
+.svx-mp03-heading p {font-size:13px;color:var(--mp03-muted);margin:4px 0 0;line-height:1.5;}
+.svx-mp03-back,.svx-mp03-menu summary {display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--mp03-line);border-radius:10px;background:var(--mp03-surface);color:var(--mp03-text);cursor:pointer;text-decoration:none;}
+.svx-mp03-menu {position:relative;flex:none;z-index:5;}
+.svx-mp03-menu summary {list-style:none;}
+.svx-mp03-menu summary::-webkit-details-marker {display:none;}
+.svx-mp03-menu button {position:absolute;right:0;top:calc(100% + 6px);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:12px;border:1px solid var(--mp03-line);border-radius:8px;background:var(--mp03-surface);color:var(--mp03-text);font:inherit;font-size:13px;cursor:pointer;}
+.svx-market-owner-detail-page .svx-market-owner-detail-hero.svx-mp03-hero {display:flex;flex-direction:column;align-items:stretch;gap:18px;min-height:0;padding:18px;border:1px solid var(--mp03-line);border-radius:14px;background:var(--mp03-surface);box-shadow:none;overflow:visible;}
+.svx-mp03-identity {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.svx-mp03-identity > div:nth-child(2) {flex:1;min-width:0;}
+.svx-mp03-identity-icon {display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:12px;background:rgba(255,89,97,.12);color:var(--mp03-primary);}
+.svx-mp03-hero small {display:block;color:var(--mp03-muted);font-size:12px;line-height:1.4;font-weight:500;}
+.svx-market-owner-detail-page .svx-mp03-hero h2 {margin:3px 0 0;font-size:clamp(17px,2.3cqi,25px);letter-spacing:-.025em;line-height:1.3;overflow-wrap:anywhere;}
+.svx-market-owner-detail-page .svx-mp03-hero .svx-market-owner-status {border-radius:999px;min-height:28px;padding:4px 12px;font-size:12px!important;white-space:normal;max-width:100%;}
+.svx-mp03-facts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr);gap:12px;}
+.svx-mp03-facts > div {display:flex;align-items:center;gap:10px;padding:4px 12px 4px 0;min-width:0;border-right:1px solid var(--mp03-line);}
+.svx-mp03-facts > div:last-child {border:0;padding-right:0;}
+.svx-mp03-facts svg {flex:none;color:var(--mp03-muted);}
+.svx-mp03-facts strong {display:block;margin-top:3px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;}
+.svx-mp03-hero-total strong {font-size:23px;font-weight:750;font-variant-numeric:tabular-nums;}
+.svx-market-owner-detail-page .svx-market-owner-detail-grid.svx-mp03-grid {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start;}
+.svx-mp03-main,.svx-mp03-side {display:grid;gap:14px;min-width:0;align-content:start;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-detail-card,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-next-step {width:100%;min-width:0;padding:16px;border:1px solid var(--mp03-line);border-radius:12px;background:var(--mp03-surface);color:var(--mp03-text);box-shadow:none;overflow:visible;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-detail-card > header {margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--mp03-line);}
+.svx-market-owner-detail-page .svx-mp03-grid h3 {display:flex;align-items:center;gap:9px;color:var(--mp03-text);margin:0;font-size:17px;line-height:1.4;font-weight:700;letter-spacing:-.02em;}
+.svx-mp03-grid h3 svg {flex:none;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-items {display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid {display:grid;grid-template-columns:minmax(0,1fr);border:0;border-radius:0;overflow:visible;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid > div {display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:10px;align-items:start;min-height:0;padding:8px 0;background:transparent;border:0;border-bottom:1px solid var(--mp03-line);}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid > div:last-child {border:0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid strong {margin:0;font-size:13px;font-weight:600;white-space:normal;overflow-wrap:anywhere;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid span {font-size:12px;color:var(--mp03-muted);font-weight:500;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-contact-actions {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-contact-actions a {width:auto;min-height:36px;padding:7px 10px;border-radius:8px;font-size:11px;font-weight:600;white-space:normal;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list {border:0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div {padding:10px 0;border:0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list span,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list strong {font-size:14px;color:var(--mp03-text);font-weight:500;white-space:normal;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div.is-total {border-top:1px solid var(--mp03-line);margin-top:4px;padding:14px 0 0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div.is-total strong,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div.is-total span {font-size:17px;font-weight:750;color:var(--mp03-text);}
+.svx-mp03-activity ol {margin:0;padding:0 0 0 9px;list-style:none;}
+.svx-mp03-activity li {position:relative;padding:0 0 16px 19px;border-left:1px solid var(--mp03-line);}
+.svx-mp03-activity li:last-child {border-color:transparent;padding-bottom:0;}
+.svx-mp03-activity li::before {content:"";position:absolute;left:-5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--mp03-muted);}
+.svx-mp03-activity li.is-latest::before {background:var(--mp03-accent);border:1px solid #8b992c;}
+.svx-mp03-activity li strong {display:block;font-size:13px;font-weight:650;}
+.svx-mp03-activity li time,.svx-mp03-updated {display:block;color:var(--mp03-muted);font-size:12px;margin:4px 0 0;line-height:1.5;}
+.svx-mp03-updated {margin-top:12px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-next-step p {font-size:13px;font-weight:500;color:var(--mp03-muted);line-height:1.55;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-request-actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-request-actions button,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-action-confirmation button,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-pickup-completion > button {min-height:44px;border-radius:9px;font-size:13px;font-weight:650;white-space:normal;line-height:1.35;padding:10px 12px;}
+.svx-market-owner-detail-page .svx-mp03-grid .is-confirm {background:#FF5961;border-color:#FF5961;color:#191919;-webkit-text-fill-color:#191919;}
+.svx-market-owner-detail-page .svx-mp03-grid .is-confirm:hover:not(:disabled) {background:#f34f58;border-color:#f34f58;}
+.svx-market-owner-detail-page .svx-mp03-grid .is-reject {border-color:var(--mp03-line);background:transparent;color:var(--mp03-text);-webkit-text-fill-color:var(--mp03-text);}
+.svx-mp03-field {margin-top:14px;display:grid;gap:5px;}
+.svx-mp03-field small {font-size:12px;color:var(--mp03-muted);line-height:1.5;}
+.svx-mp03-grid .svx-premium-select {display:grid;gap:6px;min-width:0;}
+.svx-mp03-grid .svx-premium-select-label {font-size:12px;color:var(--mp03-muted);font-weight:600;}
+.svx-mp03-grid .svx-premium-select-trigger {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;border:1px solid var(--mp03-line);border-radius:8px;background:var(--mp03-surface);color:var(--mp03-text);font:inherit;font-size:13px;padding:10px 12px;cursor:pointer;}
+.svx-mp03-grid .svx-premium-select-trigger:disabled {opacity:.55;cursor:not-allowed;}
+.svx-mp03-grid .svx-market-owner-pickup-completion input {border-radius:8px;min-height:44px;}
+.svx-mp03-grid .svx-web05-finance {color:var(--mp03-text);}
+.svx-market-owner-detail-page .svx-mp03-grid button:focus-visible,.svx-mp03-heading a:focus-visible,.svx-mp03-heading summary:focus-visible {outline:2px solid #FF5961;outline-offset:2px;}
+@container mp03-detail (max-width:850px) {
+ .svx-market-owner-detail-page .svx-market-owner-detail-grid.svx-mp03-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+ .svx-mp03-main,.svx-mp03-side {display:contents;}
+ .svx-mp03-items {grid-column:1/-1;order:3;} .svx-mp03-summary {grid-column:1/-1;order:4;} .svx-mp03-customer {order:1;} .svx-mp03-fulfilment {order:2;} .svx-mp03-activity {grid-column:1/-1;order:5;} .svx-mp03-actions {grid-column:1/-1;order:6;} .svx-mp03-finance {grid-column:1/-1;order:7;}
+ .svx-mp03-facts {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+ .svx-mp03-facts > div:nth-child(2) {border:0;}
+ .svx-mp03-heading h1 {font-size:25px;}
+}
+@container mp03-detail (max-width:510px) {
+ .svx-mp03-heading nav {display:none;} .svx-mp03-heading {margin-bottom:14px;} .svx-mp03-heading h1 {font-size:22px;} .svx-mp03-heading p {font-size:12px;} .svx-mp03-heading-row {gap:8px;} .svx-mp03-back,.svx-mp03-menu summary {width:36px;height:40px;}
+ .svx-market-owner-detail-page .svx-market-owner-detail-hero.svx-mp03-hero {padding:12px;gap:12px;}
+ .svx-mp03-identity {gap:8px;} .svx-mp03-identity-icon {display:none;} .svx-market-owner-detail-page .svx-mp03-hero h2 {font-size:15px;} .svx-mp03-hero small {font-size:11px;} .svx-mp03-facts strong {font-size:12px;} .svx-mp03-facts svg {width:16px;height:16px;} .svx-mp03-hero-total strong {font-size:17px;} .svx-mp03-facts > div {gap:6px;padding-right:6px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-detail-card,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-next-step {padding:12px;}
+ .svx-market-owner-detail-page .svx-mp03-grid h3 {font-size:14px;gap:6px;} .svx-mp03-grid h3 svg {width:16px;height:16px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid > div {grid-template-columns:minmax(0,1fr);gap:2px;padding:6px 0;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid strong {font-size:12px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div.is-total strong {font-size:15px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-request-actions .is-confirm,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-request-actions .is-reject {grid-row:auto;}
+}
+@container mp03-detail (max-width:280px) {
+ .svx-mp03-customer,.svx-mp03-fulfilment {grid-column:1/-1;}
+ .svx-mp03-facts {grid-template-columns:minmax(0,1fr);} .svx-mp03-facts > div {border:0;}
+}
+@media(prefers-reduced-motion:reduce){.svx-market-owner-detail-page .svx-market-owner-skeleton {animation:none;}}
+.svx-mp03-activity li.is-negative::before {background:#FF5961;border-color:#FF5961;}
+
+/* STORVEX_MP03_APPROVED_ALIGNMENT */
+.svx-market-owner-detail-page .svx-mp03-heading h1 {font-size:30px;font-weight:750;line-height:1.25;}
+.svx-market-owner-detail-page .svx-mp03-heading p {font-size:14px;}
+.svx-market-owner-detail-page .svx-market-owner-detail-hero.svx-mp03-hero {padding:22px;gap:22px;}
+.svx-market-owner-detail-page .svx-mp03-hero h2 {font-size:clamp(20px,2.4cqi,28px);font-weight:750;}
+.svx-market-owner-detail-page .svx-mp03-identity-icon {width:58px;height:58px;}
+.svx-market-owner-detail-page .svx-mp03-facts strong {font-size:15px;}
+.svx-market-owner-detail-page .svx-mp03-hero-total strong {font-size:clamp(20px,2.5cqi,28px);font-weight:800;}
+.svx-market-owner-detail-page .svx-market-owner-detail-grid.svx-mp03-grid {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-detail-card,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-next-step {padding:20px;}
+.svx-market-owner-detail-page .svx-mp03-grid h3 {font-size:18px;font-weight:750;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid span {font-size:13px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid strong {font-size:14px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-contact-actions a {font-size:12px;min-height:40px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div.is-total strong,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div.is-total span {font-size:20px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-actions:is(.is-cancelled,.is-rejected,.is-delivery_failed) {border-color:rgba(255,89,97,.45);background:rgba(255,89,97,.08);}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-actions:is(.is-cancelled,.is-rejected,.is-delivery_failed) h3 {color:#b42335;}
+:root[data-theme="dark"] .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-actions:is(.is-cancelled,.is-rejected,.is-delivery_failed) h3 {color:#ff969c;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-actions:is(.is-cancelled,.is-rejected) h3::before {content:"×";display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid currentColor;border-radius:50%;font-size:24px;}
+.svx-mp03-activity li {padding-bottom:20px;}
+.svx-mp03-activity li strong {font-size:14px;line-height:1.4;}
+.svx-mp03-activity li time {font-size:13px;}
+.svx-mp03-activity li.is-latest.is-negative {background:rgba(255,89,97,.07);border-radius:0 8px 8px 0;}
+.svx-mp03-secondary {display:grid;gap:12px;margin:18px 0 24px;}
+.svx-mp03-fold {min-width:0;border:1px solid var(--mp03-line);border-radius:12px;background:var(--mp03-surface);color:var(--mp03-text);}
+.svx-mp03-fold > summary {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:14px 18px;cursor:pointer;list-style:none;}
+.svx-mp03-fold > summary::-webkit-details-marker {display:none;}
+.svx-mp03-fold > summary strong,.svx-mp03-fold > summary small {display:block;}
+.svx-mp03-fold > summary strong {font-size:15px;font-weight:700;}
+.svx-mp03-fold > summary small {font-size:12px;color:var(--mp03-muted);margin-top:4px;}
+.svx-mp03-fold-chevron {font-size:22px;line-height:1;flex:none;}
+.svx-mp03-fold[open] > summary {border-bottom:1px solid var(--mp03-line);}
+.svx-mp03-fold[open] > summary .svx-mp03-fold-chevron {transform:rotate(180deg);}
+.svx-mp03-fold > summary:focus-visible {outline:2px solid #FF5961;outline-offset:2px;}
+.svx-market-owner-detail-page .svx-mp03-fold > section {margin:0;padding:18px;border:0;border-radius:0 0 12px 12px;background:transparent;box-shadow:none;}
+.svx-mp03-fold .svx-web05-finance-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));}
+@container mp03-detail (max-width:850px) {
+ .svx-market-owner-detail-page .svx-market-owner-detail-grid.svx-mp03-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+ .svx-market-owner-detail-page .svx-mp03-heading h1 {font-size:25px;}
+ .svx-market-owner-detail-page .svx-mp03-hero.is-cancelled + .svx-mp03-grid .svx-mp03-items,.svx-market-owner-detail-page .svx-mp03-hero.is-rejected + .svx-mp03-grid .svx-mp03-items {order:0;}
+ .svx-market-owner-detail-page .svx-mp03-hero.is-cancelled + .svx-mp03-grid .svx-mp03-summary,.svx-market-owner-detail-page .svx-mp03-hero.is-rejected + .svx-mp03-grid .svx-mp03-summary {order:1;}
+ .svx-market-owner-detail-page .svx-mp03-hero:is(.is-cancelled,.is-rejected) + .svx-mp03-grid .svx-mp03-customer,.svx-market-owner-detail-page .svx-mp03-hero:is(.is-cancelled,.is-rejected) + .svx-mp03-grid .svx-mp03-fulfilment {order:2;}
+}
+@container mp03-detail (max-width:510px) {
+ .svx-market-owner-detail-page .svx-mp03-heading h1 {font-size:22px;}
+ .svx-market-owner-detail-page .svx-mp03-heading p {font-size:12px;}
+ .svx-market-owner-detail-page .svx-market-owner-detail-hero.svx-mp03-hero {padding:12px;gap:12px;}
+ .svx-market-owner-detail-page .svx-mp03-hero h2 {font-size:15px;}
+ .svx-market-owner-detail-page .svx-mp03-facts strong {font-size:12px;}
+ .svx-market-owner-detail-page .svx-mp03-hero-total strong {font-size:17px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-detail-card,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-next-step {padding:12px;}
+ .svx-market-owner-detail-page .svx-mp03-grid h3 {font-size:14px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid strong {font-size:12px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid span {font-size:11px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div.is-total strong,.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-money-list > div.is-total span {font-size:16px;}
+ .svx-mp03-fold > summary {padding:12px;}
+ .svx-market-owner-detail-page .svx-mp03-fold > section {padding:12px;}
+}
+@container mp03-detail (max-width:310px) {.svx-market-owner-detail-page .svx-mp03-customer,.svx-market-owner-detail-page .svx-mp03-fulfilment {grid-column:1/-1;}}
+
+/* STORVEX_MP03S_FINAL_APPROVED */
+.svx-market-owner-detail-page .svx-mp03-identity > div:nth-child(2) {flex:0 1 auto;}
+.svx-market-owner-detail-page .svx-mp03-identity {gap:16px;}
+.svx-market-owner-detail-page .svx-mp03-hero .svx-market-owner-status {text-transform:none;letter-spacing:0;font-weight:650;}
+.svx-market-owner-detail-page .svx-mp03-menu[open] {z-index:20;}
+.svx-mp03-menu button + button {top:calc(100% + 50px);}
+.svx-mp03-menu button {min-width:180px;min-height:44px;}
+.svx-mp03-secondary:empty {display:none;}
+.svx-mp03-finance-close {display:flex;justify-content:flex-end;padding:12px 18px 0;}
+.svx-mp03-finance-close button,.svx-mp03-support-warning button {font:inherit;color:var(--mp03-text);background:var(--mp03-surface);border:1px solid var(--mp03-line);border-radius:8px;padding:8px 12px;cursor:pointer;}
+.svx-mp03-support-warning {font-size:13px;color:var(--mp03-muted);}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-summary .svx-market-owner-money-list > div:first-child {padding-top:0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li.is-latest.is-negative {background:transparent;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li.is-negative::before {content:"×";display:grid;place-items:center;width:22px;height:22px;left:-12px;top:0;color:#191919;font-size:18px;line-height:1;border:0;background:#FF5961;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li {padding-left:22px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li:last-child {padding-bottom:0;}
+@container mp03-detail (min-width:851px) {
+ .svx-market-owner-detail-page .svx-market-owner-detail-grid.svx-mp03-grid {grid-template-columns:minmax(0,58fr) minmax(0,42fr);}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-info-grid > div {grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);}
+}
+@container mp03-detail (max-width:510px) {
+ .svx-market-owner-detail-page .svx-mp03-identity {gap:8px;}
+ .svx-market-owner-detail-page .svx-mp03-identity > div:nth-child(2) {flex:1 1 0;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-customer,.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-fulfilment {min-width:0;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-contact-actions a {min-height:40px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li strong {font-size:13px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li time {font-size:12px;}
+}
+
+/* STORVEX_MP03_FINAL_REFINEMENT */
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-customer .svx-market-owner-info-grid > div:has(.svx-mp03-inline-links) {grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr) auto;align-items:center;gap:8px;}
+.svx-mp03-inline-links {display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.svx-market-owner-detail-page .svx-mp03-inline-contact {display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--mp03-line);border-radius:9px;color:var(--mp03-text);background:transparent;text-decoration:none;}
+.svx-mp03-inline-contact:focus-visible,.svx-mp03-stock-preview button:focus-visible {outline:2px solid #FF5961;outline-offset:2px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity ol {padding-left:12px;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li {padding-left:27px;padding-bottom:20px;border-left:1px solid var(--mp03-line);}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li:last-child {border-color:transparent;padding-bottom:0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-activity li::before {display:none!important;}
+.svx-mp03-event-icon {position:absolute;left:-12px;top:0;display:grid;place-items:center;width:24px;height:24px;background:var(--mp03-surface);color:var(--mp03-muted);border-radius:50%;}
+.svx-mp03-activity li.is-latest .svx-mp03-event-icon {color:#859600;}
+:root[data-theme="dark"] .svx-mp03-activity li.is-latest .svx-mp03-event-icon {color:#E4F449;}
+.svx-mp03-activity li.is-negative .svx-mp03-event-icon {color:#FF5961!important;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-action-button.is-confirm {color:#fff!important;-webkit-text-fill-color:#fff!important;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-action-button.is-reject {border:1px solid var(--mp03-muted)!important;background:transparent;}
+.svx-market-owner-detail-page .svx-mp03-facts svg {width:26px;height:26px;}
+.svx-mp03-stock-preview {display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:10px;border:1px solid var(--mp03-line);border-radius:8px;color:var(--mp03-muted);font-size:13px;line-height:1.5;}
+.svx-mp03-stock-preview > svg {flex:none;}
+.svx-mp03-stock-preview > span {flex:1;min-width:0;}
+.svx-mp03-stock-preview.is-available {color:#187843;background:rgba(38,155,112,.08);}
+:root[data-theme="dark"] .svx-mp03-stock-preview.is-available {color:#65d69a;}
+.svx-mp03-stock-preview.is-short {color:#b42335;background:rgba(255,89,97,.08);}
+:root[data-theme="dark"] .svx-mp03-stock-preview.is-short {color:#ff969c;}
+.svx-mp03-stock-preview button {display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--mp03-line);border-radius:7px;background:transparent;color:inherit;cursor:pointer;}
+@container mp03-detail (max-width:850px) {
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-customer .svx-market-owner-info-grid > div:has(.svx-mp03-inline-links) {grid-template-columns:minmax(0,1fr) auto;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-customer .svx-market-owner-info-grid > div:has(.svx-mp03-inline-links) > span {grid-column:1/-1;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-customer .svx-market-owner-info-grid strong {overflow-wrap:anywhere;min-width:0;}
+}
+@container mp03-detail (max-width:510px) {
+ .svx-market-owner-detail-page .svx-mp03-facts svg {width:18px;height:18px;}
+ .svx-mp03-inline-contact {width:36px;height:36px;}
+ .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-customer .svx-market-owner-info-grid > div:has(.svx-mp03-inline-links) {grid-template-columns:minmax(0,1fr);}
+}
+
+/* STORVEX_MP03_COMPACT_ORDERED_ITEMS — scoped to ordered items only */
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-items .svx-market-owner-items {
+  container-type:inline-size;
+  container-name:mp03-items;
+  min-width:0;
+  padding:0;
+}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-items article.svx-mp03-compact-item {
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr) minmax(0,auto);
+  grid-template-areas:"image product amount";
+  grid-template-rows:auto;
+  align-items:center;
+  align-content:center;
+  gap:12px;
+  min-height:0;
+  height:auto;
+  padding:16px 0;
+  margin:0;
+  border:0;
+  border-bottom:1px solid var(--mp03-line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-items article.svx-mp03-compact-item:first-child {padding-top:0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-items article.svx-mp03-compact-item:last-child {padding-bottom:0;border-bottom:0;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-market-owner-product-image {
+  grid-area:image;display:grid;place-items:center;width:76px;height:76px;min-width:0;min-height:0;
+  aspect-ratio:1;align-self:center;margin:0;border:1px solid var(--mp03-line);border-radius:9px;
+  overflow:hidden;background:#fff;color:#666;box-sizing:border-box;
+}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-market-owner-product-image img {width:100%;height:100%;object-fit:contain;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-mp03-item-copy {grid-area:product;display:grid;gap:4px;min-width:0;align-self:center;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-mp03-item-copy strong {display:block;margin:0;font-size:14px;font-weight:650;line-height:1.45;color:var(--mp03-text);overflow-wrap:anywhere;white-space:normal;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-mp03-item-copy p {margin:0;font-size:12px;font-weight:500;line-height:1.45;color:var(--mp03-muted);overflow-wrap:anywhere;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-mp03-item-amount {grid-area:amount;display:grid;gap:4px;min-width:0;align-self:center;text-align:right;}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-mp03-item-amount span {margin:0;font-size:11px;line-height:1.4;color:var(--mp03-muted);}
+.svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-mp03-item-amount strong {margin:0;font-size:15px;font-weight:750;line-height:1.4;color:var(--mp03-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+@container mp03-items (max-width:420px) {
+  .svx-market-owner-detail-page .svx-mp03-grid .svx-market-owner-items article.svx-mp03-compact-item {grid-template-columns:60px minmax(0,1fr);grid-template-areas:"image product" "image amount";gap:6px 10px;}
+  .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-market-owner-product-image {width:60px;height:60px;align-self:start;}
+  .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-mp03-item-amount {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;text-align:left;gap:4px 8px;}
+  .svx-market-owner-detail-page .svx-mp03-grid .svx-mp03-compact-item .svx-mp03-item-amount strong {font-size:14px;}
+}
+
+
+/* STORVEX_MP03_FINAL_STRUCTURAL_ALIGNMENT */
+
+.svx-market-owner-detail-page
+.svx-market-owner-detail-grid.svx-mp03-final-structure {
+  display:grid;
+  grid-template-columns:minmax(0,55fr) minmax(0,45fr);
+  gap:16px;
+  align-items:start;
+  align-content:start;
+}
+
+.svx-mp03-final-structure > .svx-mp03-main,
+.svx-mp03-final-structure > .svx-mp03-side {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  align-items:start;
+  min-width:0;
+  gap:14px;
+}
+
+/* One cohesive card for items and totals. */
+
+.svx-market-owner-detail-page
+.svx-mp03-final-structure .svx-mp03-integrated-summary {
+  display:block;
+  width:100%;
+  min-width:0;
+  margin:18px 0 0;
+  padding:14px 0 0;
+  border:0;
+  border-top:1px solid var(--mp03-line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-summary .svx-market-owner-money-list {
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-summary
+.svx-market-owner-money-list > div {
+  padding:8px 0;
+  min-height:0;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-summary
+.svx-market-owner-money-list > div.is-total {
+  margin-top:8px;
+  padding:14px 0 0;
+  border-top:1px solid var(--mp03-line);
+}
+
+/* Compact timeline positioned below the operational actions. */
+
+.svx-market-owner-detail-page
+.svx-mp03-final-structure .svx-mp03-activity {
+  width:100%;
+  min-width:0;
+  margin:0;
+  height:auto;
+  min-height:0;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-final-structure .svx-mp03-activity ol {
+  margin:0;
+  padding-top:4px;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-final-structure .svx-mp03-activity li {
+  padding-bottom:16px;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-final-structure .svx-mp03-activity li:last-child {
+  padding-bottom:0;
+}
+
+/* Natural content height: no artificial stretching. */
+
+.svx-market-owner-detail-page
+.svx-mp03-final-structure .svx-market-owner-detail-card,
+.svx-market-owner-detail-page
+.svx-mp03-final-structure .svx-market-owner-next-step {
+  align-self:start;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  box-sizing:border-box;
+}
+
+/* Tablet: keep customer and fulfilment side by side. */
+
+@container mp03-detail (max-width:850px) {
+
+  .svx-market-owner-detail-page
+  .svx-market-owner-detail-grid.svx-mp03-final-structure {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .svx-mp03-final-structure > .svx-mp03-main,
+  .svx-mp03-final-structure > .svx-mp03-side {
+    display:contents;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-items {
+    grid-column:1/-1;
+    order:1!important;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-actions {
+    grid-column:1/-1;
+    order:2!important;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-customer {
+    grid-column:1;
+    order:3!important;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-fulfilment {
+    grid-column:2;
+    order:4!important;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-activity {
+    grid-column:1/-1;
+    order:5!important;
+  }
+
+}
+
+/* Phone and installed PWA. */
+
+@container mp03-detail (max-width:540px) {
+
+  .svx-market-owner-detail-page
+  .svx-market-owner-detail-grid.svx-mp03-final-structure {
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-customer,
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-fulfilment {
+    grid-column:1/-1;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-integrated-summary {
+    margin-top:14px;
+    padding-top:10px;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-integrated-summary
+  .svx-market-owner-money-list > div.is-total {
+    padding-top:12px;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-activity li {
+    padding-bottom:14px;
+  }
+
+}
+
+
+/* STORVEX_MP03_CONTEXT_AWARE_LAYOUT */
+
+.svx-market-owner-detail-page
+.svx-mp03-final-structure > .svx-mp03-side
+> .svx-mp03-actions {
+  width:100%;
+  min-width:0;
+  margin:0;
+  align-self:start;
+}
+
+/* Tablet: order summary, customer and fulfilment,
+   operational actions, then order timeline. */
+
+@container mp03-detail (max-width:850px) {
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-items {
+    order:1!important;
+    grid-column:1/-1;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-customer {
+    order:2!important;
+    grid-column:1;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-fulfilment {
+    order:3!important;
+    grid-column:2;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-actions {
+    order:4!important;
+    grid-column:1/-1;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-activity {
+    order:5!important;
+    grid-column:1/-1;
+  }
+}
+
+/* Mobile and PWA: readable single-column layout. */
+
+@container mp03-detail (max-width:540px) {
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-customer,
+
+  .svx-market-owner-detail-page
+  .svx-mp03-final-structure .svx-mp03-fulfilment {
+    grid-column:1/-1;
+  }
+}
+
+
+/* STORVEX_MP03_INTEGRATED_FULFILMENT */
+
+/* Compact overview */
+
+.svx-market-owner-detail-page
+.svx-market-owner-detail-hero.svx-mp03-hero {
+  padding:16px 20px;
+  gap:14px;
+}
+
+.svx-market-owner-detail-page .svx-mp03-facts {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:12px;
+  align-items:center;
+  padding-top:12px;
+  border-top:1px solid var(--mp03-line);
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-facts > div {
+  min-width:0;
+  padding:0;
+  border:0;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-facts > .svx-mp03-hero-total {
+  justify-content:flex-end;
+  text-align:right;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-hero-total strong {
+  font-size:25px;
+  line-height:1.35;
+  font-weight:750;
+  overflow-wrap:anywhere;
+}
+
+/* Balanced columns */
+
+.svx-market-owner-detail-page
+.svx-market-owner-detail-grid.svx-mp03-integrated-layout {
+  grid-template-columns:minmax(0,55fr) minmax(0,45fr);
+  gap:14px;
+  align-items:start;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-layout
+.svx-market-owner-detail-card {
+  padding:16px;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-layout
+.svx-market-owner-detail-card > header {
+  margin-bottom:10px;
+  padding-bottom:10px;
+}
+
+/* Compact customer and fulfilment information */
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-layout
+.svx-market-owner-info-grid > div {
+  padding-block:8px;
+  min-height:0;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-layout
+.svx-market-owner-info-grid strong {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+/* One fulfilment card, not two nested cards. */
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+> .svx-market-owner-next-step.svx-mp03-actions {
+  display:block;
+  position:static;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  margin:14px 0 0;
+  padding:14px 0 0;
+  border:0;
+  border-top:1px solid var(--mp03-line);
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  box-sizing:border-box;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+.svx-mp03-actions > h3 {
+  font-size:15px;
+  font-weight:700;
+  margin:0 0 8px;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+.svx-mp03-actions > p {
+  margin:0 0 12px;
+  font-size:12px;
+  line-height:1.5;
+  color:var(--mp03-muted);
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+.svx-mp03-field {
+  margin:0 0 12px;
+  min-width:0;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+.svx-market-owner-request-actions {
+  display:grid;
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:12px;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+.svx-market-owner-request-actions
+button {
+  min-width:0;
+  min-height:44px;
+  font-size:12px;
+  font-weight:650;
+  line-height:1.4;
+  white-space:normal;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+.svx-market-owner-request-actions
+button.is-confirm {
+  background:#FF5961;
+  border-color:#FF5961;
+  color:#fff!important;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+.svx-market-owner-request-actions
+button.is-reject {
+  background:transparent;
+  border:1px solid var(--mp03-line);
+  color:var(--mp03-text);
+}
+
+/* Keep a single action full-width. */
+
+.svx-market-owner-detail-page
+.svx-mp03-integrated-fulfilment
+.svx-market-owner-request-actions
+button:only-child {
+  grid-column:1/-1;
+}
+
+/* Tablet */
+
+@container mp03-detail (max-width:850px) {
+
+  .svx-market-owner-detail-page
+  .svx-market-owner-detail-grid.svx-mp03-integrated-layout {
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .svx-mp03-integrated-layout > .svx-mp03-main,
+  .svx-mp03-integrated-layout > .svx-mp03-side {
+    display:contents;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-integrated-layout .svx-mp03-items {
+    grid-column:1/-1;
+    order:1!important;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-integrated-layout .svx-mp03-customer {
+    grid-column:1/-1;
+    order:2!important;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-integrated-layout
+  .svx-mp03-integrated-fulfilment {
+    grid-column:1/-1;
+    order:3!important;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-integrated-layout .svx-mp03-activity {
+    grid-column:1/-1;
+    order:4!important;
+  }
+}
+
+/* Mobile and installed PWA */
+
+@container mp03-detail (max-width:540px) {
+
+  .svx-market-owner-detail-page
+  .svx-market-owner-detail-grid.svx-mp03-integrated-layout {
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-market-owner-detail-hero.svx-mp03-hero {
+    padding:12px;
+    gap:10px;
+  }
+
+  .svx-market-owner-detail-page .svx-mp03-facts {
+    gap:8px;
+    padding-top:10px;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-hero-total strong {
+    font-size:18px;
+  }
+
+  .svx-market-owner-detail-page
+  .svx-mp03-integrated-layout
+  .svx-market-owner-detail-card {
+    padding:12px;
+  }
+}
+
+
+/* STORVEX_MP03_CONFIRMATION_MODAL */
+
+dialog.svx-mp03-confirmation-dialog {
+  position:fixed;
+  inset:0;
+  box-sizing:border-box;
+  width:min(440px,calc(100vw - 32px));
+  max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 32px);
+  height:auto;
+  margin:auto;
+  padding:0;
+  overflow:auto;
+  border:1px solid var(--mp03-line,#e4e6e8);
+  border-radius:16px;
+  background:var(--mp03-surface,#fff);
+  color:var(--mp03-text,#191919);
+  font-family:"Plus Jakarta Sans",sans-serif;
+  box-shadow:none;
+}
+
+dialog.svx-mp03-confirmation-dialog:not([open]) {
+  display:none;
+}
+
+dialog.svx-mp03-confirmation-dialog::backdrop {
+  background:rgba(0,0,0,.48);
+}
+
+dialog.svx-mp03-confirmation-dialog[open] {
+  animation:svx-mp03-modal-enter .18s ease-out both;
+}
+
+dialog.svx-mp03-confirmation-dialog[open]::backdrop {
+  animation:svx-mp03-backdrop-enter .18s ease-out both;
+}
+
+.svx-mp03-modal-content {
+  padding:24px;
+  text-align:left;
+}
+
+.svx-mp03-modal-top {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  margin-bottom:16px;
+}
+
+.svx-mp03-modal-icon {
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  color:#FF5961;
+  background:rgba(255,89,97,.12);
+}
+
+.svx-mp03-modal-close {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  font-size:27px;
+  cursor:pointer;
+}
+
+.svx-mp03-modal-content h2 {
+  margin:0 0 8px;
+  font-size:22px;
+  font-weight:750;
+  line-height:1.35;
+  letter-spacing:-.025em;
+  color:inherit;
+}
+
+.svx-mp03-modal-content p {
+  margin:0;
+  font-size:13px;
+  line-height:1.65;
+  color:var(--mp03-muted,#62676c);
+}
+
+.svx-mp03-modal-summary {
+  display:grid;
+  gap:12px;
+  margin:20px 0;
+  padding:14px;
+  border:1px solid var(--mp03-line,#e4e6e8);
+  border-radius:10px;
+}
+
+.svx-mp03-modal-summary > div {
+  display:grid;
+  grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);
+  align-items:center;
+  gap:12px;
+  font-size:12px;
+}
+
+.svx-mp03-modal-summary span {
+  color:var(--mp03-muted,#62676c);
+}
+
+.svx-mp03-modal-summary strong {
+  text-align:right;
+  font-weight:650;
+  overflow-wrap:anywhere;
+}
+
+.svx-mp03-modal-buttons {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-modal-buttons button {
+  width:100%;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid var(--mp03-line,#e4e6e8);
+  border-radius:9px;
+  background:transparent;
+  color:inherit;
+  font:650 13px "Plus Jakarta Sans",sans-serif;
+  cursor:pointer;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-modal-buttons button.svx-mp03-modal-primary {
+  border-color:#FF5961;
+  background:#FF5961;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff;
+}
+
+.svx-mp03-confirmation-dialog button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.svx-mp03-confirmation-dialog button:focus-visible {
+  outline:2px solid #FF5961;
+  outline-offset:3px;
+}
+
+@keyframes svx-mp03-modal-enter {
+  from {
+    opacity:0;
+    transform:translateY(8px) scale(.985);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+@keyframes svx-mp03-backdrop-enter {
+  from {opacity:0}
+  to {opacity:1}
+}
+
+@media(max-width:480px){
+  .svx-mp03-modal-content {
+    padding:20px;
+  }
+
+  .svx-mp03-modal-content h2 {
+    font-size:20px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  dialog.svx-mp03-confirmation-dialog,
+  dialog.svx-mp03-confirmation-dialog::backdrop {
+    animation:none!important;
+  }
+}
+
+
+/* STORVEX_MP03_COMPACT_CONFIRMATION */
+
+dialog.svx-mp03-confirmation-dialog[open] {
+  position:fixed!important;
+  inset:0!important;
+  display:block!important;
+  width:min(380px,calc(100vw - 32px))!important;
+  height:fit-content!important;
+  min-height:0!important;
+  max-height:calc(100dvh - 32px)!important;
+  margin:auto!important;
+  padding:0!important;
+  border-radius:14px!important;
+  overflow-y:auto;
+  box-sizing:border-box;
+}
+
+dialog.svx-mp03-confirmation-dialog:not([open]) {
+  display:none!important;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-modal-content {
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:20px!important;
+}
+
+.svx-mp03-modal-top {
+  margin-bottom:12px;
+}
+
+.svx-mp03-modal-icon {
+  width:40px;
+  height:40px;
+  border-radius:10px;
+}
+
+.svx-mp03-modal-content h2 {
+  font-size:19px;
+  margin:0 0 8px;
+}
+
+.svx-mp03-modal-content p {
+  font-size:13px;
+  line-height:1.6;
+}
+
+.svx-mp03-modal-buttons {
+  margin-top:20px;
+  gap:8px;
+}
+
+@media(max-width:480px) {
+  dialog.svx-mp03-confirmation-dialog[open] {
+    width:calc(100vw - 28px)!important;
+    height:fit-content!important;
+    margin:auto!important;
+  }
+}
+
+/* STORVEX_MP03W */
+.svx-mp03-workflow-fields{display:grid;gap:12px;margin-top:16px;}
+.svx-mp03-workflow-fields label{display:grid;gap:6px;font-size:12px;}
+.svx-mp03-workflow-fields input,.svx-mp03-workflow-fields textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--mp03-line);border-radius:8px;background:var(--mp03-surface);color:var(--mp03-text);font:inherit;}
+.svx-mp03-workflow-fields .svx-market-owner-pickup-total{margin:0;padding:10px 0 0;}
+.svx-mp03-workflow-error{margin-top:12px!important;color:var(--market-red,#FF5961)!important;overflow-wrap:anywhere;}
+
+/* STORVEX_MP03T: keep the native dialog centered in the visible viewport. */
+dialog.svx-mp03-confirmation-dialog[open] {
+  inset:50% auto auto 50%!important;
+  margin:0!important;
+  transform:translate(-50%,-50%)!important;
+  height:max-content!important;
+  min-height:0!important;
+  max-height:calc(100dvh - 32px)!important;
+  animation:svx-mp03t-fade .16s ease-out both!important;
+}
+@keyframes svx-mp03t-fade {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){dialog.svx-mp03-confirmation-dialog[open]{animation:none!important;}}
+.svx-mp03-integrated-fulfilment .svx-market-owner-pickup-completion{margin-top:0;padding-top:0;}
+
+
+/* STORVEX_MP03_MODAL_DROPDOWN_FIX */
+
+dialog.svx-mp03-confirmation-dialog
+.svx-premium-select {
+  position:relative;
+  display:grid;
+  gap:6px;
+  width:100%;
+  min-width:0;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-premium-select-options {
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex-direction:column;
+  width:100%!important;
+  max-height:190px!important;
+  margin:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  transform:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  box-shadow:none!important;
+  background:var(--mp03-surface)!important;
+  color:var(--mp03-text)!important;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-premium-select-option {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  min-height:40px;
+  padding:9px 11px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:var(--mp03-text);
+  font:inherit;
+  font-size:13px;
+  text-align:left;
+  cursor:pointer;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-premium-select-option:hover,
+
+dialog.svx-mp03-confirmation-dialog
+.svx-premium-select-option:focus-visible {
+  background:rgba(128,128,128,.12);
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-premium-select-option.is-selected {
+  background:rgba(255,89,97,.09);
+  color:#FF5961;
+  font-weight:650;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-premium-select-trigger {
+  min-height:44px;
+  width:100%;
+}
+
+dialog.svx-mp03-confirmation-dialog {
+  overscroll-behavior:contain;
+}
+
+/* STORVEX_MP03F_FLOATING_MENU */
+.svx-mp03-floating-select{display:grid;gap:6px;font-size:12px;min-width:0;}
+.svx-mp03-floating-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--mp03-line);border-radius:8px;background:var(--mp03-surface);color:var(--mp03-text);font:inherit;text-align:left;cursor:pointer;}
+.svx-mp03-floating-menu{position:fixed;inset:auto;margin:0;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border:1px solid var(--mp03-line,#888);border-radius:9px;padding:5px;background:var(--mp03-surface,#fff);color:var(--mp03-text,#191919);font:13px "Plus Jakarta Sans",sans-serif;box-shadow:0 4px 12px #0002;}
+.svx-mp03-floating-menu:not(:popover-open){display:none;}
+.svx-mp03-floating-menu:popover-open{display:grid;gap:2px;}
+.svx-mp03-floating-menu button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;width:100%;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.svx-mp03-floating-menu button:hover,.svx-mp03-floating-menu button:focus-visible{background:#80808020;}
+.svx-mp03-floating-menu button[aria-selected="true"]{color:#FF5961;font-weight:650;}
+.svx-mp03-cash-status{display:grid;gap:6px;font-size:12px;line-height:1.45;padding:8px 0;color:var(--mp03-text);}
+.svx-mp03-cash-status .is-ready{color:#269B70;}
+.svx-mp03-cash-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+.svx-mp03-cash-links a,.svx-mp03-cash-links button{color:var(--mp03-text);font:inherit;text-decoration:underline;background:none;border:0;padding:4px 0;cursor:pointer;}
+.svx-mp03-cash-status small{color:var(--mp03-muted);}
+
+
+/* STORVEX_MP03F_WARNING_COLORS */
+
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-cash-status > span:not(.is-ready) {
+  color:#B45309;
+  font-weight:650;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-cash-links > a {
+  color:#C93440!important;
+  font-weight:700;
+  text-underline-offset:3px;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-cash-status > .is-ready {
+  color:#15803D;
+  font-weight:650;
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-cash-links > button {
+  color:var(--mp03-muted);
+}
+
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-cash-links > a:hover {
+  opacity:.85;
+}
+
+:is(.dark,[data-theme="dark"])
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-cash-status > span:not(.is-ready) {
+  color:#F5B942;
+}
+
+:is(.dark,[data-theme="dark"])
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-cash-links > a {
+  color:#FF5961!important;
+}
+
+:is(.dark,[data-theme="dark"])
+dialog.svx-mp03-confirmation-dialog
+.svx-mp03-cash-status > .is-ready {
+  color:#4ADE80;
+}
+
+
+/* STORVEX_MP03V_FINAL_VISUAL */
+
+/* Completed order */
+
+.svx-market-owner-detail-page
+.svx-market-owner-completed-sale {
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+
+.svx-market-owner-detail-page
+.svx-market-owner-completed-sale
+.svx-mp03-completed-label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#15803D;
+  font-size:13px;
+  font-weight:650;
+  text-transform:none;
+  letter-spacing:0;
+}
+
+.svx-market-owner-detail-page
+.svx-market-owner-completed-sale
+.svx-mp03-completed-label svg {
+  flex-shrink:0;
+}
+
+.svx-market-owner-detail-page
+.svx-market-owner-completed-sale
+> strong {
+  font-size:13px;
+  font-weight:600;
+  color:var(--mp03-muted);
+  overflow-wrap:anywhere;
+}
+
+/* Coral primary receipt action */
+
+.svx-market-owner-detail-page
+.svx-market-owner-completed-sale
+a.svx-mp03-receipt-action {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  box-sizing:border-box;
+  padding:10px 14px;
+  border:1px solid #FF5961!important;
+  border-radius:8px;
+  background:#FF5961!important;
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.4;
+  text-decoration:none!important;
+  box-shadow:none!important;
+  cursor:pointer;
+  transition:background .15s ease,
+             border-color .15s ease;
+}
+
+.svx-market-owner-detail-page
+.svx-market-owner-completed-sale
+a.svx-mp03-receipt-action > span {
+  color:#FFFFFF!important;
+  font-size:inherit;
+  font-weight:inherit;
+  text-transform:none;
+}
+
+.svx-market-owner-detail-page
+a.svx-mp03-receipt-action svg {
+  color:#FFFFFF!important;
+  flex-shrink:0;
+}
+
+.svx-market-owner-detail-page
+a.svx-mp03-receipt-action:hover {
+  background:#E84B54!important;
+  border-color:#E84B54!important;
+}
+
+.svx-market-owner-detail-page
+a.svx-mp03-receipt-action:focus-visible {
+  outline:2px solid #FF5961;
+  outline-offset:3px;
+}
+
+/* Recorded successful timeline stages */
+
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-recorded
+.svx-mp03-event-icon {
+  color:var(--mp03-muted);
+}
+
+/* Current successful nonterminal stage */
+
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-recorded.is-latest
+.svx-mp03-event-icon {
+  color:#859600;
+}
+
+/* Completed terminal event */
+
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-completed
+.svx-mp03-event-icon {
+  color:#15803D!important;
+}
+
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-completed strong {
+  color:#15803D;
+}
+
+/* Rejection and cancellation */
+
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-negative
+.svx-mp03-event-icon {
+  color:#FF5961!important;
+}
+
+/* Failed delivery */
+
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-warning
+.svx-mp03-event-icon {
+  color:#B45309!important;
+}
+
+/* Dark theme */
+
+:is(.dark,[data-theme="dark"])
+.svx-market-owner-detail-page
+.svx-mp03-completed-label,
+
+:is(.dark,[data-theme="dark"])
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-completed strong,
+
+:is(.dark,[data-theme="dark"])
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-completed
+.svx-mp03-event-icon {
+  color:#4ADE80!important;
+}
+
+:is(.dark,[data-theme="dark"])
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-warning
+.svx-mp03-event-icon {
+  color:#F5B942!important;
+}
+
+:is(.dark,[data-theme="dark"])
+.svx-market-owner-detail-page
+.svx-mp03-activity li.is-recorded.is-latest
+.svx-mp03-event-icon {
+  color:#E4F449;
+}
+
+@container mp03-detail (max-width:540px) {
+  .svx-market-owner-detail-page
+  .svx-market-owner-completed-sale
+  a.svx-mp03-receipt-action {
+    min-height:44px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .svx-market-owner-detail-page
+  a.svx-mp03-receipt-action {
+    transition:none!important;
+  }
+}
+
+/* MP03 recovery drawer */
+.svx-mp03-menu button:nth-of-type(3){top:calc(100% + 94px);}
+dialog.svx-mp03-confirmation-dialog.svx-mp03-recovery-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(460px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;overflow:auto;animation:mp03RecoveryIn 240ms ease-out;}
+.svx-mp03-recovery-drawer textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;color:var(--mp03-text);background:var(--mp03-surface);border:1px solid var(--mp03-line);border-radius:8px;resize:vertical;}
+@keyframes mp03RecoveryIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(max-width:640px){dialog.svx-mp03-confirmation-dialog.svx-mp03-recovery-drawer{inset:auto 0 0;width:100%;height:auto;max-height:90dvh;border-radius:16px 16px 0 0;animation:mp03RecoveryMobile 240ms ease-out}}
+@keyframes mp03RecoveryMobile{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){dialog.svx-mp03-confirmation-dialog.svx-mp03-recovery-drawer{animation:none}}
+
+
+/* STORVEX_MP03_VISIBLE_REOPEN */
+.svx-market-owner-detail-page
+.svx-mp03-visible-reopen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #FF5961;
+  border-radius: 10px;
+  background: #FF5961;
+  color: #171717;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: background 150ms ease;
+}
+
+.svx-mp03-visible-reopen:hover:not(:disabled) {
+  background: #ff7077;
+}
+
+.svx-mp03-visible-reopen:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.svx-mp03-visible-reopen:focus-visible {
+  outline: 2px solid #FF5961;
+  outline-offset: 3px;
+}
+
+.svx-mp03-heading-row:has(.svx-mp03-visible-reopen)
+.svx-mp03-menu {
+  margin-left: 0;
+}
+
+@media (max-width: 640px) {
+  .svx-mp03-heading-row:has(.svx-mp03-visible-reopen) {
+    flex-wrap: wrap;
+  }
+
+  .svx-mp03-visible-reopen {
+    margin-left: auto;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svx-mp03-visible-reopen {
+    transition: none;
+  }
+}

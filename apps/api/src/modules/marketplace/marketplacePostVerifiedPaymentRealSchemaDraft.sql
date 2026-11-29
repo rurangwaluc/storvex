@@ -8,7 +8,8 @@ CREATE FUNCTION public."marketplacePostVerifiedPaymentRealSchemaDraft"(
 ) RETURNS TABLE(disposition text,ledger_event_id text,journal_lines integer)
 LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $fn$
 DECLARE v record; i record; prior record; rate integer; base bigint; commission bigint;
- seller bigint; event_id text; entries integer; debit_total numeric; credit_total numeric;
+ seller bigint; provider_fee bigint; provider_settlement bigint; fee_text text; settle_text text;
+ seller_fee_policy record; event_id text; entries integer; debit_total numeric; credit_total numeric;
  snapshot jsonb; ev_snapshot jsonb;
 BEGIN
  IF p_tenant IS NULL OR p_tenant !~ '^[A-Za-z0-9_-]{1,100}$'
@@ -38,7 +39,47 @@ BEGIN
  'policyId',i."commissionPolicyId",'baseAmount',i."commissionBaseAmount"::text,
  'rateBps',i."commissionRateBps",'baseKind',i."commissionBaseKind",
  'approvedAt',to_char(i."commissionApprovedAt",'YYYY-MM-DD"T"HH24:MI:SS.MS'));
- IF v."commissionSnapshot"::jsonb IS DISTINCT FROM snapshot THEN
+ -- Fee policy and authenticated provider evidence are independent requirements.
+ -- A missing fee must NEVER silently be treated as zero.
+ IF to_regclass('public."MarketplaceWeb05SellerFeePolicy"') IS NULL
+ THEN RAISE EXCEPTION 'BE08_SELLER_FEE_POLICY_SCHEMA_REQUIRED' USING ERRCODE='42501'; END IF;
+ SELECT * INTO seller_fee_policy FROM public."MarketplaceWeb05SellerFeePolicy"
+ WHERE "tenantId"=p_tenant AND "commissionPolicyId"=i."commissionPolicyId"
+   AND "provider"='FLUTTERWAVE' AND "countryCode"='RW' AND "currency"='RWF'
+   AND "feeBearer"='SELLER' AND "commissionRateBps"=500
+   AND "feeMeasurement"='VERIFIED_PROVIDER_ACTUAL'
+   AND "approvalStatus"='APPROVED' AND "approvedAt" IS NOT NULL
+   AND "approvedByPlatformUserId" IS NOT NULL FOR SHARE;
+ IF seller_fee_policy."id" IS NULL
+ THEN RAISE EXCEPTION 'BE08_SELLER_FEE_POLICY_UNAPPROVED' USING ERRCODE='42501'; END IF;
+ IF v."evidence" IS NULL OR jsonb_typeof(v."evidence"::jsonb)<>'object'
+   OR v."evidence"::jsonb->>'evidenceSource'<>'FLUTTERWAVE_V3_AUTHENTICATED_GET'
+   OR v."evidence"::jsonb->>'providerPaymentVerified'<>'true'
+   OR v."evidence"::jsonb->>'providerFeeVerified'<>'true'
+   OR v."evidence"::jsonb->>'feeBearer'<>'SELLER'
+   OR v."evidence"::jsonb->>'reference' IS NULL
+   OR v."evidence"::jsonb->>'providerTransactionId' IS DISTINCT FROM v."providerTransactionId"
+   OR v."evidence"::jsonb->>'amount' IS DISTINCT FROM v."amount"::text
+   OR v."evidence"::jsonb->>'currency' IS DISTINCT FROM v."currency"
+ THEN RAISE EXCEPTION 'BE08_VERIFIED_FEE_EVIDENCE_REQUIRED' USING ERRCODE='42501'; END IF;
+ fee_text := v."evidence"::jsonb->>'providerFeeAmount';
+ settle_text := v."evidence"::jsonb->>'providerSettlementAmount';
+ IF fee_text IS NULL OR fee_text !~ '^(0|[1-9][0-9]*)$'
+   OR settle_text IS NULL OR settle_text !~ '^(0|[1-9][0-9]*)$'
+   OR length(fee_text)>19 OR length(settle_text)>19
+ THEN RAISE EXCEPTION 'BE08_FEE_AMOUNT_MALFORMED' USING ERRCODE='22023'; END IF;
+ provider_fee := fee_text::bigint;
+ provider_settlement := settle_text::bigint;
+ IF provider_fee<0 OR provider_settlement<0 OR provider_fee>v."amount"
+   OR provider_settlement <> v."amount" - provider_fee
+ THEN RAISE EXCEPTION 'BE08_PROVIDER_SETTLEMENT_MISMATCH' USING ERRCODE='42501'; END IF;
+ snapshot := snapshot || jsonb_build_object(
+   'feePolicyId',seller_fee_policy."id", 'feeBearer','SELLER',
+   'providerFeeAmount',provider_fee::text,
+   'providerSettlementAmount',provider_settlement::text,
+   'providerTransactionId',v."providerTransactionId");
+ -- Compare the original commission snapshot separately from the fee-enriched ledger snapshot.
+ IF v."commissionSnapshot"::jsonb IS DISTINCT FROM (snapshot - 'feePolicyId' - 'feeBearer' - 'providerFeeAmount' - 'providerSettlementAmount' - 'providerTransactionId') THEN
   RAISE EXCEPTION 'BE08_SNAPSHOT_MISMATCH' USING ERRCODE='42501'; END IF;
  SELECT * INTO prior FROM public."MarketplaceLedgerEvent"
  WHERE "tenantId"=p_tenant AND "verifiedTransactionId"=p_verified;
@@ -54,7 +95,7 @@ BEGIN
   coalesce(sum("amount") FILTER(WHERE "side"='CREDIT'),0)
   INTO entries,debit_total,credit_total FROM public."MarketplaceLedgerEntry"
   WHERE "tenantId"=p_tenant AND "eventId"=prior."id";
-  IF entries<2 OR debit_total<>credit_total OR debit_total<>v."amount" THEN
+  IF entries<2 OR debit_total<>credit_total OR debit_total<>provider_settlement THEN
    RAISE EXCEPTION 'BE08_EXISTING_JOURNAL_UNBALANCED'; END IF;
   RETURN QUERY SELECT 'DUPLICATE'::text,prior."id",entries;RETURN;
  END IF;
@@ -62,11 +103,13 @@ BEGIN
  IF i."commissionBaseKind" NOT IN ('ITEM_SUBTOTAL','GROSS')
  OR (i."commissionBaseKind"='GROSS' AND i."commissionBaseAmount"<>i."amount")
  THEN RAISE EXCEPTION 'BE08_INVALID_BASE'; END IF;
- commission:=floor((i."commissionBaseAmount"::numeric*i."commissionRateBps"+5000)/10000)::bigint;
- -- Fees are deliberately zero until a trusted, immutable fee source is integrated.
- -- Never represent unverified provider fees as collected or owed.
- IF commission<0 OR commission>v."amount" THEN RAISE EXCEPTION 'BE08_INVALID_ALLOCATION'; END IF;
- seller:=v."amount"-commission;
+ IF i."commissionRateBps"<>500 OR
+    mod(i."commissionBaseAmount"::numeric*i."commissionRateBps",10000)<>0
+ THEN RAISE EXCEPTION 'BE08_COMMISSION_NOT_EXACT_RWF' USING ERRCODE='22023'; END IF;
+ commission:=(i."commissionBaseAmount"::numeric*i."commissionRateBps"/10000)::bigint;
+ -- Fee is deducted from the seller only after independent provider verification.
+ IF commission<0 OR commission>v."amount" OR provider_fee>v."amount"-commission THEN RAISE EXCEPTION 'BE08_INVALID_ALLOCATION'; END IF;
+ seller:=v."amount"-commission-provider_fee;
  event_id:='be08_'||p_verified;
  INSERT INTO public."MarketplaceLedgerEvent"(
  "id","tenantId","requestId","verifiedTransactionId","eventReference",
@@ -74,7 +117,7 @@ BEGIN
  VALUES(event_id,p_tenant,i."requestId",p_verified,'verified_'||p_verified,
  'PLATFORM_PAYMENT_ALLOCATION',i."countryCode",i."currency",snapshot,'DRAFT',NULL);
  INSERT INTO public."MarketplaceLedgerEntry"("id","eventId","tenantId","accountCode","side","amount")
- VALUES('be08_dr_'||p_verified,event_id,p_tenant,'PROCESSOR_RECEIVABLE','DEBIT',v."amount");
+ VALUES('be08_dr_'||p_verified,event_id,p_tenant,'PROCESSOR_RECEIVABLE','DEBIT',provider_settlement);
  IF seller>0 THEN
  INSERT INTO public."MarketplaceLedgerEntry"("id","eventId","tenantId","accountCode","side","amount")
  VALUES('be08_seller_'||p_verified,event_id,p_tenant,'SELLER_PAYABLE_PENDING','CREDIT',seller); END IF;
@@ -86,7 +129,7 @@ BEGIN
  coalesce(sum("amount") FILTER(WHERE "side"='CREDIT'),0)
  INTO entries,debit_total,credit_total FROM public."MarketplaceLedgerEntry"
  WHERE "tenantId"=p_tenant AND "eventId"=event_id;
- IF entries<2 OR debit_total<>credit_total OR debit_total<>v."amount" THEN
+ IF entries<2 OR debit_total<>credit_total OR debit_total<>provider_settlement THEN
   RAISE EXCEPTION 'BE08_JOURNAL_IMBALANCE';END IF;
 
  UPDATE public."MarketplaceLedgerEvent"

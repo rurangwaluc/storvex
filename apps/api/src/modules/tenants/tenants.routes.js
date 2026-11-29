@@ -61,4 +61,22 @@ router.post(
   controller.removeTenantLogo
 );
 
+// STORVEX / seller-owned marketplace feedback moderation.
+const feedbackModeration = require("../marketplace/marketplace.productFeedback.moderation");
+router.get(
+  "/marketplace/feedback/pending",
+  authenticate, requireTenant, requireActiveSubscription, requireRole("OWNER"),
+  feedbackModeration.list
+);
+for (const [action, handler] of [
+  ["approve", feedbackModeration.approve],
+  ["reject", feedbackModeration.reject],
+]) {
+  router.post(
+    `/marketplace/feedback/:kind/:id/${action}`,
+    authenticate, requireTenant, requireActiveSubscription,
+    requireWritableSubscription, requireRole("OWNER"), handler
+  );
+}
+
 module.exports = router;

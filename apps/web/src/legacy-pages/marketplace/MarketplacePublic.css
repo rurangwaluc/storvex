@@ -86,11 +86,11 @@
 }
 .svx-commerce-category-nav {
   border-bottom: 1px solid var(--landing-border);
-  background: #0d1b3e !important;
+  background: #222222 !important;
 }
 
 :root[data-theme="dark"] .svx-commerce-category-nav {
-  background: #020b18 !important;
+  background: #121212 !important;
 }
 
 .svx-commerce-category-nav > div {
@@ -157,7 +157,7 @@
       rgba(37, 99, 235, 0.2),
       transparent 34%
     ),
-    linear-gradient(135deg, #0d1b3e, #0b376f) !important;
+    linear-gradient(135deg, #222222, #0b376f) !important;
 }
 
 .svx-commerce-promo::before {
@@ -1402,7 +1402,7 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  background: #07192b;
+  background: #191919;
 }
 
 .svx-marketplace-hero-copy {
@@ -1458,7 +1458,7 @@
   margin-top: 24px;
   border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 11px;
-  background: #04111f;
+  background: #121212;
   padding: 5px 6px 5px 14px;
 }
 
@@ -1515,7 +1515,7 @@
   align-items: center;
   justify-content: center;
   border-left: 1px solid rgba(255, 255, 255, 0.09);
-  background: #0b2844;
+  background: #282828;
   padding: 28px 34px;
 }
 
@@ -2160,7 +2160,7 @@
 ========================================================= */
 
 :root:not([data-theme="dark"]) .svx-commerce-promo {
-  border-color: rgba(13, 27, 62, 0.12);
+  border-color: rgba(34,34,34, 0.12);
   background: #ffffff !important;
   box-shadow: 0 18px 52px rgba(15, 45, 90, 0.07);
 }
@@ -2182,7 +2182,7 @@
 
 :root:not([data-theme="dark"])
   .svx-marketplace-hero-visual {
-  border-left-color: rgba(13, 27, 62, 0.12);
+  border-left-color: rgba(34,34,34, 0.12);
   background: #f7faff !important;
 }
 
@@ -2190,7 +2190,7 @@
   .svx-marketplace-hero-search,
 :root:not([data-theme="dark"])
   .svx-commerce-promo-copy form {
-  border-color: rgba(13, 27, 62, 0.12);
+  border-color: rgba(34,34,34, 0.12);
   background: #ffffff !important;
 }
 
@@ -2218,7 +2218,7 @@
 
 :root:not([data-theme="dark"])
   .svx-marketplace-network-status span {
-  border-color: rgba(13, 27, 62, 0.12);
+  border-color: rgba(34,34,34, 0.12);
   background: #ffffff;
   color: #0d1b3e;
 }
@@ -2362,7 +2362,7 @@
 @media (max-width: 1180px) {
   :root:not([data-theme="dark"])
     .svx-marketplace-hero-visual {
-    border-top-color: rgba(13, 27, 62, 0.12);
+    border-top-color: rgba(34,34,34, 0.12);
     border-left: 0;
   }
 
@@ -2742,7 +2742,7 @@
   display: inline-flex;
   min-height: 24px;
   align-items: center;
-  border: 1px solid rgba(13, 27, 62, 0.08);
+  border: 1px solid rgba(34,34,34, 0.08);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.94);
   padding: 0 8px;
@@ -2783,7 +2783,7 @@
   height: 34px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(13, 27, 62, 0.09);
+  border: 1px solid rgba(34,34,34, 0.09);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.94);
   color: #4b5872;
@@ -2819,7 +2819,7 @@
   height: 4px;
   border: 0;
   border-radius: 999px;
-  background: rgba(13, 27, 62, 0.3);
+  background: rgba(34,34,34, 0.3);
   padding: 0;
   pointer-events: auto;
 }
@@ -3231,7 +3231,7 @@ body:has(.storvex-marketplace) {
   inset: 0;
   width: 100%;
   border: 0;
-  background: rgba(2, 11, 24, 0.64);
+  background: rgba(18,18,18, 0.64);
   backdrop-filter: blur(5px);
 }
 
@@ -3247,7 +3247,7 @@ body:has(.storvex-marketplace) {
   border-left: 1px solid var(--landing-border);
   background: var(--landing-bg);
   color: var(--landing-text);
-  box-shadow: -24px 0 70px rgba(2, 11, 24, 0.24);
+  box-shadow: -24px 0 70px rgba(18,18,18, 0.24);
 }
 
 .svx-marketplace-customer-tabs {
@@ -4207,7 +4207,7 @@ body.svx-marketplace-customer-open:has(.storvex-marketplace) {
 /* Marketplace premium mobile customer sheet */
 
 .svx-marketplace-customer-backdrop {
-  background: rgba(2, 11, 24, 0.56);
+  background: rgba(18,18,18, 0.56);
   transition:
     opacity 380ms ease,
     backdrop-filter 420ms ease,
@@ -4267,8 +4267,8 @@ body.svx-marketplace-customer-open:has(.storvex-marketplace) {
     padding-bottom: 0;
 
     box-shadow:
-      0 -8px 34px rgba(2, 11, 24, 0.14),
-      0 28px 90px rgba(2, 11, 24, 0.34);
+      0 -8px 34px rgba(18,18,18, 0.14),
+      0 28px 90px rgba(18,18,18, 0.34);
 
     transform:
       translate3d(0, calc(100% + 24px), 0)
@@ -4338,7 +4338,7 @@ body.svx-marketplace-customer-open:has(.storvex-marketplace) {
   .svx-marketplace-customer-tabs button.is-active {
     background: var(--landing-card);
     box-shadow:
-      0 6px 18px rgba(2, 11, 24, 0.08);
+      0 6px 18px rgba(18,18,18, 0.08);
   }
 
   .svx-marketplace-customer-panel-head {
@@ -4482,7 +4482,7 @@ body.svx-marketplace-customer-open:has(.storvex-marketplace) {
       );
 
     box-shadow:
-      0 -12px 32px rgba(2, 11, 24, 0.06);
+      0 -12px 32px rgba(18,18,18, 0.06);
   }
 
   .svx-marketplace-request-button {
@@ -6583,7 +6583,7 @@ body.svx-marketplace-customer-open:has(.storvex-marketplace) {
   position: relative;
   overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: #050d18;
+  background: #141414;
   color: #ffffff;
 }
 
@@ -7162,12 +7162,12 @@ body.svx-marketplace-customer-open:has(.storvex-marketplace) {
 .svx-footer-main {
   position: relative;
   margin-top: 72px;
-  background: #050d18;
+  background: #141414;
   color: #ffffff;
   padding-top: 58px;
   padding-bottom: 24px;
   box-shadow:
-    0 0 0 100vmax #050d18;
+    0 0 0 100vmax #141414;
   clip-path: inset(0 -100vmax);
 }
 
@@ -7280,7 +7280,7 @@ body.svx-marketplace-customer-open:has(.storvex-marketplace) {
 .svx-footer-main {
   width: 100%;
   margin-top: 72px;
-  background: #050d18;
+  background: #141414;
   padding:
     58px
     max(24px, calc((100% - 1440px) / 2))
@@ -7446,13 +7446,13 @@ html:has(.storvex-marketplace),
 body:has(.storvex-marketplace) {
   min-height: 100%;
   margin: 0;
-  background: #050d18 !important;
+  background: #141414 !important;
 }
 
 body:has(.storvex-marketplace) #root {
   min-height: 100%;
   margin: 0;
-  background: #050d18 !important;
+  background: #141414 !important;
 }
 
 .storvex-marketplace {
@@ -7477,7 +7477,7 @@ body:has(.storvex-marketplace) #root {
   margin-bottom: 0 !important;
   padding-bottom:
     max(28px, env(safe-area-inset-bottom)) !important;
-  background: #050d18 !important;
+  background: #141414 !important;
 }
 
 .storvex-marketplace
@@ -9482,7 +9482,7 @@ body:has(.storvex-marketplace) #root {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid rgba(16, 24, 40, 0.14);
+  border: 1px solid rgba(27,27,27, 0.14);
   border-radius: 10px;
   background: transparent;
   color: inherit;
@@ -9523,7 +9523,7 @@ body:has(.storvex-marketplace) #root {
   input[type="number"] {
   width: 100%;
   min-height: 44px;
-  border: 1px solid rgba(16, 24, 40, 0.14);
+  border: 1px solid rgba(27,27,27, 0.14);
   border-radius: 10px;
   background: var(--svx-surface, #fff);
   color: inherit;
@@ -9557,7 +9557,7 @@ body:has(.storvex-marketplace) #root {
   position: sticky;
   top: 94px;
   display: grid;
-  border: 1px solid rgba(16, 24, 40, 0.11);
+  border: 1px solid rgba(27,27,27, 0.11);
   border-radius: 14px;
   background: var(--svx-surface, #fff);
   overflow: hidden;
@@ -9570,7 +9570,7 @@ body:has(.storvex-marketplace) #root {
   gap: 14px;
   padding: 17px 18px;
   border-bottom:
-    1px solid rgba(16, 24, 40, 0.09);
+    1px solid rgba(27,27,27, 0.09);
 }
 
 .svx-marketplace-filters-header > div {
@@ -9599,7 +9599,7 @@ body:has(.storvex-marketplace) #root {
   gap: 12px;
   padding: 17px 18px;
   border-bottom:
-    1px solid rgba(16, 24, 40, 0.09);
+    1px solid rgba(27,27,27, 0.09);
 }
 
 .svx-marketplace-filter-group > strong {
@@ -9628,7 +9628,7 @@ body:has(.storvex-marketplace) #root {
 .svx-marketplace-clear-filters {
   margin: 16px 18px 18px;
   min-height: 42px;
-  border: 1px solid rgba(16, 24, 40, 0.14);
+  border: 1px solid rgba(27,27,27, 0.14);
   border-radius: 9px;
   background: transparent;
   color: inherit;
@@ -9653,7 +9653,7 @@ body:has(.storvex-marketplace) #root {
 .svx-marketplace-pagination div button {
   min-width: 42px;
   min-height: 42px;
-  border: 1px solid rgba(16, 24, 40, 0.14);
+  border: 1px solid rgba(27,27,27, 0.14);
   border-radius: 9px;
   background: var(--svx-surface, #fff);
   color: inherit;
@@ -13734,3 +13734,132 @@ body:has(.storvex-marketplace) #root {
     width: 100%;
   }
 }
+
+
+/* STORVEX_MARKETPLACE_NEUTRAL_SKELETON_V2 */
+
+.storvex-marketplace,
+.svx-c02-shell {
+  --svx-loading-page: #ffffff;
+  --svx-loading-card: #ffffff;
+  --svx-loading-base: #eaeaea;
+  --svx-loading-highlight: #f5f5f5;
+  --svx-loading-border: #e5e5e5;
+}
+
+:root:is(.dark,[data-theme="dark"])
+:is(.storvex-marketplace,.svx-c02-shell) {
+  --svx-loading-page: #151515;
+  --svx-loading-card: #202020;
+  --svx-loading-base: #303030;
+  --svx-loading-highlight: #414141;
+  --svx-loading-border: #343434;
+}
+
+/* Account: initial session loading boundary. */
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-marketplace-auth-main:has(.svx-marketplace-auth-skeleton),
+.storvex-marketplace
+.svx-marketplace-auth-content:has(.svx-marketplace-auth-skeleton) {
+  background: var(--svx-loading-page) !important;
+  background-image: none !important;
+}
+
+.storvex-marketplace .svx-marketplace-auth-skeleton {
+  background: transparent !important;
+}
+
+.storvex-marketplace :is(
+  .svx-marketplace-auth-skeleton-card,
+  .svx-marketplace-auth-skeleton-detail,
+  .svx-customer-order-card.is-skeleton,
+  .svx-stores-skeleton,
+  .svx-store-directory-skeleton,
+  .svx-featured-store.is-loading
+) {
+  background: var(--svx-loading-card) !important;
+  border-color: var(--svx-loading-border) !important;
+  background-image: none !important;
+}
+
+/* Neutral placeholders across customer-facing Marketplace. */
+
+.storvex-marketplace :is(
+  .svx-marketplace-skeleton-icon,
+  .svx-marketplace-skeleton-line,
+  .svx-marketplace-skeleton-button,
+  .svx-customer-order-skeleton,
+  .svx-customer-order-skeleton-details span,
+  .ba01-skeleton span,
+  .ba-saved-skeleton span,
+  .ba07-switch-skeleton,
+  .ba08-skeleton,
+  .svx-tracking-skeleton,
+  .svx-skeleton-shape,
+  .svx-stores-skeleton span,
+  .svx-store-directory-skeleton > span,
+  .svx-store-directory-skeleton i,
+  .svx-featured-store__skeleton-brand i,
+  .svx-featured-store__skeleton-brand b,
+  .svx-featured-store__skeleton-brand small,
+  .svx-featured-store__skeleton-products strong,
+  .svx-featured-store__skeleton-products i,
+  .svx-featured-store__skeleton-info i
+),
+.svx-c02-shell .c02-skeleton {
+  background: var(--svx-loading-base) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Replace inherited blue-tinted shimmer with neutral pulse. */
+
+.storvex-marketplace :is(
+  .svx-marketplace-skeleton-icon,
+  .svx-marketplace-skeleton-line,
+  .svx-marketplace-skeleton-button,
+  .svx-customer-order-skeleton,
+  .svx-customer-order-skeleton-details span
+)::after {
+  content: none !important;
+  animation: none !important;
+}
+
+.storvex-marketplace :is(
+  .svx-marketplace-skeleton-icon,
+  .svx-marketplace-skeleton-line,
+  .svx-marketplace-skeleton-button,
+  .svx-customer-order-skeleton,
+  .svx-customer-order-skeleton-details span,
+  .ba01-skeleton span,
+  .ba-saved-skeleton span
+) {
+  animation: svx-neutral-loading-pulse
+    1.5s ease-in-out infinite !important;
+}
+
+@keyframes svx-neutral-loading-pulse {
+  0%,100% {
+    background-color: var(--svx-loading-base);
+  }
+  50% {
+    background-color: var(--svx-loading-highlight);
+    opacity: .65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storvex-marketplace :is(
+    [class*="skeleton"],
+    [class*="skeleton"] span,
+    [class*="skeleton"] i,
+    [class*="skeleton"]::after
+  ),
+  .svx-c02-shell .c02-skeleton {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* END STORVEX_MARKETPLACE_NEUTRAL_SKELETON_V2 */

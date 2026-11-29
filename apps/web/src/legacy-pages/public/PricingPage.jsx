@@ -11,6 +11,7 @@ import {
 import { Link } from "react-router-dom";
 
 import PublicHeader from "../../components/layout/PublicHeader";
+import StorvexLockedFooter from "../../components/layout/StorvexLockedFooter";
 import apiClient from "../../services/apiClient";
 import {
   normalizeSubscriptionPlans,
@@ -44,7 +45,14 @@ function getPlanFeatures(plan) {
       )
     : [];
 
-  return [...new Set(sectionItems)].slice(0, 4);
+  const items = sectionItems.length
+    ? sectionItems
+    : Array.isArray(plan?.features)
+      ? plan.features
+      : [];
+
+  return [...new Set(items.map((item) => String(item).trim()).filter(Boolean))]
+    .slice(0, 4);
 }
 
 function getPlanPosition(plan) {
@@ -101,7 +109,8 @@ function FeatureItem({ children }) {
   );
 }
 
-function PlanCard({ plan, recommended }) {
+// STORVEX_PRICING_03D
+function PlanCard({ plan, recommended, trialDays }) {
   const position = getPlanPosition(plan);
   const features = getPlanFeatures(plan);
   const planKey = encodeURIComponent(plan.key);
@@ -118,73 +127,83 @@ function PlanCard({ plan, recommended }) {
       ? `Up to ${plan.branchLimit} store locations`
       : "Custom location capacity");
 
+  const audience =
+    position === "starter"
+      ? "Best for small shops"
+      : position === "growth"
+        ? "Best for growing stores"
+        : "Best for established businesses";
+
   return (
     <article
       className={cx(
         "svx-price-plan",
+        "svx-price-reference",
         `svx-price-plan-${position}`,
         recommended && "is-recommended",
       )}
     >
-      <div className="svx-price-plan-top">
-        <div className="svx-price-plan-heading">
-          <p>
-            {position === "starter"
-              ? "Best for small shops"
-              : position === "growth"
-                ? "Best for growing stores"
-                : "Best for established businesses"}
-          </p>
+      {recommended ? (
+        <span className="svx-price-reference-badge">
+          Recommended
+        </span>
+      ) : null}
 
-          <h2>{plan.name}</h2>
+      <div className="svx-price-reference-top">
+        <p className="svx-price-reference-audience">{audience}</p>
+        <h2>{plan.name}</h2>
+        <p className="svx-price-reference-description">
+          {plan.shortDescription}
+        </p>
+
+        <div className="svx-price-reference-value">
+          <strong>{formatMoney(plan.price, plan.currency)}</strong>
+          <span>
+            per {plan.cycleLabel?.toLowerCase() || "month"} after
+            the {trialDays}-day trial
+          </span>
         </div>
 
-        {recommended ? (
-          <span className="svx-price-recommended">
-            <CircleCheck size={14} strokeWidth={2.8} />
-            Most popular
-          </span>
-        ) : null}
+        <Link
+          to={`/signup?plan=${planKey}`}
+          className={cx(
+            "svx-price-reference-action",
+            recommended && "is-primary",
+          )}
+        >
+          {recommended
+            ? `Continue with ${plan.name}`
+            : `Choose ${plan.name}`}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </div>
 
-      <p className="svx-price-plan-description">
-        {plan.shortDescription}
-      </p>
+      <div className="svx-price-reference-bottom">
+        <p className="svx-price-reference-label">PLAN INCLUDES</p>
 
-      <div className="svx-price-value">
-        <strong>{formatMoney(plan.price, plan.currency)}</strong>
-        <span>per {plan.cycleLabel?.toLowerCase() || "month"}</span>
-      </div>
+        <ul className="svx-price-reference-features">
+          <FeatureItem>{staffLabel}</FeatureItem>
+          <FeatureItem>{branchLabel}</FeatureItem>
+          <FeatureItem>
+            {plan.marketplaceIncluded !== false
+              ? "Marketplace included"
+              : "Marketplace not included"}
+          </FeatureItem>
+        </ul>
 
-      <ul className="svx-price-capacity">
-        <DetailItem icon={Users}>{staffLabel}</DetailItem>
-        <DetailItem icon={MapPin}>{branchLabel}</DetailItem>
-        <DetailItem icon={Store}>Marketplace included</DetailItem>
-      </ul>
+        <p className="svx-price-reference-label svx-price-reference-more">
+          KEY DIFFERENCES
+        </p>
 
-      <div className="svx-price-included">
-        <p>Key differences</p>
-
-        <ul>
+        <ul className="svx-price-reference-features">
           {features.map((feature) => (
             <FeatureItem key={feature}>{feature}</FeatureItem>
           ))}
         </ul>
-      </div>
 
-      <div className="svx-price-plan-footer">
-        <Link
-          to={`/signup?plan=${planKey}`}
-          className={cx(
-            "svx-price-action",
-            recommended && "svx-price-action-primary",
-          )}
-        >
-          Start with {plan.name}
-          <ArrowRight size={17} strokeWidth={2.7} />
-        </Link>
-
-        <small>No payment during setup</small>
+        <small className="svx-price-reference-footnote">
+          No payment today
+        </small>
       </div>
     </article>
   );
@@ -257,7 +276,7 @@ export default function PricingPage() {
 
   return (
     <div className="storvex-landing svx-price-page">
-      <PublicHeader />
+      <PublicHeader variant="homepage" />
 
       <main className="svx-price-main">
           <section className="svx-price-hero">
@@ -339,6 +358,7 @@ export default function PricingPage() {
                         key={plan.key}
                         plan={plan}
                         recommended={recommendedPlan?.key === plan.key}
+                        trialDays={trialDays}
                       />
                     ))}
               </div>
@@ -406,6 +426,7 @@ export default function PricingPage() {
             </div>
           </section>
       </main>
+      <StorvexLockedFooter />
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import MarketplaceBuyerPersonal from "./MarketplaceBuyerPersonal";
+import MarketplaceBuyerSettings from "./MarketplaceBuyerSettings";
 import {
   BadgeCheck,
   Check,
@@ -108,8 +110,13 @@ function PasswordInput({
   );
 }
 
-export default function MarketplaceCustomerAccountDetails({
+export default function MarketplaceCustomerAccountDetails(props) {
+  return props.securityOnly ? <MarketplaceBuyerSettings customer={props.customer}/> : <MarketplaceBuyerPersonal customer={props.customer}/>;
+}
+
+function MarketplaceCustomerSecurityDetails({
   customer,
+  securityOnly = false,
   signingOut,
   onSignOut,
   signOutError,
@@ -345,14 +352,14 @@ export default function MarketplaceCustomerAccountDetails({
     <section className="svx-customer-account-details">
       <div className="svx-customer-account-section-heading">
         <div>
-          <h2>Account details</h2>
+          <h2 className="ba03-sr-only">{securityOnly ? "Account settings" : "Personal information"}</h2>
 
           <p>
-            The details used when you place an order.
+            {securityOnly ? "Login and security" : "The details used when you place an order."}
           </p>
         </div>
 
-        {mode === "view" ? (
+        {mode === "view" && securityOnly ? null : mode === "view" ? (
           <button
             type="button"
             className="svx-customer-account-edit"
@@ -617,7 +624,9 @@ export default function MarketplaceCustomerAccountDetails({
           </form>
         ) : (
           <>
-            <dl className="svx-customer-profile-details is-compact">
+            {!securityOnly && <dl className="svx-customer-profile-details is-compact">
+              <div><dt>Full name</dt><dd>{customer?.name || "Not added"}</dd></div>
+              <div><dt>Email</dt><dd>{customer?.email || "Not added"}</dd></div>
               <div>
                 <dt>Country</dt>
                 <dd>
@@ -636,8 +645,17 @@ export default function MarketplaceCustomerAccountDetails({
                   )}
                 </dd>
               </div>
-            </dl>
+            </dl>}
 
+            {securityOnly && (process.env.NEXT_PUBLIC_MARKETPLACE_CUSTOMER_OTP_ENABLED === "true" ? (
+              <div className="svx-account17-security-note">
+                <KeyRound size={20} aria-hidden="true" />
+                <div>
+                  <strong>Passwordless sign in</strong>
+                  <span>We send a one-time verification code to your email when you sign in.</span>
+                </div>
+              </div>
+            ) : (
             <div className="svx-customer-account-security">
               <div>
                 <KeyRound
@@ -663,10 +681,11 @@ export default function MarketplaceCustomerAccountDetails({
                 Change password
               </button>
             </div>
+            ))}
           </>
         )}
 
-        {mode === "view" ? (
+        {mode === "view" && securityOnly ? (
           <div className="svx-customer-profile-footer">
             <p>
               Sign out only when you have finished using this device.

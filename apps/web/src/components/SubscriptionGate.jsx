@@ -261,6 +261,8 @@ export default function SubscriptionGate({ children }) {
 
   useEffect(() => {
     if (!token) {
+      // STORVEX_STOCK_FINAL_SESSION_BOUNDARY
+      void queryClient.cancelQueries();
       clearWorkspaceStorage();
       queryClient.clear();
 
@@ -320,6 +322,8 @@ export default function SubscriptionGate({ children }) {
     );
 
     if (status === 401) {
+      // STORVEX_STOCK_FINAL_SESSION_BOUNDARY
+      void queryClient.cancelQueries();
       clearWorkspaceStorage();
       queryClient.clear();
 

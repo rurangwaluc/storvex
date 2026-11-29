@@ -1,4 +1,6 @@
 const prisma = require("../../config/database");
+const mp07Settings = require('../store/marketplaceStoreSettings.service');
+const { scheduleAllows: mp07ScheduleAllows } = require('../store/marketplaceStoreSettings.contract');
 const { requireMarket } = require("../../config/markets");
 const {
   signGetUrl,
@@ -58,11 +60,13 @@ async function resolveMarketplaceLogoUrl(tenant) {
 
 async function attachMarketplaceLogoUrls(
   sellers,
+  {details=false} = {},
 ) {
   const rows = Array.isArray(sellers)
     ? sellers
     : [];
 
+  const settingsByTenant = await mp07Settings.readBatch(rows.map(s=>s?.tenantId));
   await Promise.all(
     rows.map(async (seller) => {
       if (!seller?.tenant) {
@@ -73,6 +77,11 @@ async function attachMarketplaceLogoUrls(
         await resolveMarketplaceLogoUrl(
           seller.tenant,
         );
+      const settings=settingsByTenant.get(seller.tenantId);
+      if (settings) {
+        seller.temporarilyClosed = Boolean(seller.temporarilyClosed) || !mp07ScheduleAllows(settings.configuration, seller.tenant.timezone);
+        if (details) seller.mp07Public = await mp07Settings.publicFields(settings,seller.tenant.timezone);
+      }
     }),
   );
 
@@ -384,6 +393,7 @@ function serializePublicSeller(profile, tenant, counts = {}) {
     cleanString(tenant.timezone, 100);
 
   return {
+    ...(profile.mp07Public || {}),
     slug: profile.publicSlug,
     name: profile.displayName || tenant.name,
     description: profile.description || null,
@@ -826,7 +836,7 @@ async function findVisibleSeller(publicSlug) {
 
   await attachMarketplaceLogoUrls([
     seller,
-  ]);
+  ], {details:true});
 
   return seller;
 }
@@ -1041,7 +1051,7 @@ async function listPublicStores(query = {}) {
       )
       .filter(
         (store) =>
-          store.availableProductCount > 0,
+          store.availableProductCount > 0 && (!openOnly || !store.temporarilyClosed),
       );
 
   function normalizeAreaName(value) {
@@ -1170,6 +1180,40 @@ async function listPublicStores(query = {}) {
   };
 }
 
+
+// REVIEWS-12C: approved-only, batched, tenant-scoped ratings.
+// Do not accept browser-provided identifiers or public review counts.
+async function attachApprovedProductRatings(publicRows, dbRows, sellerByTenant) {
+  if (process.env.MARKETPLACE_PRODUCT_FEEDBACK_ENABLED !== "true" || !publicRows.length) return publicRows;
+  const source = new Map();
+  for (const row of dbRows) {
+    const seller = sellerByTenant.get(row.tenantId);
+    if (!seller?.publicSlug || !row.marketplaceSlug) continue;
+    source.set(`${seller.publicSlug}/${row.marketplaceSlug}`, row);
+  }
+  const eligible = publicRows.map(row => source.get(`${row.seller?.slug}/${row.slug}`));
+  const ids = [...new Set(eligible.filter(Boolean).map(row => row.id))];
+  if (!ids.length) return publicRows;
+  const groups = await prisma.marketplaceProductReview.groupBy({
+    by: ["productId", "tenantId"],
+    where: { productId: { in: ids }, status: "APPROVED" },
+    _avg: { rating: true },
+    _count: { _all: true },
+  });
+  const trusted = new Map(groups.map(row => [`${row.tenantId}/${row.productId}`, row]));
+  return publicRows.map((row, index) => {
+    const original = eligible[index];
+    const aggregate = original && trusted.get(`${original.tenantId}/${original.id}`);
+    const count = Number(aggregate?._count?._all || 0);
+    const average = Number(aggregate?._avg?.rating);
+    return {
+      ...row,
+      reviewCount: count,
+      averageRating: count > 0 && Number.isFinite(average) ? Math.round(average * 10) / 10 : null,
+    };
+  });
+}
+
 async function getPublicStore(publicSlug, query = {}) {
   const seller = await findVisibleSeller(publicSlug);
 
@@ -1283,7 +1327,9 @@ async function getPublicStore(publicSlug, query = {}) {
       productCount: total,
       availableProductCount: total,
     }),
-    products: visibleProducts.slice(start, start + limit),
+    products: await attachApprovedProductRatings(
+      visibleProducts.slice(start, start + limit), products, new Map([[seller.tenantId, seller]]),
+    ),
     categories,
     pagination: {
       page,
@@ -1322,7 +1368,7 @@ async function getPublicProduct(storeSlug, productSlug) {
       productCount: 1,
       availableProductCount: 1,
     }),
-    product: serialized,
+    product: (await attachApprovedProductRatings([serialized], [product], new Map([[seller.tenantId, seller]])))[0],
   };
 }
 
@@ -1928,15 +1974,15 @@ async function listPublicProducts(query = {}) {
   const safePage = Math.min(page, pages);
   const start = (safePage - 1) * limit;
 
+  const selectedProducts = filteredProducts
+    .slice(start, start + limit)
+    .map(({ marketplacePublishedAt, ...product }) => product);
+  const ratedProducts = await attachApprovedProductRatings(
+    selectedProducts, products, sellerByTenant,
+  );
+
   return {
-    products: filteredProducts
-      .slice(start, start + limit)
-      .map(
-        ({
-          marketplacePublishedAt,
-          ...product
-        }) => product,
-      ),
+    products: ratedProducts,
     categories,
     facets,
     pagination: {

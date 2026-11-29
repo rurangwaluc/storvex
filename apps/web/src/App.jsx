@@ -10,6 +10,7 @@ import LandingPage from "./legacy-pages/public/LandingPage";
 import PricingPage from "./legacy-pages/public/PricingPage";
 import MarketplaceHome from "./legacy-pages/marketplace/MarketplaceHome";
 import MarketplaceShop from "./legacy-pages/marketplace/MarketplaceShop";
+import MarketplaceDeals from "./legacy-pages/marketplace/MarketplaceDeals";
 import MarketplaceCartPage from "./legacy-pages/marketplace/MarketplaceCartPage";
 import MarketplaceSavedPage from "./legacy-pages/marketplace/MarketplaceSavedPage";
 import MarketplaceComparePage from "./legacy-pages/marketplace/MarketplaceComparePage";
@@ -22,7 +23,9 @@ import MarketplaceCustomerAuth from "./legacy-pages/marketplace/MarketplaceCusto
 import MarketplaceCustomerOtpAuth from "./legacy-pages/marketplace/MarketplaceCustomerOtpAuth";
 import MarketplaceRequests from "./legacy-pages/marketplace-owner/MarketplaceRequests";
 import MarketplaceAnalytics from "./legacy-pages/marketplace-owner/MarketplaceAnalytics";
+import MarketplaceFeedbackModeration from "./legacy-pages/marketplace-owner/MarketplaceFeedbackModeration";
 import MarketplaceRequestDetail from "./legacy-pages/marketplace-owner/MarketplaceRequestDetail";
+import MarketplaceProducts from "./legacy-pages/marketplace-owner/MarketplaceProducts";
 
 import Dashboard from "./legacy-pages/dashboard/Dashboard";
 import Employees from "./legacy-pages/employees/EmployeesList";
@@ -33,10 +36,9 @@ import InterStoreDetail from "./legacy-pages/interstore/InterStoreDetail";
 import InventoryCreate from "./legacy-pages/inventory/InventoryCreate";
 import DevCatalogImport from "./legacy-pages/inventory/DevCatalogImport";
 import InventoryEdit from "./legacy-pages/inventory/InventoryEdit";
-import InventoryList from "./legacy-pages/inventory/InventoryList";
+import ProductsWorkspace from "./legacy-pages/inventory/ProductsWorkspace";
 import InventoryDetail from "./legacy-pages/inventory/InventoryDetail";
 import ProductImages from "./legacy-pages/inventory/ProductImages";
-import StockAdjustments from "./legacy-pages/inventory/StockAdjustments";
 import Reorder from "./legacy-pages/inventory/Reorder";
 
 import PosReceipt from "./legacy-pages/pos/PosReceipt";
@@ -139,6 +141,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/marketplace" element={<MarketplaceHome />} />
+        <Route path="/marketplace/deals" element={<MarketplaceDeals />} />
         <Route
           path="/marketplace/shop"
           element={<MarketplaceShop />}
@@ -240,11 +243,7 @@ export default function App() {
 
                 <Route
                   path="marketplace"
-                  element={
-                    <RequireRole roles={["OWNER"]}>
-                      <SettingsMarketplace />
-                    </RequireRole>
-                  }
+                  element={<RequireRole roles={["OWNER"]}><Navigate to="/app/marketplace/settings" replace /></RequireRole>}
                 />
 
                 <Route path="members" element={<SettingsMembers />} />
@@ -290,9 +289,16 @@ export default function App() {
                 />
               )}
               <Route path="marketplace" element={<MarketplaceRequests />} />
+              <Route path="marketplace/settings" element={<SettingsMarketplace />} />
+              <Route path="marketplace/products" element={<MarketplaceProducts />} />
+              <Route path="marketplace/products/:productId" element={<MarketplaceProducts />} />
               <Route
                 path="marketplace/analytics"
                 element={<MarketplaceAnalytics />}
+              />
+              <Route
+                path="marketplace/feedback"
+                element={<MarketplaceFeedbackModeration />}
               />
               <Route
                 path="marketplace/requests/:requestId"
@@ -311,14 +317,12 @@ export default function App() {
                 <RequireRole roles={["OWNER", "MANAGER", "STOREKEEPER"]} />
               }
             >
-              <Route path="inventory" element={<InventoryList />} />
+              <Route path="products" element={<ProductsWorkspace />} />
+              <Route path="inventory" element={<ProductsWorkspace />} />
               <Route path="inventory/:id" element={<InventoryDetail />} />
               <Route path="inventory/:id/images" element={<ProductImages />} />
               <Route path="inventory/reorder" element={<Reorder />} />
-              <Route
-                path="inventory/stock-history"
-                element={<StockAdjustments />}
-              />
+              <Route path="inventory/stock-history" element={<ProductsWorkspace />} />
 
               <Route path="suppliers" element={<SuppliersList />} />
               <Route path="suppliers/:id" element={<SupplierView />} />

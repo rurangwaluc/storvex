@@ -1211,6 +1211,96 @@ async function searchInternalSupplierProducts(req, res) {
 
 
 
+
+// STORVEX_S04D4I_PAYMENT_COST
+async function prepareCustodyPaymentCost(tx, deal, tenantId) {
+  const costing = (
+    await import("../inventory/inventoryCostTransaction.cjs")
+  ).default;
+
+  if (!costing.COSTING_ACTIVE) return null;
+
+  const locked = await tx.$queryRaw`
+    SELECT "id"
+    FROM "InterStoreDeal"
+    WHERE "id" = ${deal.id}
+      AND "borrowerTenantId" = ${tenantId}
+    FOR UPDATE
+  `;
+
+  if (locked.length !== 1) {
+    throw new Error("CUSTODY_DEAL_NOT_FOUND");
+  }
+
+  const current = await tx.interStoreDeal.findFirst({
+    where: {
+      id: deal.id,
+      borrowerTenantId: tenantId,
+      borrowerBranchId: deal.borrowerBranchId,
+    },
+    select: {
+      status: true,
+      quantity: true,
+      soldQuantity: true,
+      returnedQuantity: true,
+      productId: true,
+      receivedProductId: true,
+      agreedPrice: true,
+      soldPrice: true,
+      paidAmount: true,
+      saleId: true,
+      custodyCostSnapshot: true,
+      custodySoldCost: true,
+      custodyReturnedCost: true,
+      costEvidenceSource: true,
+    },
+  });
+
+  const fields = [
+    "status", "quantity", "soldQuantity",
+    "returnedQuantity", "productId",
+    "receivedProductId", "agreedPrice",
+    "soldPrice", "paidAmount", "saleId"
+  ];
+
+  if (!current || fields.some(
+    key => current[key] !== deal[key]
+  )) {
+    throw new Error("CUSTODY_DEAL_CHANGED");
+  }
+
+  if (
+    current.custodyCostSnapshot == null ||
+    current.custodySoldCost == null ||
+    current.custodyReturnedCost == null ||
+    !current.costEvidenceSource
+  ) {
+    throw new Error("ORIGINAL_CUSTODY_COST_REQUIRED");
+  }
+
+  const quantity = Number(current.quantity);
+  const sold = Number(current.soldQuantity);
+  const returned = Number(current.returnedQuantity);
+
+  const payable = sold || quantity - returned;
+
+  if (
+    !Number.isSafeInteger(payable) ||
+    payable <= 0 ||
+    payable + returned !== quantity
+  ) {
+    throw new Error("UNRESOLVED_CUSTODY_STOCK");
+  }
+
+  const additional = payable - sold;
+
+  if (additional === 0) return "0.000000";
+
+  return allocateInterStoreCustodyCost(
+    tx, deal, tenantId, additional
+  );
+}
+
 async function ensureSaleFromPaidInterStoreDeal(tx, { deal, tenantId, userId, method, paidAmount }) {
   if (!deal || deal.saleId) return deal?.saleId || null;
 
@@ -1240,6 +1330,56 @@ async function ensureSaleFromPaidInterStoreDeal(tx, { deal, tenantId, userId, me
     }
   }
 
+  const costing = (
+    await import("../inventory/inventoryCostTransaction.cjs")
+  ).default;
+
+  let historicalCost = null;
+
+  if (costing.COSTING_ACTIVE) {
+    const engine = (
+      await import("../inventory/inventoryCostEngine.cjs")
+    ).default;
+
+    const evidence = await tx.interStoreDeal.findFirst({
+      where: {
+        id: deal.id,
+        borrowerTenantId: tenantId,
+        borrowerBranchId: branchId,
+      },
+      select: {
+        quantity: true,
+        soldQuantity: true,
+        returnedQuantity: true,
+        custodySoldCost: true,
+        costEvidenceSource: true,
+      },
+    });
+
+    if (
+      !evidence ||
+      evidence.custodySoldCost == null ||
+      !evidence.costEvidenceSource ||
+      evidence.soldQuantity !== quantity ||
+      evidence.soldQuantity + evidence.returnedQuantity !==
+        evidence.quantity
+    ) {
+      throw new Error("CUSTODY_SALE_COST_REQUIRED");
+    }
+
+    const originalCost =
+      evidence.custodySoldCost.toFixed(6);
+
+    historicalCost = {
+      unitCostSnapshot: engine.average({
+        qty: quantity,
+        balance: originalCost,
+      }),
+      costValueSnapshot: originalCost,
+      costEvidenceSource: "INTERSTORE_CUSTODY:" + deal.id,
+    };
+  }
+
   const sale = await tx.sale.create({
     data: {
       tenantId,
@@ -1265,6 +1405,7 @@ async function ensureSaleFromPaidInterStoreDeal(tx, { deal, tenantId, userId, me
             productId,
             quantity,
             price: unitPrice,
+            ...(historicalCost || {}),
           },
         ],
       },
@@ -1456,24 +1597,64 @@ async function createDeal(req, res) {
         throw new Error("CURRENT_BRANCH_PRODUCT_NOT_FOUND");
       }
 
-      const branchStockUpdate = await tx.branchInventory.updateMany({
-        where: {
+      // STORVEX_S04D4H_CUSTODY_INTEGRATION
+      const costing = (
+        await import("../inventory/inventoryCostTransaction.cjs")
+      ).default;
+
+      let custodyCost = null;
+      let branchStockUpdate;
+
+      if (costing.COSTING_ACTIVE) {
+        const movement = await costing.applyMovement(tx, {
           tenantId: borrowerTenantId,
           branchId: activeBranch.id,
           productId: payload.productId,
-          qtyOnHand: { gte: qty },
-        },
-        data: { qtyOnHand: { decrement: qty } },
-      });
+        }, {
+          type: "STOCK_LOSS",
+          quantity: qty,
+        });
+
+        custodyCost = {
+          custodyCostSnapshot:
+            movement.costValueDelta.replace(/^-/, ""),
+          custodyReturnedCost: "0.000000",
+          custodySoldCost: "0.000000",
+          costEvidenceSource: "ORIGINAL_INVENTORY_CUSTODY_COST",
+        };
+
+        branchStockUpdate = {count: 1};
+      } else {
+        branchStockUpdate = await tx.branchInventory.updateMany({
+          where: {
+            tenantId: borrowerTenantId,
+            branchId: activeBranch.id,
+            productId: payload.productId,
+            qtyOnHand: { gte: qty },
+          },
+          data: { qtyOnHand: { decrement: qty } },
+        });
+      }
 
       if (branchStockUpdate.count === 0) {
         throw new Error("CURRENT_BRANCH_PRODUCT_NOT_FOUND");
       }
 
-      await tx.product.updateMany({
-        where: { id: payload.productId, tenantId: borrowerTenantId },
+      const globalStockUpdate = await tx.product.updateMany({
+        where: {
+          id: payload.productId,
+          tenantId: borrowerTenantId,
+          ...(costing.COSTING_ACTIVE ? {
+            stockQty: {gte: qty},
+          } : {}),
+        },
         data: { stockQty: { decrement: qty } },
       });
+
+      if (costing.COSTING_ACTIVE &&
+          globalStockUpdate.count !== 1) {
+        throw new Error("CUSTODY_GLOBAL_STOCK_CONFLICT");
+      }
 
       const created = await tx.interStoreDeal.create({
         data: {
@@ -1500,6 +1681,7 @@ async function createDeal(req, res) {
           soldQuantity: 0,
           returnedQuantity: 0,
           agreedPrice: price,
+          ...(custodyCost || {}),
           dueDate: parsedDueDate,
           takenAt: parsedTakenAt,
           notes: payload.notes,
@@ -1703,6 +1885,16 @@ async function markSold(req, res) {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      const costing = (
+        await import("../inventory/inventoryCostTransaction.cjs")
+      ).default;
+
+      const soldCost = costing.COSTING_ACTIVE
+        ? await allocateInterStoreCustodyCost(
+            tx, deal, tenantId, sq
+          )
+        : null;
+
       const newSoldQty = deal.soldQuantity + sq;
       const fullyResolved = newSoldQty + deal.returnedQuantity === deal.quantity;
 
@@ -1713,6 +1905,9 @@ async function markSold(req, res) {
         },
         data: {
           soldQuantity: newSoldQty,
+          ...(soldCost !== null ? {
+            custodySoldCost: {increment: soldCost},
+          } : {}),
           soldPrice: sp || deal.agreedPrice,
           soldAt: new Date(),
           status: fullyResolved ? InterStoreDealStatus.SOLD : InterStoreDealStatus.RECEIVED,
@@ -1764,6 +1959,75 @@ async function markSold(req, res) {
 /**
  * MARK RETURNED
  */
+
+async function allocateInterStoreCustodyCost(
+  tx, deal, tenantId, quantity
+) {
+  const engine = (
+    await import("../inventory/inventoryCostEngine.cjs")
+  ).default;
+
+  const rows = await tx.$queryRaw`
+    SELECT "id"
+    FROM "InterStoreDeal"
+    WHERE "id" = ${deal.id}
+      AND "borrowerTenantId" = ${tenantId}
+    FOR UPDATE
+  `;
+
+  if (rows.length !== 1) {
+    throw new Error("CUSTODY_DEAL_NOT_FOUND");
+  }
+
+  const current = await tx.interStoreDeal.findFirst({
+    where: {
+      id: deal.id,
+      borrowerTenantId: tenantId,
+      borrowerBranchId: deal.borrowerBranchId,
+    },
+    select: {
+      id: true,
+      status: true,
+      quantity: true,
+      soldQuantity: true,
+      returnedQuantity: true,
+      productId: true,
+      receivedProductId: true,
+      custodyCostSnapshot: true,
+      custodyReturnedCost: true,
+      custodySoldCost: true,
+      costEvidenceSource: true,
+    },
+  });
+
+  if (!current ||
+      current.status !== deal.status ||
+      current.quantity !== deal.quantity ||
+      current.soldQuantity !== deal.soldQuantity ||
+      current.returnedQuantity !== deal.returnedQuantity ||
+      current.productId !== deal.productId ||
+      current.receivedProductId !== deal.receivedProductId) {
+    throw new Error("CUSTODY_DEAL_CHANGED");
+  }
+
+  if (current.custodyCostSnapshot == null ||
+      current.custodyReturnedCost == null ||
+      current.custodySoldCost == null ||
+      !current.costEvidenceSource) {
+    throw new Error("ORIGINAL_CUSTODY_COST_REQUIRED");
+  }
+
+  const recoveredCost = engine.allocateRecovery({
+    originalQty: current.quantity,
+    originalCost: current.custodyCostSnapshot.toFixed(6),
+    previouslyReturnedQty:
+      current.soldQuantity + current.returnedQuantity,
+    returnQty: quantity,
+  });
+
+  return recoveredCost;
+}
+
 async function markReturned(req, res) {
   try {
     const id = cleanString(req.params.id);
@@ -1792,7 +2056,33 @@ async function markReturned(req, res) {
     const updated = await prisma.$transaction(async (tx) => {
       const productId = deal.receivedProductId || deal.productId;
 
+      const costing = (
+        await import("../inventory/inventoryCostTransaction.cjs")
+      ).default;
+
+      const returnedCost = costing.COSTING_ACTIVE
+        ? await allocateInterStoreCustodyCost(
+            tx, deal, tenantId, rq
+          )
+        : null;
+
+      if (costing.COSTING_ACTIVE &&
+          (!productId || !deal.borrowerBranchId)) {
+        throw new Error("CUSTODY_RETURN_SCOPE_REQUIRED");
+      }
+
       if (productId) {
+        if (costing.COSTING_ACTIVE) {
+          await costing.applyMovement(tx, {
+            tenantId,
+            branchId: deal.borrowerBranchId,
+            productId,
+          }, {
+            type: "EXACT_COST_RECOVERY",
+            quantity: rq,
+            recoveredCost: returnedCost,
+          });
+        } else {
         await tx.branchInventory.upsert({
           where: {
             branchId_productId: {
@@ -1808,8 +2098,9 @@ async function markReturned(req, res) {
             qtyOnHand: rq,
           },
         });
+        }
 
-        await tx.product.updateMany({
+        const restoredProduct = await tx.product.updateMany({
           where: {
             id: productId,
             tenantId,
@@ -1819,6 +2110,11 @@ async function markReturned(req, res) {
             isActive: true,
           },
         });
+
+        if (costing.COSTING_ACTIVE &&
+            restoredProduct.count !== 1) {
+          throw new Error("CUSTODY_PRODUCT_RESTORE_FAILED");
+        }
       }
 
       const newReturnedQty = deal.returnedQuantity + rq;
@@ -1834,12 +2130,20 @@ async function markReturned(req, res) {
         },
         data: {
           returnedQuantity: newReturnedQty,
+          ...(returnedCost !== null ? {
+            custodyReturnedCost: {increment: returnedCost},
+          } : {}),
           returnedAt: fullyResolved ? new Date() : deal.returnedAt,
           status: nextStatus,
         },
       });
 
-      if (upd.count === 0) return null;
+      if (upd.count === 0) {
+        if (costing.COSTING_ACTIVE) {
+          throw new Error("CUSTODY_RETURN_CONFLICT");
+        }
+        return null;
+      }
 
       return tx.interStoreDeal.findFirst({
         where: buildBorrowerDealWhere(deal.id, tenantId, scope),
@@ -1939,6 +2243,9 @@ async function markPaid(req, res) {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      const additionalCustodyCost =
+        await prepareCustodyPaymentCost(tx, deal, tenantId);
+
       const upd = await tx.interStoreDeal.updateMany({
         where: {
           ...buildBorrowerDealWhere(deal.id, tenantId, scope),
@@ -1947,6 +2254,11 @@ async function markPaid(req, res) {
         data: {
           status: InterStoreDealStatus.PAID,
           soldQuantity: payableQuantity,
+          ...(additionalCustodyCost !== null ? {
+            custodySoldCost: {
+              increment: additionalCustodyCost,
+            },
+          } : {}),
           soldPrice: Number(deal.soldPrice || deal.agreedPrice || 0),
           paidAt: new Date(),
           paidAmount: amt,
@@ -2285,6 +2597,9 @@ async function addPayment(req, res) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      const additionalCustodyCost =
+        await prepareCustodyPaymentCost(tx, deal, tenantId);
+
       const aggBefore = await tx.interStorePayment.aggregate({
         where: { dealId: deal.id },
         _sum: { amount: true },
@@ -2336,6 +2651,11 @@ async function addPayment(req, res) {
         },
         data: {
           soldQuantity: payableQuantity,
+          ...(additionalCustodyCost !== null ? {
+            custodySoldCost: {
+              increment: additionalCustodyCost,
+            },
+          } : {}),
           soldPrice: unitPrice,
           soldAt: deal.soldAt || new Date(),
           paidAmount: totalPaidAfter,
@@ -2345,7 +2665,12 @@ async function addPayment(req, res) {
         },
       });
 
-      if (updatedDeal.count === 0) return null;
+      if (updatedDeal.count === 0) {
+        if (additionalCustodyCost !== null) {
+          throw new Error("CUSTODY_PAYMENT_CONFLICT");
+        }
+        return null;
+      }
 
       let reRead = await tx.interStoreDeal.findFirst({
         where: buildBorrowerDealWhere(deal.id, tenantId, scope),

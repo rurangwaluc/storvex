@@ -7,7 +7,7 @@
 .svx-market-customer-login .svx-signup-brand{overflow:hidden}
 .svx-market-customer-login .svx-signup-brand__copy{max-width:390px}
 .svx-market-customer-visual{position:relative;flex:1;min-height:210px;display:flex;align-items:flex-end;padding-bottom:35px}
-.svx-market-customer-visual__card{width:min(100%,340px);padding:22px;border-radius:15px;border:1px solid rgba(11,17,32,.17);background:#fff;color:#101015;transform:rotate(-3deg);box-shadow:0 13px 35px rgba(11,17,32,.11)}
+.svx-market-customer-visual__card{width:min(100%,340px);padding:22px;border-radius:15px;border:1px solid rgba(20,20,20,.17);background:#fff;color:#101015;transform:rotate(-3deg);box-shadow:0 13px 35px rgba(20,20,20,.11)}
 .svx-market-customer-visual__card>span{display:block;font-size:9px;font-weight:800;letter-spacing:.15em;margin-bottom:12px}
 .svx-market-customer-visual__card>strong{display:block;font-size:24px;line-height:1.2;letter-spacing:-.035em}
 .svx-market-customer-visual__tiles{display:flex;gap:10px;margin-top:22px}
@@ -1094,3 +1094,7 @@ input:not(.svx-signup-codeboxes input) {
     transform: none;
   }
 }
+
+/* MP06: optional current-journey association, neutral in either theme. */
+.svx-signup .svx-guest-journey-choice{display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-size:12px;line-height:1.5;font-weight:400;cursor:pointer;}
+.svx-signup .svx-guest-journey-choice input[type=checkbox]{appearance:auto;accent-color:#FF5961;flex:0 0 16px;width:16px;height:16px;min-height:0;padding:0;margin:2px 0 0;box-shadow:none;}

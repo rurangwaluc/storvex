@@ -8,8 +8,11 @@ const jwt = require("jsonwebtoken");
 
 const TEST_SECRET =
   "fictional-marketplace-http-boundary-secret-not-for-production";
+const originalApprovalEnabled =
+  process.env.STORVEX_COMMISSION_APPROVAL_HTTP_ENABLED;
 
 process.env.PLATFORM_JWT_SECRET = TEST_SECRET;
+process.env.STORVEX_COMMISSION_APPROVAL_HTTP_ENABLED = "false";
 
 // Replace database access before loading platform auth middleware.
 // This test never connects to PostgreSQL.
@@ -95,6 +98,11 @@ test.after(async () => {
     );
   }
   delete require.cache[databaseModule];
+  if (originalApprovalEnabled === undefined) {
+    delete process.env.STORVEX_COMMISSION_APPROVAL_HTTP_ENABLED;
+  } else {
+    process.env.STORVEX_COMMISSION_APPROVAL_HTTP_ENABLED = originalApprovalEnabled;
+  }
 });
 
 async function request({
@@ -242,13 +250,17 @@ test("valid authenticated owner cannot activate approval", async () => {
   assert.equal(result.cache, "no-store");
 });
 
-test("invalid policy ID is rejected", async () => {
+test("disabled approval route fails closed before policy parsing", async () => {
   const result = await request({
     token: sign("owner-1"),
     policyId: "invalid%20id",
   });
 
-  assert.equal(result.status, 400);
+  assert.equal(result.status, 503);
+  assert.equal(
+    result.body.code,
+    "MARKETPLACE_COMMISSION_APPROVAL_NOT_ENABLED"
+  );
 });
 
 test("authentication rechecks current staff status", async () => {

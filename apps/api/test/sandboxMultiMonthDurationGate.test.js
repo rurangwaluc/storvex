@@ -95,12 +95,18 @@ test("billing route calls the gate before quote and payment creation", () => {
     "requireSandboxRenewalDuration(requestedDurationMonths)"
   );
   const quote = section.indexOf("renewalQuote = createRenewalPaymentQuote({");
-  const payment = section.indexOf("prisma.payment.create({");
+  const payment = section.indexOf("tx.payment.create({");
 
   assert.ok(runtime >= 0);
   assert.ok(gate > runtime);
   assert.ok(quote > gate);
   assert.ok(payment > quote);
+
+  assert.match(
+    section,
+    /prisma\.\$transaction\(async tx =>/
+  );
+
   assert.match(section, /amount: renewalQuote\.totalAmount/);
   assert.match(section, /entitlementSnapshot: snap\.entitlements/);
 });

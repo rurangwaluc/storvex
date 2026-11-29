@@ -1,16 +1,39 @@
+import Script from "next/script";
 import "../index.css";
 
 import PwaBoot from "../components/pwa/PwaBoot";
 
 const themeInitializationScript = `
-try {
-  var savedTheme = localStorage.getItem("storvex-theme");
-  var theme = savedTheme === "light" || savedTheme === "dark"
-    ? savedTheme
-    : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  document.documentElement.setAttribute("data-theme", theme);
-  document.documentElement.style.colorScheme = theme;
-} catch (error) {}
+(function () {
+  var savedTheme = null;
+
+  try {
+    savedTheme = localStorage.getItem("storvex-theme");
+  } catch (error) {
+    // Storage may be restricted; use system preference.
+  }
+
+  var prefersDark = false;
+
+  try {
+    prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches;
+  } catch (error) {
+    // Fall back to light.
+  }
+
+  var theme =
+    savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : prefersDark ? "dark" : "light";
+
+  var root = document.documentElement;
+
+  root.setAttribute("data-theme", theme);
+  root.classList.toggle("dark", theme === "dark");
+  root.style.colorScheme = theme;
+})();
 `;
 
 export const metadata = {
@@ -45,10 +68,15 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
-      </head>
+
+      <head />
       <body>
+          <Script
+                              id="storvex-theme-initialization"
+                              strategy="beforeInteractive"
+                              dangerouslySetInnerHTML={{ __html: themeInitializationScript }}
+                            />
+
         <PwaBoot />
         {children}
       </body>

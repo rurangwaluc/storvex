@@ -120,6 +120,50 @@ function trustedVercelClientIp(
   );
 }
 
+
+// Explicitly enabled isolated M6 financial acceptance.
+// Production and ordinary development remain unchanged.
+function isM6FinancialAcceptance(env, requestUrl) {
+  if (
+    env.NODE_ENV !== "development" ||
+    env.VERCEL === "1" ||
+    env.STORVEX_M6_FINANCIAL_ACCEPTANCE_ONLY !== "true"
+  ) return false;
+
+  try {
+    const url = new URL(requestUrl);
+
+    return (
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(url.hostname) &&
+      url.port === "3001"
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isM6SellerFinancialRead(request) {
+  return request.method.toUpperCase() === "GET" &&
+    /^\/api\/marketplace\/operator\/tenants\/[A-Za-z0-9_-]{1,128}\/orders\/[A-Za-z0-9_-]{1,128}\/financial-summary$/
+      .test(new URL(request.url).pathname);
+}
+
+function m6AcceptanceUpstream(env, request) {
+  if (!isM6FinancialAcceptance(env, request.url))
+    return null;
+
+  const path = new URL(request.url).pathname;
+
+  if (path.startsWith("/api/platform/"))
+    return "http://127.0.0.1:5111";
+
+  if (path.startsWith("/api/marketplace/"))
+    return "http://127.0.0.1:5109";
+
+  return null;
+}
+
 function configuredUpstreamOrigin(
   env,
   requestUrl,
@@ -279,8 +323,13 @@ function isAccountAuthRoute(request) {
     path.startsWith("/api/auth/account/");
 }
 
-function accountRequestCookie(request) {
-  if (!isAccountAuthRoute(request)) return null;
+function accountRequestCookie(request, env) {
+  const sellerRead =
+    isM6FinancialAcceptance(env, request.url) &&
+    isM6SellerFinancialRead(request);
+
+  if (!isAccountAuthRoute(request) && !sellerRead)
+    return null;
 
   const matches = (request.headers.get("cookie") || "")
     .split(";")
@@ -304,7 +353,7 @@ function allowedAccountSetCookie(value) {
 
   return (
     /^storvex_account_session=/.test(parts[0]) &&
-    parts.some(part => /^path=\/api\/auth\/account$/i.test(part)) &&
+    parts.some(part => /^path=\/api(?:\/auth\/account)?$/i.test(part)) &&
     parts.some(part => /^httponly$/i.test(part)) &&
     !parts.some(part => /^domain=/i.test(part))
   );
@@ -316,6 +365,7 @@ function buildUpstreamHeaders(
     clientIp,
     timestamp,
     signature,
+    env,
   },
 ) {
   const headers =
@@ -336,7 +386,7 @@ function buildUpstreamHeaders(
     }
   }
 
-  const accountCookie = accountRequestCookie(request);
+  const accountCookie = accountRequestCookie(request, env);
 
   if (accountCookie) {
     headers.set("cookie", accountCookie);
@@ -469,7 +519,19 @@ export async function proxyApiRequest(
     );
   }
 
+  if (
+    isM6FinancialAcceptance(env, request.url) &&
+    !m6AcceptanceUpstream(env, request)
+  ) {
+    return errorResponse(
+      403,
+      "M6_ACCEPTANCE_ROUTE_DENIED",
+      "Request unavailable in financial acceptance."
+    );
+  }
+
   const upstreamOrigin =
+    m6AcceptanceUpstream(env, request) ||
     configuredUpstreamOrigin(
       env,
       request.url,
@@ -559,6 +621,7 @@ export async function proxyApiRequest(
         clientIp,
         timestamp,
         signature,
+        env,
       },
     );
 

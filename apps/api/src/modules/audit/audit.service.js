@@ -1,6 +1,10 @@
 // backend/src/modules/audit/audit.service.js
 const prisma = require("../../config/database");
 
+const { visibleAuditMetadata } = require(
+  "./auditMetadataVisibility.cjs"
+);
+
 const AUDIT_ROLES_ALLOWED_TO_VIEW = new Set(["OWNER", "MANAGER"]);
 
 function cleanString(value) {
@@ -69,7 +73,7 @@ function serializeUser(user) {
   };
 }
 
-function mapAuditListItem(log) {
+function mapAuditListItem(log, canViewFull = false) {
   return {
     id: log.id,
     tenantId: log.tenantId,
@@ -78,14 +82,17 @@ function mapAuditListItem(log) {
     entity: log.entity,
     entityId: log.entityId || "",
     createdAt: log.createdAt,
-    metadata: log.metadata || null,
+    metadata: visibleAuditMetadata(
+      log.metadata,
+      canViewFull
+    ),
     user: serializeUser(log.user),
     branch: serializeBranch(log.branch),
     scope: log.branchId ? "BRANCH" : "WORKSPACE",
   };
 }
 
-function mapAuditDetailItem(log) {
+function mapAuditDetailItem(log, canViewFull = false) {
   return {
     id: log.id,
     tenantId: log.tenantId,
@@ -94,7 +101,10 @@ function mapAuditDetailItem(log) {
     entity: log.entity,
     entityId: log.entityId || "",
     createdAt: log.createdAt,
-    metadata: log.metadata || null,
+    metadata: visibleAuditMetadata(
+      log.metadata,
+      canViewFull
+    ),
     user: serializeUser(log.user),
     branch: serializeBranch(log.branch),
     scope: log.branchId ? "BRANCH" : "WORKSPACE",
@@ -367,7 +377,13 @@ async function findAuditLogs({ tenantId, viewerUserId, viewerRole, page, limit, 
     hasNextPage: skip + logs.length < total,
     hasPrevPage: safePage > 1,
     viewerAccess: publicViewerAccess(access),
-    items: logs.map(mapAuditListItem),
+    items: logs.map(log =>
+      mapAuditListItem(
+        log,
+        access.role === "OWNER" &&
+          access.canViewAllBranches === true
+      )
+    ),
   };
 }
 
@@ -406,7 +422,13 @@ async function findAuditLogById({ tenantId, viewerUserId, viewerRole, id }) {
     include: auditInclude(),
   });
 
-  return log ? mapAuditDetailItem(log) : null;
+  return log
+    ? mapAuditDetailItem(
+        log,
+        access.role === "OWNER" &&
+          access.canViewAllBranches === true
+      )
+    : null;
 }
 
 async function getAuditStats({ tenantId, viewerUserId, viewerRole, filters = {} }) {

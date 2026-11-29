@@ -1,0 +1,51 @@
+/* STORVEX_S06_COST_ENTRY_UI */
+.svx-cost-fields {
+  display: grid;
+  gap: 14px;
+  padding: 16px 0;
+  font-family: inherit;
+}
+.svx-cost-fields label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+}
+.svx-cost-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(128,128,128,.38);
+  border-radius: 8px;
+}
+.svx-cost-fields input:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 2px;
+}
+.svx-cost-fields small,
+.svx-cost-guidance {
+  font-size: 12px;
+  line-height: 1.6;
+  color: inherit;
+  opacity: .78;
+}
+.svx-cost-fields button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 15px;
+  background: #ff5961;
+  color: #191919;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.svx-cost-fields button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}

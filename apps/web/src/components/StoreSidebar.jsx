@@ -356,7 +356,7 @@ const NAV_ITEMS = [
   },
   {
     key: "reorder",
-    to: "/app/inventory/reorder",
+    to: "/app/products?restock=1",
     icon: "reorder",
     label: "Reorder list",
     section: "stock",

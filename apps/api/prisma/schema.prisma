@@ -25,6 +25,8 @@ model PlatformUser {
   supportMessages        SupportMessage[] @relation("PlatformSupportMessages")
 
   approvedMarketplaceCommissionPolicies MarketplaceCommissionPolicy[]
+  approvedPlatformCommissionPolicies MarketplacePlatformCommissionPolicy[] @relation("PlatformCommissionApprover")
+  approvedPlatformCommissionAudits MarketplacePlatformCommissionApprovalAudit[] @relation("PlatformCommissionAuditApprover")
 
   @@map("platform_users")
 }
@@ -275,6 +277,8 @@ model Tenant {
 
   marketplaceReconciliations MarketplaceReconciliation[]
 
+  inventoryCorrectionRequests InventoryCorrectionRequest[]
+
 }
 
 model MarketplaceSellerProfile {
@@ -302,6 +306,8 @@ model MarketplaceSellerProfile {
   updatedAt DateTime @default(now()) @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  storeSettings MarketplaceStoreSettings?
 
   @@index([marketplaceEnabled])
   @@index([temporarilyClosed])
@@ -361,6 +367,7 @@ enum MarketplaceRequestPaymentMethod {
   MOMO_ON_DELIVERY
   PAY_ON_PICKUP
   SELLER_APPROVED_OTHER
+  FLUTTERWAVE_ONLINE
 }
 
 model MarketplaceCustomer {
@@ -378,10 +385,14 @@ model MarketplaceCustomer {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @default(now()) @updatedAt
 
+  buyerPreference MarketplaceBuyerPreference?
+  buyerPrivacyRequests MarketplaceBuyerPrivacyRequest[]
   sessions          MarketplaceCustomerSession[]
   verifications     MarketplaceCustomerVerification[]
   passwordResets    MarketplaceCustomerPasswordReset[]
   requests          MarketplaceRequest[]
+  productReviews    MarketplaceProductReview[]
+  productComments   MarketplaceProductComment[]
   analyticsEvents   MarketplaceAnalyticsEvent[]
   businessCustomers Customer[]
 
@@ -545,6 +556,7 @@ model MarketplaceRequest {
   @@index([customerPhone])
   @@index([customerEmail])
   ledgerEvents MarketplaceLedgerEvent[]
+  storeEmailDispatches MarketplaceStoreEmailDispatch[]
   @@unique([id, tenantId])
   @@map("MarketplaceRequest")
   paymentIntents MarketplacePaymentIntent[]
@@ -594,7 +606,8 @@ model MarketplaceRequestReservation {
   releasedAt  DateTime?
   completedAt DateTime?
 
-  @@unique([requestItemId, branchId])
+  // Active reservation uniqueness is enforced by a partial PostgreSQL index.
+  @@index([requestItemId, branchId])
   @@index([tenantId, requestId])
   @@index([tenantId, productId])
   @@index([tenantId, branchId])
@@ -659,6 +672,9 @@ model Branch {
   @@index([tenantId])
   @@index([tenantId, status])
   @@map("Branch")
+
+  inventoryCorrectionRequests InventoryCorrectionRequest[]
+
 }
 
 model UserBranchAssignment {
@@ -810,6 +826,10 @@ model User {
   @@index([tenantId, id])
   @@unique([id, tenantId], map: "User_id_tenantId_storvex_membership_key")
   @@map("User")
+
+  requestedInventoryCorrections InventoryCorrectionRequest[] @relation("InventoryCorrectionRequester")
+  decidedInventoryCorrections InventoryCorrectionRequest[] @relation("InventoryCorrectionDecider")
+
 }
 
 model Subscription {
@@ -897,6 +917,8 @@ model Product {
   supplier                   Supplier?                   @relation(fields: [supplierId], references: [id])
   tenant                     Tenant                      @relation(fields: [tenantId], references: [id])
   images                     ProductImage[]
+  marketplaceReviews         MarketplaceProductReview[]
+  marketplaceComments        MarketplaceProductComment[]
   promotions                 Promotion[]
   purchaseOrderItems         PurchaseOrderItem[]
   purchaseOrderItemSerials   PurchaseOrderItemSerial[]
@@ -910,6 +932,7 @@ model Product {
   marketplaceAnalyticsEvents MarketplaceAnalyticsEvent[]
 
   @@unique([tenantId, marketplaceSlug])
+  @@unique([id, tenantId])
   @@index([tenantId, supplierId])
   @@index([tenantId])
   @@index([tenantId, category])
@@ -922,6 +945,9 @@ model Product {
   @@index([tenantId, marketplaceCategory])
   @@index([tenantId, marketplaceSubcategory])
   @@index([tenantId, marketplaceLeafCategory])
+
+  inventoryCorrectionRequests InventoryCorrectionRequest[]
+
 }
 
 model ProductImage {
@@ -999,6 +1025,7 @@ model ProductImageStudioRun {
 }
 
 model BranchInventory {
+  inventoryCostBalance Decimal? @db.Decimal(30, 6)
   id            String   @id @default(dbgenerated("(gen_random_uuid())::text")) @db.Text
   tenantId      String   @db.Text
   branchId      String   @db.Text
@@ -1122,6 +1149,9 @@ model Sale {
 }
 
 model SaleItem {
+  unitCostSnapshot Decimal? @db.Decimal(24, 6)
+  costValueSnapshot Decimal? @db.Decimal(30, 6)
+  costEvidenceSource String? @db.Text
   id                String             @id @default(uuid())
   saleId            String
   productId         String
@@ -1258,6 +1288,9 @@ model SaleRefund {
 }
 
 model SaleRefundItem {
+  recoveredCostValue Decimal? @db.Decimal(30, 6)
+  returnCondition String? @db.Text
+  costEvidenceSource String? @db.Text
   id        String @id @default(dbgenerated("(gen_random_uuid())::text")) @db.Text
   refundId  String @map("refund_id") @db.Text
   productId String @map("product_id") @db.Text
@@ -1339,6 +1372,11 @@ model Expense {
 }
 
 model InterStoreDeal {
+  custodyCostSnapshot Decimal? @db.Decimal(30,6)
+  custodyReturnedCost Decimal? @db.Decimal(30,6)
+  custodySoldCost Decimal? @db.Decimal(30,6)
+  costEvidenceSource String? @db.Text
+
   id                    String               @id @default(uuid())
   supplierTenantId      String?
   borrowerTenantId      String
@@ -1677,6 +1715,11 @@ model OtpDeliveryLog {
 }
 
 model StockAdjustment {
+  unitCostSnapshot Decimal? @db.Decimal(24, 6)
+  costValueBefore Decimal? @db.Decimal(30, 6)
+  costValueDelta Decimal? @db.Decimal(30, 6)
+  costValueAfter Decimal? @db.Decimal(30, 6)
+  costEvidenceSource String? @db.Text
   id          String              @id @default(uuid())
   tenantId    String
   branchId    String?             @db.Text
@@ -1698,6 +1741,9 @@ model StockAdjustment {
   @@index([tenantId, createdAt])
   @@index([branchId, createdAt])
   @@index([tenantId, productId, createdAt])
+
+  correctionRequest InventoryCorrectionRequest?
+
 }
 
 model Supplier {
@@ -3204,4 +3250,246 @@ model MarketplaceReconciliation {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@unique([tenantId, provider, reference], map: "MPReconciliation_reference_unique")
+}
+
+
+// STORVEX / PRODUCT REVIEWS AND COMMENTS
+
+enum MarketplaceFeedbackStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model MarketplaceProductReview {
+  id         String                    @id @default(uuid())
+  tenantId   String
+  productId  String
+  customerId String
+  rating     Int
+  body       String                    @db.Text
+  status     MarketplaceFeedbackStatus @default(PENDING)
+  createdAt  DateTime                  @default(now())
+  updatedAt  DateTime                  @updatedAt
+
+  product  Product             @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  customer MarketplaceCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  sellerReply MarketplaceReviewReply?
+
+  @@unique([productId, customerId])
+  @@index([tenantId, productId, status, createdAt])
+  @@index([customerId, createdAt])
+}
+
+model MarketplaceProductComment {
+  id         String                    @id @default(uuid())
+  tenantId   String
+  productId  String
+  customerId String
+  body       String                    @db.Text
+  status     MarketplaceFeedbackStatus @default(PENDING)
+  createdAt  DateTime                  @default(now())
+  updatedAt  DateTime                  @updatedAt
+
+  product  Product             @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  customer MarketplaceCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, productId, status, createdAt])
+  @@index([customerId, createdAt])
+}
+
+// Marketplace customer email OTP challenges (never tenant sessions).
+model MarketplaceCustomerOtpChallenge {
+  id              String @id @db.Text
+  email           String @unique @db.Text
+  purpose         String @db.Text
+  codeHash        String @db.Text
+  expiresAt       DateTime
+  attempts        Int @default(0)
+  consumedAt      DateTime?
+  name            String? @db.Text
+  phone           String? @db.Text
+  countryCode     String? @db.Text
+  lastSentAt      DateTime
+  windowStartedAt DateTime
+  requestCount    Int @default(0)
+  createdAt       DateTime @default(now())
+
+  @@index([expiresAt])
+  @@map("MarketplaceCustomerOtpChallenge")
+}
+
+// TEST-only provider checkout session. Financial verification and posting remain separate.
+model MarketplaceBuyerTestCheckoutSession {
+  attemptId   String   @id @db.Text
+  tenantId    String   @db.Text
+  intentId    String   @db.Text
+  reference   String   @unique @db.Text
+  state       String   @db.Text
+  checkoutUrl String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @db.Timestamptz(6)
+}
+
+
+// STORVEX platform-wide commercial policy. SQL migration is the security authority.
+// Does not replace tenant-scoped MarketplaceCommissionPolicy.
+model MarketplacePlatformCommissionPolicy {
+  id String @id @db.Text
+  version Int @unique
+  scope String @default("PLATFORM") @db.Text
+  countryCode String @db.Text
+  currency String @db.Text
+  commissionBase String @db.Text
+  rateBps Int
+  sellerBearsProviderFee Boolean @default(true)
+  status String @default("DRAFT") @db.Text
+  approvedAt DateTime? @db.Timestamp(3)
+  approvedByPlatformUserId String? @db.Text
+  effectiveFrom DateTime? @db.Timestamp(3)
+  cancelledAt DateTime? @db.Timestamp(3)
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+  approvedByPlatformUser PlatformUser? @relation("PlatformCommissionApprover", fields: [approvedByPlatformUserId], references: [id], onDelete: Restrict)
+  audit MarketplacePlatformCommissionApprovalAudit?
+}
+
+model MarketplacePlatformCommissionApprovalAudit {
+  id String @id @db.Text
+  policyId String @unique @db.Text
+  version Int
+  rateBps Int
+  countryCode String @db.Text
+  currency String @db.Text
+  approvedByPlatformUserId String @db.Text
+  approvedAt DateTime @db.Timestamp(3)
+  effectiveFrom DateTime @db.Timestamp(3)
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+  policy MarketplacePlatformCommissionPolicy @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  approvedByPlatformUser PlatformUser @relation("PlatformCommissionAuditApprover", fields: [approvedByPlatformUserId], references: [id], onDelete: Restrict)
+}
+
+// STORVEX_MANUAL_RESERVATION_V1 — Prisma model for the staged migration.
+model ManualStockReservation {
+  id String @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  tenantId String @db.Text
+  branchId String @db.Text
+  productId String
+  quantity Int
+  releasedQuantity Int @default(0)
+  reason String
+  createdById String
+  requestId String
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+  @@unique([tenantId,requestId],map:"ManualStockReservation_tenant_request_key")
+  @@index([tenantId,branchId,productId,createdAt(sort: Desc)],map:"ManualStockReservation_product_branch_idx")
+  @@map("ManualStockReservation")
+}
+model ManualStockReservationEvent {
+  id String @id @default(dbgenerated("gen_random_uuid()::text")) @db.Text
+  reservationId String @db.Text
+  tenantId String @db.Text
+  branchId String @db.Text
+  productId String
+  kind String
+  quantity Int
+  actorId String @db.Text
+  requestId String
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+  @@unique([tenantId,requestId],map:"ManualStockReservationEvent_tenant_request_key")
+  @@index([tenantId,reservationId,createdAt],map:"ManualStockReservationEvent_reservation_idx")
+  @@map("ManualStockReservationEvent")
+}
+
+
+model InventoryCorrectionRequest {
+  id                    String   @id
+  tenantId              String
+  branchId              String
+  productId             String
+  requestedById         String
+  decidedById           String?
+  kind                  String
+  status                String   @default("PENDING")
+  beforeValue           Decimal  @db.Decimal(30, 6)
+  requestedValue        Decimal  @db.Decimal(30, 6)
+  reason                String
+  explanation           String
+  evidenceReference     String?
+  acquisitionUnitCost   Decimal? @db.Decimal(24, 6)
+  decisionNote          String?
+  stockAdjustmentId     String?  @unique
+  createdAt             DateTime @default(now())
+  decidedAt             DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "svx_correction_tenant_fk")
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "svx_correction_branch_fk")
+  product Product @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: NoAction, map: "svx_correction_product_fk")
+  requester User @relation("InventoryCorrectionRequester", fields: [requestedById], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "svx_correction_requester_fk")
+  decider User? @relation("InventoryCorrectionDecider", fields: [decidedById], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "svx_correction_decider_fk")
+  stockAdjustment StockAdjustment? @relation(fields: [stockAdjustmentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "svx_correction_movement_fk")
+
+  @@index([tenantId, branchId, status, createdAt], map: "svx_correction_scope_status_idx")
+  @@index([tenantId, productId, createdAt], map: "svx_correction_product_idx")
+}
+
+model MarketplaceReviewReply {
+  reviewId String @id
+  body String @db.Text
+  authorId String
+  reviewUpdatedAt DateTime
+  updatedAt DateTime @updatedAt
+  review MarketplaceProductReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+}
+
+
+model MarketplaceStoreSettings {
+  tenantId String @id @db.Text
+  configuration Json @default("{}") @db.JsonB
+  coverKey String? @db.Text
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  profile MarketplaceSellerProfile @relation(fields: [tenantId], references: [tenantId], onDelete: Cascade, onUpdate: Cascade)
+}
+
+model MarketplaceStoreEmailDispatch {
+  tenantId String @db.Text
+  requestId String @db.Text
+  eventKey String @db.Text
+  state String @default("SENDING") @db.Text
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  request MarketplaceRequest @relation(fields: [requestId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: Cascade)
+  @@id([tenantId, requestId, eventKey])
+}
+
+model MarketplaceBuyerPreference {
+  customerId String @id @db.Text
+  orderUpdates Boolean @default(true)
+  offers Boolean @default(false)
+  updatedAt DateTime @default(now()) @db.Timestamp(3)
+  customer MarketplaceCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+model MarketplaceBuyerPrivacyRequest {
+  id String @id @db.Text
+  customerId String @db.Text
+  kind String @db.Text
+  status String @default("PENDING") @db.Text
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+  customer MarketplaceCustomer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  @@index([customerId,kind,status])
+}
+
+model MarketplacePromotionalDispatch {
+  id         String   @id
+  campaignId String
+  customerId String
+  state      String   @default("PENDING")
+  attempts   Int      @default(0)
+  createdAt  DateTime @default(now()) @db.Timestamp(3)
+  updatedAt  DateTime @default(now()) @db.Timestamp(3)
+  messageId  String?
+
+  @@unique([campaignId, customerId], map: "MPPromo_campaign_buyer_key")
+  @@index([state, createdAt], map: "MPPromo_state_created_idx")
 }

@@ -279,8 +279,23 @@ apiClient.interceptors.response.use(
       });
     }
 
+    // A 401 from an unrelated/unauthenticated request must not sign out
+    // a successfully logged-in Owner. Invalidate only the same token that
+    // was actually sent on a request and explicitly rejected as invalid.
+    // This also prevents a stale in-flight response from clearing a newer login.
     if (error?.response?.status === 401) {
-      clearAuthStorage();
+      const code = String(error?.response?.data?.code || "");
+      const header = error?.config?.headers?.Authorization ||
+        error?.config?.headers?.authorization || "";
+      const sent = String(header).match(/^Bearer (\S+)$/)?.[1] || "";
+      const current = getToken();
+      if (
+        sent &&
+        sent === current &&
+        ["AUTH_TOKEN_INVALID", "AUTH_TOKEN_CLAIMS_INVALID", "AUTH_USER_NOT_FOUND"].includes(code)
+      ) {
+        clearAuthStorage();
+      }
     }
 
     return Promise.reject(error);

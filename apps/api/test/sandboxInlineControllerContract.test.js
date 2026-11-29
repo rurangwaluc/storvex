@@ -37,9 +37,15 @@ test("Inline is explicitly selected, not the hosted default", () => {
 
 test("Inline gate precedes payment creation", () => {
   const gate = section.indexOf("requireSandboxInlineRuntime()");
-  const payment = section.indexOf("prisma.payment.create({");
+  const payment = section.indexOf("tx.payment.create({");
 
   assert.ok(gate >= 0 && payment > gate);
+
+  assert.match(
+    section,
+    /prisma\.\$transaction\(async tx =>/
+  );
+
 });
 
 test("Inline reserves the same pending payment", () => {

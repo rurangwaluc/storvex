@@ -1,12 +1,12 @@
 .svx-owner-dashboard {
   --dashboard-bg: #ffffff;
   --dashboard-card: #ffffff;
-  --dashboard-card-soft: #f7faff;
-  --dashboard-text: #0d1b3e;
-  --dashboard-muted: #5f6b84;
-  --dashboard-muted-2: #718096;
+  --dashboard-card-soft: #f7f7f8;
+  --dashboard-text: #191b1f;
+  --dashboard-muted: #62666e;
+  --dashboard-muted-2: #777b83;
   --dashboard-border: rgba(13, 27, 62, 0.12);
-  --dashboard-border-soft: #eef1f6;
+  --dashboard-border-soft: #e8e8ea;
   --dashboard-primary: #2563eb;
   --dashboard-primary-dark: #0f4fd8;
   --dashboard-primary-soft: #eef6ff;
@@ -18,10 +18,12 @@
   --dashboard-money-soft: rgba(242, 140, 40, 0.12);
   --dashboard-danger: #dc2626;
   --dashboard-danger-soft: rgba(220, 38, 38, 0.1);
-  --dashboard-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --dashboard-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --dashboard-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --dashboard-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --dashboard-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
+  /* STORVEX_DASHBOARD_05F */
+  background: var(--dashboard-bg);
   display: grid;
   width: 100%;
   max-width: 100%;
@@ -33,9 +35,9 @@
 }
 
 :root[data-theme="dark"] .svx-owner-dashboard {
-  --dashboard-bg: #06111f;
+  --dashboard-bg: #111213;
   --dashboard-card: #1f1f20;
-  --dashboard-card-soft: #0d1d32;
+  --dashboard-card-soft: #252627;
   --dashboard-text: #ffffff;
   --dashboard-muted: rgba(255, 255, 255, 0.72);
   --dashboard-muted-2: rgba(255, 255, 255, 0.58);
@@ -456,13 +458,13 @@
   flex: 0 0 auto;
   overflow: hidden;
   border-radius: 12px;
-  background: #0e1b3d;
+  background: #f2f2f2;
   color: #ffffff;
 }
 
-.svx-product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.svx-product-thumb img { width: 100%; height: 100%; object-fit: contain; }
 
-:root[data-theme="dark"] .svx-product-thumb { background: #14314a; color: var(--dashboard-primary); }
+:root[data-theme="dark"] .svx-product-thumb { background: #303132; color: #bfc2c6; }
 
 .svx-product-copy,
 .svx-activity-main,
@@ -1535,4 +1537,2926 @@
 .svx-owner-dashboard button:active,
 .svx-owner-dashboard a:active {
   text-shadow: none !important;
+}
+
+/* STORVEX_DASHBOARD_05C — category-aware business dashboard. Scoped to dashboard. */
+.svx-owner-dashboard {
+  --dashboard-primary: #ff5961;
+  --dashboard-primary-dark: #e84450;
+  --dashboard-primary-soft: #fff0f1;
+  --dashboard-card-soft: #f6f7f8;
+  --dashboard-border-soft: #e8eaee;
+  gap: 14px;
+  padding-top: 12px;
+}
+:root[data-theme="dark"] .svx-owner-dashboard {
+  --dashboard-primary: #ff5961;
+  --dashboard-primary-dark: #ff757c;
+  --dashboard-primary-soft: rgba(255,89,97,.14);
+  --dashboard-card-soft: #252627;
+  --dashboard-border-soft: #353638;
+  --dashboard-text: #f6f7f8;
+  --dashboard-muted: #b9bdc4;
+  --dashboard-muted-2: #a0a6af;
+}
+.svx-owner-dashboard .svx-dashboard-card {
+  border-radius: 14px;
+  box-shadow: none;
+}
+.svx-owner-dashboard .svx-owner-dashboard-hero { align-items: center; gap: 20px; }
+.svx-owner-dashboard .svx-owner-hero-copy h1 {
+  margin-top: 7px;
+  font-size: clamp(27px,2.5vw,36px);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+.svx-owner-dashboard .svx-owner-hero-copy p { margin-top: 6px; font-size: 13px; line-height: 1.4; }
+.svx-owner-dashboard .svx-owner-metric-grid,
+.svx-owner-dashboard .svx-owner-main-grid,
+.svx-owner-dashboard .svx-owner-secondary-grid { gap: 12px; }
+.svx-owner-dashboard .svx-owner-metric { min-height: 114px; padding: 14px 16px; border-radius: 14px; }
+.svx-owner-dashboard .svx-owner-metric .svx-dashboard-icon { width: 34px; height: 34px; border-radius: 9px; }
+.svx-owner-dashboard .svx-owner-metric .svx-dashboard-icon svg { width: 17px; height: 17px; }
+.svx-owner-dashboard .svx-owner-metric-label { margin-top: 9px; letter-spacing: .08em; }
+.svx-owner-dashboard .svx-owner-metric strong { font-size: clamp(21px,2vw,29px); }
+.svx-owner-dashboard .svx-owner-metric > span:last-child { margin-top: 5px; font-size: 11px; }
+.svx-owner-dashboard .svx-dashboard-section-title h2 { font-size: 17px; letter-spacing: -.025em; }
+.svx-owner-dashboard .svx-dashboard-section-head { margin-bottom: 12px; }
+.svx-owner-dashboard .svx-owner-main-grid > .svx-dashboard-card,
+.svx-owner-dashboard .svx-owner-secondary-grid > .svx-dashboard-card,
+.svx-owner-dashboard > .svx-dashboard-card { padding: 18px; }
+.svx-owner-dashboard .svx-owner-main-grid { align-items: start; }
+.svx-owner-dashboard .svx-action-center-grid { gap: 10px; }
+.svx-owner-dashboard .svx-action-center-card { padding: 13px; border-radius: 11px; }
+.svx-owner-dashboard .svx-row-stack { gap: 10px; }
+.svx-owner-dashboard .svx-owner-secondary-grid { grid-template-columns: minmax(0,1.4fr) minmax(275px,.8fr); }
+.svx-owner-dashboard .svx-owner-secondary-grid > .svx-dashboard-card:first-child { grid-column: auto; }
+.svx-owner-dashboard .svx-05c-industry {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(370px,.85fr);
+  align-items: center;
+  gap: 24px;
+  padding: 18px 21px;
+  border-left: 3px solid var(--dashboard-primary);
+}
+.svx-owner-dashboard .svx-05c-overline { color: var(--dashboard-muted-2); font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.svx-owner-dashboard .svx-05c-industry h2 { margin-top: 5px; font-size: clamp(19px,1.8vw,24px); letter-spacing: -.03em; }
+.svx-owner-dashboard .svx-05c-industry p { max-width: 610px; margin-top: 6px; font-size: 12px; color: var(--dashboard-muted); line-height: 1.5; }
+.svx-owner-dashboard .svx-05c-industry-links { display:flex; align-items:center; flex-wrap:wrap; gap: 14px; margin-top: 12px; }
+.svx-owner-dashboard .svx-05c-industry-links a { font-size: 12px; font-weight: 800; color: var(--dashboard-primary); }
+.svx-owner-dashboard .svx-05c-industry-links a:last-child { color: var(--dashboard-muted); }
+.svx-owner-dashboard .svx-05c-industry-links a:focus-visible { outline:2px solid var(--dashboard-primary); outline-offset:3px; }
+.svx-owner-dashboard .svx-05c-industry-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:8px; }
+.svx-owner-dashboard .svx-05c-industry-stat { min-width:0; padding: 12px; background: var(--dashboard-card-soft); border: 1px solid var(--dashboard-border-soft); border-radius:10px; }
+.svx-owner-dashboard .svx-05c-industry-stat span { display:block; font-size: 10px; color: var(--dashboard-muted); line-height:1.3; }
+.svx-owner-dashboard .svx-05c-industry-stat strong { display:block; margin-top:7px; font-size:23px; letter-spacing:-.035em; color:var(--dashboard-text); }
+.svx-owner-dashboard .svx-05c-empty-sales { min-height: 148px; display:flex; align-items:center; gap:15px; padding:18px; margin-top:16px; background:var(--dashboard-card-soft); border:1px dashed var(--dashboard-border); border-radius:11px; }
+.svx-owner-dashboard .svx-05c-empty-sales > svg { flex-shrink:0; color:var(--dashboard-muted-2); }
+.svx-owner-dashboard .svx-05c-empty-sales > div { min-width:0; flex:1; }
+.svx-owner-dashboard .svx-05c-empty-sales strong { display:block; font-size:13px; }
+.svx-owner-dashboard .svx-05c-empty-sales p { margin-top:5px; font-size:12px; color:var(--dashboard-muted); }
+.svx-owner-dashboard .svx-05c-empty-sales a { flex-shrink:0; color:var(--dashboard-primary); font-size:12px; font-weight:800; }
+@media(max-width:1120px) {
+ .svx-owner-dashboard .svx-05c-industry { grid-template-columns:1fr; gap:14px; }
+ .svx-owner-dashboard .svx-owner-secondary-grid { grid-template-columns: 1fr; }
+}
+@media(max-width:720px) {
+ .svx-owner-dashboard .svx-05c-industry { order:3; padding:15px; }
+ .svx-owner-dashboard .svx-sales-panel { order:4; }
+ .svx-owner-dashboard .svx-products-panel { order:5; }
+ .svx-owner-dashboard .svx-action-center { order:6; }
+ .svx-owner-dashboard .svx-recent-panel { order:7; }
+ .svx-owner-dashboard .svx-mobile-business-status { order:8; }
+ .svx-owner-dashboard .svx-05c-industry-stats { gap:6px; }
+ .svx-owner-dashboard .svx-05c-industry-stat { padding:9px; }
+ .svx-owner-dashboard .svx-05c-industry-stat strong { font-size:19px; }
+ .svx-owner-dashboard .svx-05c-empty-sales { align-items:flex-start; flex-wrap:wrap; min-height:0; }
+ .svx-owner-dashboard .svx-05c-empty-sales a { margin-left:39px; }
+}
+@media(max-width:390px) {
+ .svx-owner-dashboard .svx-05c-industry-stats { grid-template-columns:1fr; }
+ .svx-owner-dashboard .svx-05c-industry-stat { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+ .svx-owner-dashboard .svx-05c-industry-stat strong { margin:0; }
+}
+@media(prefers-reduced-motion:reduce) { .svx-owner-dashboard .svx-reveal-card { animation:none; } }
+
+/* STORVEX_DASHBOARD_05D
+   Hierarchy: business -> KPIs -> industry -> actionable priorities -> analysis.
+   Neutral command center; coral reserved for the New sale primary action.
+*/
+.svx-owner-dashboard {
+  --dashboard-primary:#64748b;
+  --dashboard-primary-dark:#475569;
+  --dashboard-primary-soft:rgba(100,116,139,.10);
+}
+:root[data-theme="dark"] .svx-owner-dashboard {
+  --dashboard-primary:#a6b2c1;
+  --dashboard-primary-dark:#cad3dd;
+  --dashboard-primary-soft:rgba(166,178,193,.11);
+}
+.svx-owner-dashboard .svx-dashboard-primary-button {
+  background:#ff5961;
+  border-color:#ff5961;
+  color:#fff;
+  box-shadow:none;
+}
+.svx-owner-dashboard .svx-dashboard-primary-button:hover {
+  background:#e94b55;
+  border-color:#e94b55;
+  color:#fff;
+}
+.svx-owner-dashboard .svx-owner-hero-copy h1 {
+  font-size:clamp(25px,2.3vw,34px);
+  margin-top:7px;
+}
+.svx-owner-dashboard .svx-05c-industry {
+  border-left:1px solid var(--dashboard-border-soft);
+  padding:17px 19px;
+}
+.svx-owner-dashboard .svx-05c-overline,
+.svx-owner-dashboard .svx-dashboard-section-title p {
+  color:var(--dashboard-muted);
+  letter-spacing:.09em;
+}
+.svx-owner-dashboard .svx-05c-industry-links a:first-child {
+  color:#ff5961;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.svx-owner-dashboard .svx-dashboard-date-chip svg,
+.svx-owner-dashboard .svx-dashboard-secondary-button svg,
+.svx-owner-dashboard .svx-text-link,
+.svx-owner-dashboard .svx-05c-empty-sales a {
+  color:var(--dashboard-text);
+}
+.svx-owner-dashboard .svx-action-center-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.svx-owner-dashboard .svx-action-center-card {
+  min-height:135px;
+  padding:14px;
+}
+.svx-owner-dashboard .svx-owner-main-grid {
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  align-items:start;
+  gap:12px;
+}
+.svx-owner-dashboard .svx-sales-panel { grid-column:1; grid-row:1 / span 2; }
+.svx-owner-dashboard .svx-products-panel { grid-column:2; grid-row:1; }
+.svx-owner-dashboard .svx-recent-panel { grid-column:2; grid-row:2; }
+.svx-owner-dashboard .svx-product-thumb {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:58px;
+  height:58px;
+  flex:0 0 58px;
+  overflow:hidden;
+  background:var(--dashboard-card-soft);
+  border:1px solid var(--dashboard-border-soft);
+  border-radius:9px;
+  color:var(--dashboard-muted);
+}
+.svx-owner-dashboard .svx-product-thumb img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  padding:4px;
+}
+.svx-owner-dashboard .svx-05c-empty-sales { min-height:108px; }
+.svx-owner-dashboard .svx-product-row { gap:10px; }
+.svx-owner-dashboard .svx-action-center .svx-dashboard-badge.is-warning { color:var(--dashboard-warning); }
+@media (max-width:1020px) {
+  .svx-owner-dashboard .svx-owner-main-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .svx-owner-dashboard .svx-action-center-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:720px) {
+  .svx-owner-dashboard .svx-owner-main-grid { grid-template-columns:minmax(0,1fr); }
+  .svx-owner-dashboard .svx-sales-panel,
+  .svx-owner-dashboard .svx-products-panel,
+  .svx-owner-dashboard .svx-recent-panel {
+    grid-column:auto;
+    grid-row:auto;
+  }
+  .svx-owner-dashboard .svx-action-center-grid { grid-template-columns:minmax(0,1fr); }
+  .svx-owner-dashboard .svx-05c-industry { order:3; }
+  .svx-owner-dashboard .svx-action-center { order:4; }
+  .svx-owner-dashboard .svx-owner-main-grid { order:5; }
+  .svx-owner-dashboard .svx-owner-secondary-grid { order:6; }
+}
+
+/* STORVEX_DASHBOARD_05I
+   Neutral workspace background, dashboard route only.
+*/
+.svx-shell-frame[data-svx-theme="dark"]:has(.svx-owner-dashboard) {
+  --color-bg:#111213;
+  background:#111213 !important;
+}
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-shell-main:has(.svx-owner-dashboard) {
+  background:#111213 !important;
+}
+.svx-shell-frame[data-svx-theme="light"]:has(.svx-owner-dashboard) {
+  background:#ffffff !important;
+}
+.svx-shell-frame[data-svx-theme="light"]
+.svx-shell-main:has(.svx-owner-dashboard) {
+  background:#ffffff !important;
+}
+.svx-owner-dashboard .svx-product-thumb {
+  border:1px solid var(--dashboard-border);
+}
+.svx-owner-dashboard .svx-product-thumb img {
+  display:block;
+  padding:3px;
+}
+/* STORVEX_DASHBOARD_05K / APPROVED LAYOUT */
+.svx-owner-dashboard {
+  gap:14px;
+  padding:14px 0 24px;
+}
+.svx-owner-dashboard .svx-05k-board {
+  display:grid;
+  grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);
+  align-items:start;
+  gap:14px;
+}
+.svx-owner-dashboard .svx-05k-board-left,
+.svx-owner-dashboard .svx-05k-board-right {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:14px;
+}
+.svx-owner-dashboard .svx-05k-board .svx-dashboard-card {
+  min-width:0;
+  padding:18px;
+  border-radius:14px;
+  box-shadow:none;
+}
+.svx-owner-dashboard .svx-05k-board .svx-sales-panel {
+  min-height:0;
+}
+.svx-owner-dashboard .svx-05k-board .svx-action-center-grid {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+}
+.svx-owner-dashboard .svx-05k-board .svx-action-center-card {
+  min-height:0;
+  padding:11px;
+}
+.svx-owner-dashboard .svx-05k-product-scroll {
+  overflow-x:auto;
+  margin-top:12px;
+}
+.svx-owner-dashboard .svx-05k-product-table {
+  width:100%;
+  min-width:490px;
+  border-collapse:collapse;
+  text-align:left;
+}
+.svx-owner-dashboard .svx-05k-product-table th {
+  padding:11px 10px;
+  background:var(--dashboard-card-soft);
+  color:var(--dashboard-muted);
+  font-size:10px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.svx-owner-dashboard .svx-05k-product-table td {
+  padding:10px;
+  border-bottom:1px solid var(--dashboard-border-soft);
+  color:var(--dashboard-text);
+  font-size:12px;
+}
+.svx-owner-dashboard .svx-05k-product-identity {
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+.svx-owner-dashboard .svx-05k-product-identity strong {
+  display:block;
+  max-width:240px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.svx-owner-dashboard .svx-05k-product-identity small {
+  display:block;
+  margin-top:3px;
+  color:var(--dashboard-muted);
+}
+.svx-owner-dashboard .svx-05k-product-table .svx-product-thumb {
+  width:50px;
+  height:50px;
+  flex:0 0 50px;
+  border:1px solid var(--dashboard-border-soft);
+  border-radius:9px;
+  overflow:hidden;
+}
+.svx-owner-dashboard .svx-05k-product-table img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.svx-owner-dashboard .svx-05k-stock-status {
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.svx-owner-dashboard .svx-05k-stock-status.is-in {
+  background:#e8f8ec;
+  color:#137333;
+}
+.svx-owner-dashboard .svx-05k-stock-status.is-low {
+  background:#fff2da;
+  color:#966000;
+}
+.svx-owner-dashboard .svx-05k-stock-status.is-out {
+  background:#ffe9e9;
+  color:#b4232d;
+}
+.svx-owner-dashboard .svx-05c-industry-links a:first-child {
+  color:#ff5961;
+}
+@media(max-width:950px) {
+  .svx-owner-dashboard .svx-05k-board {
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:600px) {
+  .svx-owner-dashboard .svx-05k-board .svx-dashboard-card {
+    padding:14px;
+  }
+}
+
+/* STORVEX_DASHBOARD_05M
+   Approved dashboard component styling.
+   No fabricated trends, figures, or products.
+*/
+.svx-owner-dashboard {
+  --dashboard-primary:#168df7;
+  --dashboard-text:#17191d;
+  --dashboard-muted:#606873;
+  --dashboard-card-soft:#f7f8fa;
+  --dashboard-border-soft:#e8ebef;
+  gap:16px;
+  background:#fff;
+}
+:root[data-theme="dark"] .svx-owner-dashboard {
+  --dashboard-bg:#111213;
+  --dashboard-card:#1c1d1e;
+  --dashboard-card-soft:#252627;
+  --dashboard-text:#f5f5f5;
+  --dashboard-muted:#b0b4bb;
+  --dashboard-border-soft:#38393b;
+  background:#111213;
+}
+.svx-owner-dashboard .svx-owner-dashboard-hero {
+  align-items:center;
+  gap:20px;
+}
+.svx-owner-dashboard .svx-05m-welcome {
+  display:block;
+  margin-bottom:6px;
+  color:var(--dashboard-text);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.055em;
+}
+.svx-owner-dashboard .svx-05m-business-heading {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.svx-owner-dashboard .svx-05m-business-heading h1 {
+  margin:0;
+  font-size:clamp(28px,2.8vw,39px);
+  line-height:1.12;
+  letter-spacing:-.045em;
+}
+.svx-owner-dashboard .svx-05m-industry-badge {
+  display:inline-flex;
+  align-items:center;
+  min-height:30px;
+  padding:6px 14px;
+  background:#e4f449;
+  border-radius:999px;
+  color:#161616;
+  font-size:12px;
+  font-weight:800;
+}
+.svx-owner-dashboard .svx-owner-hero-copy > p {
+  margin-top:9px;
+  color:var(--dashboard-muted);
+  font-size:14px;
+  line-height:1.5;
+}
+.svx-owner-dashboard .svx-dashboard-primary-button {
+  background:#ff5961;
+  border-color:#ff5961;
+  color:#fff;
+  box-shadow:none;
+}
+.svx-owner-dashboard .svx-dashboard-primary-button:hover {
+  background:#eb4d56;
+  border-color:#eb4d56;
+}
+.svx-owner-dashboard .svx-owner-metric-grid {
+  gap:12px;
+}
+.svx-owner-dashboard .svx-05m-metric {
+  min-height:115px;
+  padding:17px;
+  border:1px solid var(--dashboard-border-soft);
+  border-radius:15px;
+}
+.svx-owner-dashboard .svx-05m-metric-heading {
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+}
+.svx-owner-dashboard .svx-05m-metric-heading
+.svx-dashboard-icon {
+  width:48px;
+  height:48px;
+  flex:0 0 48px;
+  border-radius:13px;
+}
+.svx-owner-dashboard .svx-05m-metric-content {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:5px;
+}
+.svx-owner-dashboard .svx-05m-metric-content
+.svx-owner-metric-label {
+  margin:0;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:0;
+  text-transform:none;
+}
+.svx-owner-dashboard .svx-05m-metric-content strong {
+  font-size:clamp(21px,2vw,28px);
+  line-height:1.12;
+  letter-spacing:-.035em;
+}
+.svx-owner-dashboard .svx-05m-metric-content > span {
+  color:var(--dashboard-muted);
+  font-size:11px;
+}
+.svx-owner-dashboard .svx-05m-metric.is-info {
+  background:color-mix(in srgb,#e8f7e5 20%,var(--dashboard-card));
+}
+.svx-owner-dashboard .svx-05m-metric.is-success {
+  background:color-mix(in srgb,#e8f5ff 25%,var(--dashboard-card));
+}
+.svx-owner-dashboard .svx-05m-metric.is-money {
+  background:color-mix(in srgb,#fff4dd 25%,var(--dashboard-card));
+}
+.svx-owner-dashboard .svx-05m-metric.is-warning,
+.svx-owner-dashboard .svx-05m-metric.is-danger {
+  background:color-mix(in srgb,#fff0f1 18%,var(--dashboard-card));
+}
+.svx-owner-dashboard .svx-05k-board {
+  grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);
+  gap:14px;
+}
+.svx-owner-dashboard .svx-05k-board-left,
+.svx-owner-dashboard .svx-05k-board-right {
+  gap:14px;
+}
+.svx-owner-dashboard .svx-05k-board
+.svx-action-center-grid {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+}
+.svx-owner-dashboard .svx-05k-board
+.svx-action-center-card {
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  min-height:0;
+  padding:11px;
+  border:1px solid var(--dashboard-border-soft);
+  border-radius:11px;
+}
+.svx-owner-dashboard .svx-05k-board
+.svx-action-center-card .svx-dashboard-icon {
+  width:36px;
+  height:36px;
+  grid-row:auto;
+}
+.svx-owner-dashboard .svx-05k-board
+.svx-action-center-copy {
+  min-width:0;
+}
+.svx-owner-dashboard .svx-05k-board
+.svx-action-center-copy p {
+  font-size:12px;
+  line-height:1.35;
+}
+.svx-owner-dashboard .svx-05k-board
+.svx-action-center-copy span {
+  font-size:11px;
+  line-height:1.4;
+}
+.svx-owner-dashboard .svx-05k-board
+.svx-action-center-card > strong {
+  grid-column:auto;
+  white-space:nowrap;
+  font-size:10px;
+}
+.svx-owner-dashboard .svx-05k-product-table th {
+  font-size:10px;
+}
+.svx-owner-dashboard .svx-05k-product-table td {
+  font-size:12px;
+  vertical-align:middle;
+}
+.svx-owner-dashboard .svx-05k-product-table
+.svx-product-thumb {
+  width:48px;
+  height:48px;
+  flex:0 0 48px;
+  background:#f5f6f7;
+}
+:root[data-theme="dark"] .svx-owner-dashboard
+.svx-05k-product-table .svx-product-thumb {
+  background:#303132;
+}
+.svx-owner-dashboard .svx-05k-product-table img {
+  object-fit:contain;
+}
+@media(max-width:1050px) {
+  .svx-owner-dashboard .svx-05k-board {
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:680px) {
+  .svx-owner-dashboard .svx-05m-business-heading h1 {
+    font-size:27px;
+  }
+  .svx-owner-dashboard .svx-05m-metric {
+    padding:12px;
+  }
+  .svx-owner-dashboard .svx-05m-metric-heading {
+    flex-direction:column;
+    gap:9px;
+  }
+  .svx-owner-dashboard .svx-05k-board
+  .svx-action-center-card {
+    grid-template-columns:34px minmax(0,1fr);
+  }
+  .svx-owner-dashboard .svx-05k-board
+  .svx-action-center-card > strong {
+    grid-column:2;
+  }
+}
+
+/* STORVEX_DASHBOARD_05N
+   Approved visual: balanced real-data dashboard.
+   Neutral themes / controlled lime, blue and coral.
+*/
+.svx-owner-dashboard {
+  --dashboard-text:#17191d;
+  --dashboard-muted:#657080;
+  --dashboard-card-soft:#f7f8fa;
+  --dashboard-border-soft:#e8ebef;
+  gap:16px;
+}
+:root[data-theme="dark"] .svx-owner-dashboard {
+  --dashboard-bg:#111213;
+  --dashboard-card:#1c1d1e;
+  --dashboard-card-soft:#252627;
+  --dashboard-text:#f5f6f7;
+  --dashboard-muted:#aeb3b9;
+  --dashboard-border-soft:#393a3c;
+}
+.svx-owner-dashboard .svx-05n-welcome {
+  padding-block:8px 4px;
+}
+.svx-owner-dashboard .svx-05m-welcome {
+  font-size:11px;
+  letter-spacing:.07em;
+}
+.svx-owner-dashboard .svx-05m-business-heading {
+  gap:14px;
+}
+.svx-owner-dashboard .svx-05m-business-heading h1 {
+  font-size:clamp(29px,3vw,40px);
+  font-weight:800;
+  letter-spacing:-.045em;
+}
+.svx-owner-dashboard .svx-05m-industry-badge {
+  background:#e4f449;
+  color:#151515;
+  border:0;
+  padding:8px 15px;
+  border-radius:999px;
+}
+.svx-owner-dashboard .svx-05n-metrics {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+.svx-owner-dashboard .svx-05m-metric {
+  min-height:132px;
+  padding:19px;
+  border-radius:16px;
+}
+.svx-owner-dashboard .svx-05m-metric-heading {
+  align-items:center;
+  gap:14px;
+}
+.svx-owner-dashboard .svx-05m-metric-heading
+.svx-dashboard-icon {
+  width:50px;
+  height:50px;
+  flex:0 0 50px;
+}
+.svx-owner-dashboard .svx-05m-metric-content strong {
+  font-size:clamp(21px,2vw,29px);
+  font-weight:800;
+}
+.svx-owner-dashboard .svx-05m-metric.is-info {
+  background:color-mix(in srgb,#eaf9e8 28%,var(--dashboard-card));
+}
+.svx-owner-dashboard .svx-05m-metric.is-success {
+  background:color-mix(in srgb,#e8f5ff 28%,var(--dashboard-card));
+}
+.svx-owner-dashboard .svx-05m-metric.is-money {
+  background:color-mix(in srgb,#fff4de 30%,var(--dashboard-card));
+}
+.svx-owner-dashboard .svx-05m-metric.is-warning,
+.svx-owner-dashboard .svx-05m-metric.is-danger {
+  background:color-mix(in srgb,#fff0f1 28%,var(--dashboard-card));
+}
+.svx-owner-dashboard .svx-05n-board {
+  grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);
+  align-items:start;
+  gap:16px;
+}
+.svx-owner-dashboard .svx-05n-board
+:is(.svx-05k-board-left,.svx-05k-board-right) {
+  gap:16px;
+}
+.svx-owner-dashboard .svx-05n-board .svx-dashboard-card {
+  padding:20px;
+  border-radius:17px;
+}
+.svx-owner-dashboard .svx-05n-board .svx-sales-panel {
+  min-height:0;
+}
+.svx-owner-dashboard .svx-05n-board .svx-action-center-grid {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:14px;
+}
+.svx-owner-dashboard .svx-05n-board .svx-action-center-card {
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr) 20px;
+  align-items:center;
+  column-gap:12px;
+  min-height:62px;
+  padding:11px 13px;
+  border:1px solid var(--dashboard-border-soft);
+  border-radius:12px;
+  background:var(--dashboard-card);
+  text-decoration:none;
+}
+.svx-owner-dashboard .svx-05n-board .svx-action-center-card
+.svx-dashboard-icon {
+  grid-column:1;
+  grid-row:1;
+  width:38px;
+  height:38px;
+}
+.svx-owner-dashboard .svx-05n-board .svx-action-center-copy {
+  grid-column:2;
+  min-width:0;
+}
+.svx-owner-dashboard .svx-05n-board .svx-action-center-copy p {
+  margin:0;
+  font-size:13px;
+  font-weight:750;
+}
+.svx-owner-dashboard .svx-05n-board .svx-action-center-copy span {
+  display:block;
+  margin-top:3px;
+  font-size:11px;
+  line-height:1.45;
+}
+.svx-owner-dashboard .svx-05n-priority-end {
+  grid-column:3;
+  display:grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  color:var(--dashboard-text);
+  font-size:20px;
+}
+.svx-owner-dashboard a.svx-action-center-card:hover {
+  border-color:#ff5961;
+}
+.svx-owner-dashboard .svx-05k-product-table {
+  min-width:600px;
+}
+.svx-owner-dashboard .svx-05k-product-table th {
+  padding:12px 10px;
+  letter-spacing:.045em;
+}
+.svx-owner-dashboard .svx-05k-product-table td {
+  padding:12px 10px;
+}
+.svx-owner-dashboard .svx-05k-product-identity strong {
+  font-weight:750;
+  max-width:270px;
+}
+.svx-owner-dashboard .svx-05k-product-table .svx-product-thumb {
+  width:46px;
+  height:46px;
+  flex:0 0 46px;
+  border-radius:9px;
+  background:#f7f8f9;
+}
+:root[data-theme="dark"] .svx-owner-dashboard
+.svx-05k-product-table .svx-product-thumb {
+  background:#303132;
+}
+.svx-owner-dashboard .svx-05k-product-table img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.svx-owner-dashboard .svx-dashboard-primary-button {
+  background:#ff5961;
+  border-color:#ff5961;
+  color:#fff;
+}
+.svx-owner-dashboard .svx-dashboard-primary-button:hover {
+  background:#e94b55;
+  border-color:#e94b55;
+}
+.svx-owner-dashboard .svx-text-link {
+  color:#168df7;
+}
+@media(max-width:1100px) {
+  .svx-owner-dashboard .svx-05n-metrics {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .svx-owner-dashboard .svx-05n-board {
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:600px) {
+  .svx-owner-dashboard .svx-05n-metrics {
+    gap:9px;
+  }
+  .svx-owner-dashboard .svx-05m-metric {
+    min-height:116px;
+    padding:12px;
+  }
+  .svx-owner-dashboard .svx-05m-metric-heading {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:9px;
+  }
+  .svx-owner-dashboard .svx-05n-board .svx-dashboard-card {
+    padding:15px;
+  }
+}
+
+/* STORVEX_DASHBOARD_05O_R
+   Real-data bars and neutral Dark Mode cards.
+*/
+.svx-owner-dashboard .svx-05o-chart {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:12px;
+  align-items:end;
+  min-height:230px;
+  margin-top:16px;
+  padding:16px 16px 10px;
+  border:1px solid var(--dashboard-border-soft);
+  border-radius:13px;
+  background:var(--dashboard-card);
+}
+.svx-owner-dashboard .svx-05o-day {
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  height:100%;
+  min-width:0;
+  text-align:center;
+}
+.svx-owner-dashboard .svx-05o-bar-track {
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  flex:1;
+  min-height:140px;
+  border-bottom:1px solid var(--dashboard-border-soft);
+}
+.svx-owner-dashboard .svx-05o-bar {
+  display:block;
+  width:min(68%,55px);
+  border-radius:5px 5px 0 0;
+  background:#168df7;
+}
+.svx-owner-dashboard .svx-05o-day-label {
+  padding-top:9px;
+  color:var(--dashboard-muted);
+  font-size:11px;
+  font-weight:650;
+}
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-owner-dashboard .svx-05m-metric {
+  background:#202122 !important;
+  border-color:#38393b !important;
+  color:#f7f7f7;
+}
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-owner-dashboard .svx-05o-chart {
+  background:#1b1c1d;
+}
+@media(max-width:640px) {
+  .svx-owner-dashboard .svx-05o-chart {
+    min-height:180px;
+    gap:5px;
+    padding:12px 8px 8px;
+  }
+  .svx-owner-dashboard .svx-05o-bar-track {
+    min-height:105px;
+  }
+}
+
+/* STORVEX_DASHBOARD_05P / SALES OVERVIEW ONLY */
+.svx-owner-dashboard .svx-05p-sales {
+  min-height:0 !important;
+  padding:20px !important;
+}
+.svx-owner-dashboard .svx-05p-sales-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:14px;
+}
+.svx-owner-dashboard .svx-05p-sales-header h2 {
+  margin:0;
+  color:var(--dashboard-text);
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:-.035em;
+}
+.svx-owner-dashboard .svx-05p-period {
+  padding:8px 13px;
+  border:1px solid var(--dashboard-border-soft);
+  border-radius:999px;
+  color:var(--dashboard-text);
+  font-size:11px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.svx-owner-dashboard .svx-05p-sales-layout {
+  display:grid;
+  grid-template-columns:minmax(190px,.78fr) minmax(0,1.5fr);
+  gap:24px;
+  align-items:center;
+}
+.svx-owner-dashboard .svx-05p-sales-summary {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+  min-width:0;
+}
+.svx-owner-dashboard .svx-05p-summary-label {
+  color:var(--dashboard-muted);
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.08em;
+}
+.svx-owner-dashboard .svx-05p-sales-summary > strong {
+  color:var(--dashboard-text);
+  font-size:clamp(25px,2.7vw,38px);
+  line-height:1.15;
+  letter-spacing:-.045em;
+  white-space:nowrap;
+}
+.svx-owner-dashboard .svx-05p-sales-count {
+  padding:6px 9px;
+  border-radius:8px;
+  background:color-mix(in srgb,#e4f449 25%,transparent);
+  color:var(--dashboard-text);
+  font-size:11px;
+  font-weight:750;
+}
+.svx-owner-dashboard .svx-05p-sales-summary p {
+  margin:0;
+  color:var(--dashboard-muted);
+  font-size:11px;
+  line-height:1.5;
+}
+.svx-owner-dashboard .svx-05p-sales-visual {
+  min-width:0;
+}
+.svx-owner-dashboard .svx-05p-sales-visual .svx-05o-chart {
+  min-height:195px;
+  height:195px;
+  margin:0;
+  padding:10px 8px 6px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.svx-owner-dashboard .svx-05p-sales-visual .svx-05o-bar-track {
+  min-height:135px;
+  background:repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent calc(25% - 1px),
+    var(--dashboard-border-soft) calc(25% - 1px),
+    var(--dashboard-border-soft) 25%
+  );
+}
+.svx-owner-dashboard .svx-05p-sales-visual .svx-05o-bar {
+  background:#168df7;
+  border-radius:4px 4px 0 0;
+}
+.svx-owner-dashboard .svx-05p-empty-chart {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:195px;
+  gap:8px;
+  text-align:center;
+  color:var(--dashboard-muted);
+}
+.svx-owner-dashboard .svx-05p-empty-chart strong {
+  color:var(--dashboard-text);
+  font-size:13px;
+}
+.svx-owner-dashboard .svx-05p-empty-chart p {
+  margin:0;
+  font-size:11px;
+}
+.svx-owner-dashboard .svx-05p-empty-chart a {
+  color:#168df7;
+  font-size:12px;
+  font-weight:750;
+}
+@media(max-width:760px) {
+  .svx-owner-dashboard .svx-05p-sales-layout {
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  .svx-owner-dashboard .svx-05p-sales-summary > strong {
+    white-space:normal;
+  }
+}
+
+/* SVX_05R2 / Sales Overview only */
+.svx-owner-dashboard .svx-05r2-switch{
+ display:flex;gap:3px;padding:3px;border-radius:24px;
+ background:var(--dashboard-card-soft)
+}
+.svx-owner-dashboard .svx-05r2-switch button{
+ border:0;background:transparent;border-radius:20px;
+ padding:7px 12px;color:var(--dashboard-muted);
+ font-size:12px;font-weight:750;cursor:pointer
+}
+.svx-owner-dashboard .svx-05r2-switch button.selected{
+ background:#e4f449;color:#161616
+}
+.svx-owner-dashboard .svx-05r2-switch button:focus-visible{
+ outline:2px solid #168df7;outline-offset:2px
+}
+.svx-owner-dashboard .svx-05r2-chart{
+ display:grid;grid-template-columns:52px minmax(0,1fr);
+ height:200px;gap:8px
+}
+.svx-owner-dashboard .svx-05r2-axis{
+ display:flex;flex-direction:column;justify-content:space-between;
+ align-items:flex-end;height:174px;font-size:10px;
+ color:var(--dashboard-muted)
+}
+.svx-owner-dashboard .svx-05r2-bars{
+ display:flex;gap:9px;min-width:0;height:200px
+}
+.svx-owner-dashboard .svx-05r2-column{
+ flex:1;min-width:0;text-align:center
+}
+.svx-owner-dashboard .svx-05r2-track{
+ display:flex;justify-content:center;align-items:flex-end;
+ height:174px;border-bottom:1px solid var(--dashboard-border-soft);
+ background:repeating-linear-gradient(to top,transparent 0,
+ transparent calc(25% - 1px),
+ var(--dashboard-border-soft) calc(25% - 1px),
+ var(--dashboard-border-soft) 25%)
+}
+.svx-owner-dashboard .svx-05r2-track span{
+ display:block;width:min(70%,45px);background:#168df7;
+ border-radius:4px 4px 0 0
+}
+.svx-owner-dashboard .svx-05r2-column small{
+ display:block;margin-top:8px;font-size:10px;
+ color:var(--dashboard-muted)
+}
+.svx-owner-dashboard .svx-05r2-notice{
+ display:grid;place-items:center;min-height:190px;
+ color:var(--dashboard-muted);text-align:center
+}
+@media(max-width:600px){
+ .svx-owner-dashboard .svx-05r2-bars{gap:4px}
+ .svx-owner-dashboard .svx-05r2-chart{
+  grid-template-columns:42px minmax(0,1fr)
+ }
+}
+
+/* STORVEX_DASHBOARD_05W
+   Sales Overview / million- and billion-safe typography.
+   Full financial values are never clipped or abbreviated.
+*/
+.svx-owner-dashboard .svx-05p-sales-layout {
+  grid-template-columns:
+    minmax(0, 0.92fr)
+    minmax(0, 1.35fr);
+}
+
+.svx-owner-dashboard .svx-05p-sales-summary {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.svx-owner-dashboard .svx-05p-sales-summary > strong {
+  display: block;
+  max-width: 100%;
+  font-size: clamp(19px, 2.1vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+  overflow: visible;
+}
+
+@media (max-width: 1200px) {
+  .svx-owner-dashboard .svx-05p-sales-summary > strong {
+    font-size: clamp(18px, 2vw, 29px);
+  }
+}
+
+@media (max-width: 760px) {
+  .svx-owner-dashboard .svx-05p-sales-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .svx-owner-dashboard .svx-05p-sales-summary > strong {
+    font-size: clamp(22px, 5vw, 34px);
+  }
+}
+
+/* STORVEX_OWNER_05XR / Owner Priorities only */
+.svx-owner-dashboard .svx-05xr-priorities
+.svx-action-center-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.svx-owner-dashboard .svx-05xr-priorities
+a.svx-action-center-card:hover {
+  border-color: #168df7;
+  background: var(--dashboard-card-soft);
+}
+
+.svx-owner-dashboard .svx-05xr-priorities
+a.svx-action-center-card:focus-visible {
+  outline: 2px solid #168df7;
+  outline-offset: 2px;
+}
+
+.svx-owner-dashboard .svx-05xr-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 15px;
+  border: 1px solid var(--dashboard-border-soft);
+  border-radius: 12px;
+  background: var(--dashboard-card-soft);
+}
+
+.svx-owner-dashboard .svx-05xr-empty > span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: #157347;
+  background: #dcfce7;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.svx-owner-dashboard .svx-05xr-empty strong {
+  color: var(--dashboard-text);
+  font-size: 13px;
+}
+
+.svx-owner-dashboard .svx-05xr-empty p {
+  margin: 4px 0 0;
+  color: var(--dashboard-muted);
+  font-size: 12px;
+}
+
+/* STORVEX_INVENTORY_05Z
+   Five-column dashboard inventory preview.
+   No product reclassification or data changes.
+*/
+.svx-owner-dashboard .svx-products-panel {
+  min-width: 0;
+}
+
+.svx-owner-dashboard .svx-05k-product-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.svx-owner-dashboard .svx-05k-product-table {
+  width: 100%;
+  min-width: 570px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+:is(th,td):nth-child(1) { width: 43%; }
+
+.svx-owner-dashboard .svx-05k-product-table
+:is(th,td):nth-child(2) { width: 18%; }
+
+.svx-owner-dashboard .svx-05k-product-table
+:is(th,td):nth-child(3) { width: 10%; }
+
+.svx-owner-dashboard .svx-05k-product-table
+:is(th,td):nth-child(4) { width: 15%; }
+
+.svx-owner-dashboard .svx-05k-product-table
+:is(th,td):nth-child(5) { width: 14%; }
+
+.svx-owner-dashboard .svx-05k-product-table th {
+  padding: 12px 10px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .06em;
+  color: var(--dashboard-muted);
+}
+
+.svx-owner-dashboard .svx-05k-product-table td {
+  padding: 13px 10px;
+  vertical-align: middle;
+  font-size: 12px;
+  color: var(--dashboard-text);
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:nth-child(2) {
+  text-transform: capitalize;
+  font-weight: 600;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:nth-child(3) {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:nth-child(4) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:nth-child(5) {
+  white-space: nowrap;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody tr {
+  border-bottom: 1px solid var(--dashboard-border-soft);
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody tr:hover {
+  background: var(--dashboard-card-soft);
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:first-child {
+  text-transform: none;
+}
+
+@media (max-width: 640px) {
+  .svx-owner-dashboard .svx-05k-product-table {
+    min-width: 570px;
+  }
+}
+
+/* STORVEX_INVENTORY_05AA_R */
+.svx-owner-dashboard .svx-05aar-filter{
+  display:flex;align-items:center;gap:10px;
+  margin:12px 0 14px
+}
+.svx-owner-dashboard .svx-05aar-filter label{
+  color:var(--dashboard-muted);
+  font-size:12px;font-weight:700
+}
+.svx-owner-dashboard .svx-05aar-filter select{
+  min-width:150px;max-width:240px;min-height:36px;
+  padding:7px 11px;border-radius:9px;
+  border:1px solid var(--dashboard-border-soft);
+  background:var(--dashboard-card);
+  color:var(--dashboard-text);
+  font-size:12px;font-weight:650
+}
+.svx-owner-dashboard .svx-05aar-filter select:focus-visible{
+  outline:2px solid #168df7;outline-offset:2px
+}
+@media(max-width:600px){
+  .svx-owner-dashboard .svx-05aar-filter{flex-wrap:wrap}
+}
+
+/* STORVEX_ACTIVITY_05AB / Recent Activity only */
+.svx-owner-dashboard .svx-05ab-activity {
+  min-width:0;
+}
+.svx-owner-dashboard .svx-05ab-activity .svx-row-stack {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin-top:10px;
+}
+.svx-owner-dashboard .svx-05ab-entry {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  padding:11px 0;
+  border-bottom:1px solid var(--dashboard-border-soft);
+}
+.svx-owner-dashboard .svx-05ab-entry:last-child {
+  border-bottom:0;
+}
+.svx-owner-dashboard .svx-05ab-entry-body {
+  flex:1;
+  min-width:0;
+}
+.svx-owner-dashboard .svx-05ab-icon {
+  display:grid;
+  place-items:center;
+  width:39px;
+  height:39px;
+  flex:0 0 39px;
+  border-radius:50%;
+  color:#168df7;
+  background:#e8f3ff;
+}
+.svx-owner-dashboard .svx-05ab-entry.is-sale
+.svx-05ab-icon {
+  color:#15803d;
+  background:#dcfce7;
+}
+.svx-owner-dashboard .svx-05ab-entry.is-create
+.svx-05ab-icon {
+  color:#15803d;
+  background:#dcfce7;
+}
+.svx-owner-dashboard .svx-05ab-entry.is-product
+.svx-05ab-icon {
+  color:#168df7;
+  background:#e8f3ff;
+}
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-05ab-entry.is-sale .svx-05ab-icon,
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-05ab-entry.is-create .svx-05ab-icon {
+  color:#86efac;
+  background:#173b29;
+}
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-05ab-entry.is-product .svx-05ab-icon,
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-05ab-entry.is-other .svx-05ab-icon {
+  color:#93c5fd;
+  background:#18324c;
+}
+
+/* STORVEX_ACTIVITY_05AC
+   Approved STORVEX neutral activity typography.
+*/
+.svx-owner-dashboard .svx-05ab-activity
+.svx-05ab-entry-body a,
+.svx-owner-dashboard .svx-05ab-activity
+.svx-05ab-entry-body strong {
+  color:var(--dashboard-text) !important;
+  text-decoration:none;
+}
+
+.svx-owner-dashboard .svx-05ab-activity
+.svx-05ab-entry-body a:hover {
+  color:var(--dashboard-text) !important;
+}
+
+.svx-owner-dashboard .svx-05ab-activity
+.svx-05ab-entry-body p,
+.svx-owner-dashboard .svx-05ab-activity
+.svx-05ab-entry-body small {
+  color:var(--dashboard-muted);
+}
+
+.svx-owner-dashboard .svx-05ab-activity
+.svx-text-link {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:7px 14px;
+  border-radius:999px;
+  background:#e4f449;
+  border:1px solid #e4f449;
+  color:#17191d !important;
+  font-weight:750;
+}
+
+.svx-owner-dashboard .svx-05ab-activity
+.svx-text-link:hover {
+  background:#d6e83c;
+  border-color:#d6e83c;
+  color:#17191d !important;
+}
+
+.svx-owner-dashboard .svx-05ab-activity
+.svx-text-link:focus-visible {
+  outline:2px solid #168df7;
+  outline-offset:2px;
+}
+
+/* STORVEX_KPI_05AD_R
+   Full KPI amounts in Light and Dark Mode.
+*/
+.svx-owner-dashboard .svx-05m-metric {
+  min-width: 0;
+  height: auto;
+  container-type: inline-size;
+}
+
+.svx-owner-dashboard .svx-05m-metric-heading {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 9px;
+  min-width: 0;
+}
+
+.svx-owner-dashboard .svx-05m-metric-heading > :first-child {
+  grid-column: 1;
+  grid-row: 1;
+  width: 44px;
+  height: 44px;
+}
+
+.svx-owner-dashboard .svx-05m-metric-content {
+  display: contents !important;
+}
+
+.svx-owner-dashboard .svx-05m-metric-content
+.svx-owner-metric-label {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.svx-owner-dashboard .svx-05m-metric-content > strong {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(18px, 10cqw, 29px) !important;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+}
+
+.svx-owner-dashboard .svx-05m-metric-content > span {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  min-width: 0;
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .svx-owner-dashboard .svx-05m-metric-heading {
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .svx-owner-dashboard .svx-05m-metric-heading > :first-child {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* STORVEX_05AF_R / Electronics Operations only */
+.svx-owner-dashboard .is-electronics .svx-05afr-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;gap:12px
+}
+.svx-owner-dashboard .is-electronics .svx-05afr-heading h2{
+ margin:0;font-size:20px;letter-spacing:-.035em
+}
+.svx-owner-dashboard .is-electronics .svx-05afr-badge{
+ display:inline-flex;align-items:center;border-radius:999px;
+ padding:7px 12px;background:#fff0d8;color:#995900;
+ font-size:11px;font-weight:800
+}
+.svx-owner-dashboard .is-electronics .svx-05afr-summary{
+ margin:13px 0;padding:14px 16px;
+ border:1px solid var(--dashboard-border-soft);
+ border-radius:12px;background:var(--dashboard-card-soft)
+}
+.svx-owner-dashboard .is-electronics .svx-05afr-summary strong{
+ display:block;color:var(--dashboard-text);
+ font-size:14px;font-weight:800
+}
+.svx-owner-dashboard .is-electronics .svx-05afr-summary p{
+ margin:5px 0 0;color:var(--dashboard-muted);
+ font-size:12px;line-height:1.5
+}
+.svx-owner-dashboard .is-electronics .svx-05c-industry-links a:first-child{
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:10px 15px;border-radius:10px;
+ background:#e4f449;color:#17191d !important;
+ text-decoration:none;font-weight:800
+}
+.svx-owner-dashboard .is-electronics .svx-05c-industry-links a:first-child:hover{
+ background:#d6e83c
+}
+.svx-owner-dashboard .is-electronics .svx-05c-industry-stat:nth-child(2){
+ border-color:#ebbc6e
+}
+.svx-owner-dashboard .is-electronics .svx-05c-industry-stat:nth-child(2) strong{
+ color:#b86e08
+}
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-owner-dashboard .is-electronics .svx-05afr-badge{
+ background:#42301a;color:#ffd18a
+}
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-owner-dashboard .is-electronics .svx-05c-industry-stat:nth-child(2) strong{
+ color:#ffca75
+}
+
+/* STORVEX_ELECTRONICS_05AG_R
+   Compact desktop alert and primary action.
+*/
+@media (min-width: 761px) {
+  .svx-owner-dashboard
+  .svx-05c-industry.is-electronics
+  .svx-05c-industry-intro {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-content:center;
+    align-items:center;
+    column-gap:14px;
+  }
+
+  .svx-owner-dashboard
+  .svx-05c-industry.is-electronics
+  .svx-05c-overline,
+  .svx-owner-dashboard
+  .svx-05c-industry.is-electronics
+  .svx-05afr-heading {
+    grid-column:1 / -1;
+  }
+
+  .svx-owner-dashboard
+  .svx-05c-industry.is-electronics
+  .svx-05afr-summary {
+    grid-column:1;
+    margin:10px 0 0;
+    min-width:0;
+  }
+
+  .svx-owner-dashboard
+  .svx-05c-industry.is-electronics
+  .svx-05c-industry-links {
+    grid-column:2;
+    margin:10px 0 0;
+    align-self:center;
+  }
+
+  .svx-owner-dashboard
+  .svx-05c-industry.is-electronics
+  .svx-05c-industry-links a:first-child {
+    white-space:nowrap;
+  }
+}
+
+/* STORVEX_LISTINGS_05AH / Product Listing Readiness */
+.svx-owner-dashboard .svx-05ah-readiness{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:12px;
+  padding:15px 16px;
+  border:1px solid var(--dashboard-border-soft);
+  border-radius:12px;
+  background:var(--dashboard-card-soft);
+}
+.svx-owner-dashboard .svx-05ah-readiness-copy{
+  min-width:0;
+}
+.svx-owner-dashboard .svx-05ah-readiness-copy strong{
+  display:block;
+  color:var(--dashboard-text);
+  font-size:13px;
+  font-weight:800;
+}
+.svx-owner-dashboard .svx-05ah-readiness-copy p{
+  margin:5px 0 0;
+  color:var(--dashboard-muted);
+  font-size:12px;
+  line-height:1.5;
+}
+.svx-owner-dashboard .svx-05ah-readiness-copy span{
+  display:block;
+  margin-top:7px;
+  color:var(--dashboard-muted);
+  font-size:11px;
+}
+.svx-owner-dashboard .svx-05ah-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  flex-shrink:0;
+  min-height:38px;
+  padding:9px 14px;
+  border-radius:10px;
+  background:#e4f449;
+  color:#17191d !important;
+  font-size:12px;
+  font-weight:800;
+  text-decoration:none;
+}
+.svx-owner-dashboard .svx-05ah-action:hover{
+  background:#d6e83c;
+}
+.svx-owner-dashboard .svx-05ah-action:focus-visible{
+  outline:2px solid #168df7;
+  outline-offset:2px;
+}
+@media(max-width:650px){
+  .svx-owner-dashboard .svx-05ah-readiness{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .svx-owner-dashboard .svx-05ah-action{
+    width:100%;
+  }
+}
+
+/* STORVEX_SIDEBAR_05AIC / no empty second dashboard column */
+.svx-owner-dashboard .svx-05aic-listing-only{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+}
+.svx-owner-dashboard .svx-05aic-listing-only
+> .svx-dashboard-card{
+  min-width:0;
+  width:100%;
+}
+
+/*
+ STORVEX_RESPONSIVE_05AX
+ Dashboard responsive rules
+ Desktop / tablet / mobile / small phone
+ Existing CSS cascade order preserved.
+*/
+
+/* STORVEX_DASHBOARD_05AQ */
+/* Shared layout safety */
+.svx-owner-dashboard {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+
+.svx-owner-dashboard *,
+.svx-owner-dashboard *::before,
+.svx-owner-dashboard *::after {
+  box-sizing:border-box;
+}
+
+.svx-owner-dashboard .svx-dashboard-card,
+.svx-owner-dashboard .svx-05k-board,
+.svx-owner-dashboard .svx-05k-board-left,
+.svx-owner-dashboard .svx-05k-board-right {
+  min-width:0;
+}
+
+.svx-owner-dashboard .svx-05k-product-scroll {
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+
+.svx-owner-dashboard .svx-05k-product-table {
+  width:100%;
+  min-width:530px;
+}
+
+.svx-owner-dashboard .svx-owner-metric strong {
+  overflow-wrap:anywhere;
+  white-space:normal;
+  text-overflow:clip;
+}
+
+/* Smaller laptops */
+@media (max-width:1280px) {
+  .svx-owner-dashboard .svx-owner-dashboard-hero {
+    gap:16px;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    gap:12px;
+  }
+
+  .svx-owner-dashboard .svx-05k-board {
+    gap:14px;
+    grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);
+  }
+
+  .svx-owner-dashboard .svx-05p-sales-layout {
+    grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+    gap:12px;
+  }
+}
+
+/* Tablets and compact laptop windows */
+@media (max-width:1023px) {
+  .svx-owner-dashboard .svx-owner-dashboard-hero {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    justify-content:space-between;
+  }
+
+  .svx-owner-dashboard .svx-owner-hero-copy {
+    flex:1 1 320px;
+    min-width:0;
+  }
+
+  .svx-owner-dashboard .svx-owner-hero-actions {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .svx-owner-dashboard .svx-05k-board {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+
+  .svx-owner-dashboard .svx-05k-board-left,
+  .svx-owner-dashboard .svx-05k-board-right {
+    width:100%;
+  }
+
+  .svx-owner-dashboard .svx-05p-sales-layout {
+    grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+  }
+
+  .svx-owner-dashboard .svx-owner-secondary-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+/* Large phones and narrow tablets */
+@media (max-width:767px) {
+  .svx-owner-dashboard {
+    padding:0;
+  }
+
+  .svx-owner-dashboard .svx-owner-dashboard-hero {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:16px;
+  }
+
+  .svx-owner-dashboard .svx-owner-hero-copy {
+    flex:none;
+    width:100%;
+  }
+
+  .svx-owner-dashboard .svx-05m-business-heading {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+  }
+
+  .svx-owner-dashboard .svx-05m-business-heading h1 {
+    min-width:0;
+    font-size:clamp(24px,5vw,34px);
+    line-height:1.15;
+    overflow-wrap:break-word;
+  }
+
+  .svx-owner-dashboard .svx-owner-hero-actions {
+    width:100%;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:flex-start;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric {
+    min-width:0;
+    padding:14px;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric strong {
+    font-size:clamp(17px,3.5vw,25px);
+    line-height:1.25;
+  }
+
+  .svx-owner-dashboard .svx-05p-sales-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:18px;
+  }
+
+  .svx-owner-dashboard .svx-05p-sales-visual {
+    min-width:0;
+    width:100%;
+    overflow-x:auto;
+  }
+
+  .svx-owner-dashboard .svx-05k-board,
+  .svx-owner-dashboard .svx-owner-secondary-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+
+  .svx-owner-dashboard .svx-dashboard-card {
+    padding:16px;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table {
+    min-width:530px;
+  }
+
+  .svx-owner-dashboard .svx-05ah-readiness {
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  .svx-owner-dashboard .svx-05ah-action {
+    width:100%;
+  }
+
+  .svx-owner-dashboard .svx-05c-industry {
+    min-width:0;
+  }
+}
+
+/* Small phones: 320px–479px */
+@media (max-width:479px) {
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric {
+    padding:14px 16px;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric strong {
+    font-size:clamp(20px,6vw,27px);
+  }
+
+  .svx-owner-dashboard .svx-owner-hero-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+
+  .svx-owner-dashboard .svx-dashboard-date-chip {
+    grid-column:1 / -1;
+    justify-content:center;
+  }
+
+  .svx-owner-dashboard .svx-owner-hero-actions button,
+  .svx-owner-dashboard .svx-owner-hero-actions a {
+    min-width:0;
+    justify-content:center;
+    text-align:center;
+  }
+
+  .svx-owner-dashboard .svx-dashboard-card {
+    padding:14px;
+    border-radius:13px;
+  }
+
+  .svx-owner-dashboard .svx-05p-sales-layout {
+    gap:14px;
+  }
+
+  .svx-owner-dashboard .svx-05p-sales-visual {
+    min-height:190px;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-scroll {
+    margin-inline:-4px;
+  }
+}
+
+/* No hover-only access to actions on touch devices */
+@media (hover:none) {
+  .svx-owner-dashboard a,
+  .svx-owner-dashboard button,
+  .svx-owner-dashboard select {
+    touch-action:manipulation;
+  }
+}
+
+/* STORVEX_INVENTORY_05AR */
+.svx-owner-dashboard .svx-products-panel {
+  min-width:0;
+  max-width:100%;
+}
+
+.svx-owner-dashboard .svx-05k-product-scroll {
+  display:block !important;
+  position:relative;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-x pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:#9ba5b3 transparent;
+}
+
+.svx-owner-dashboard .svx-05k-product-table {
+  display:table !important;
+  width:100% !important;
+  min-width:650px !important;
+  table-layout:fixed;
+  border-collapse:collapse;
+}
+
+.svx-owner-dashboard .svx-05k-product-table th,
+.svx-owner-dashboard .svx-05k-product-table td {
+  box-sizing:border-box;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+th:first-child,
+.svx-owner-dashboard .svx-05k-product-table
+td:first-child {
+  width:40%;
+  min-width:245px;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+th:nth-child(2),
+.svx-owner-dashboard .svx-05k-product-table
+td:nth-child(2) {
+  width:19%;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+th:nth-child(3),
+.svx-owner-dashboard .svx-05k-product-table
+td:nth-child(3) {
+  width:11%;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+th:nth-child(4),
+.svx-owner-dashboard .svx-05k-product-table
+td:nth-child(4) {
+  width:14%;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+th:nth-child(5),
+.svx-owner-dashboard .svx-05k-product-table
+td:nth-child(5) {
+  width:16%;
+}
+
+.svx-owner-dashboard .svx-05k-product-scroll:focus-visible {
+  outline:2px solid #168df7;
+  outline-offset:-2px;
+  border-radius:7px;
+}
+
+.svx-owner-dashboard .svx-05ar-scroll-hint {
+  display:none;
+  margin:4px 0 8px;
+  color:var(--color-text-muted, #64748b);
+  font-size:11px;
+  line-height:1.4;
+}
+
+@media(max-width:1023px) {
+  .svx-owner-dashboard .svx-05ar-scroll-hint {
+    display:block;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-scroll {
+    padding-bottom:9px;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table {
+    min-width:720px !important;
+  }
+}
+
+@media(max-width:479px) {
+  .svx-owner-dashboard .svx-05k-product-table {
+    min-width:690px !important;
+  }
+}
+
+/* STORVEX_DASHBOARD_05AS */
+/* Shared: keep every dashboard grid child shrinkable. */
+.svx-owner-dashboard,
+.svx-owner-dashboard > *,
+.svx-owner-dashboard .svx-05k-board,
+.svx-owner-dashboard .svx-05k-board-left,
+.svx-owner-dashboard .svx-05k-board-right {
+  min-width: 0;
+}
+
+/* The table, not the page, owns horizontal scrolling. */
+.svx-owner-dashboard .svx-products-panel {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.svx-owner-dashboard .svx-05k-product-scroll {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.svx-owner-dashboard .svx-05k-product-table {
+  display: table !important;
+  width: max(100%, 690px) !important;
+  min-width: 690px !important;
+  table-layout: fixed;
+}
+.svx-owner-dashboard .svx-05k-product-table th,
+.svx-owner-dashboard .svx-05k-product-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.svx-owner-dashboard .svx-05k-product-table th:first-child,
+.svx-owner-dashboard .svx-05k-product-table td:first-child {
+  width: 276px;
+}
+.svx-owner-dashboard .svx-05k-product-table th:nth-child(2),
+.svx-owner-dashboard .svx-05k-product-table td:nth-child(2) {
+  width: 132px;
+}
+.svx-owner-dashboard .svx-05k-product-table th:nth-child(3),
+.svx-owner-dashboard .svx-05k-product-table td:nth-child(3) {
+  width: 68px;
+}
+.svx-owner-dashboard .svx-05k-product-table th:nth-child(4),
+.svx-owner-dashboard .svx-05k-product-table td:nth-child(4) {
+  width: 106px;
+}
+.svx-owner-dashboard .svx-05k-product-table th:nth-child(5),
+.svx-owner-dashboard .svx-05k-product-table td:nth-child(5) {
+  width: 108px;
+}
+
+/* Tablet: eliminate the large empty hero region. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .svx-owner-dashboard .svx-owner-dashboard-hero {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    height: auto !important;
+    gap: 14px !important;
+  }
+  .svx-owner-dashboard .svx-owner-hero-copy {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .svx-owner-dashboard .svx-owner-hero-actions {
+    flex: 0 0 auto !important;
+    align-self: flex-start;
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+/* Mobile: flatten the desktop two-column board so we
+   can place its panels in the proper reading order. */
+@media (max-width: 767px) {
+  .svx-owner-dashboard {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .svx-owner-dashboard > * {
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  .svx-owner-dashboard .svx-05k-board,
+  .svx-owner-dashboard .svx-05k-board-left,
+  .svx-owner-dashboard .svx-05k-board-right {
+    display: contents !important;
+  }
+
+  .svx-owner-dashboard .svx-owner-dashboard-hero {
+    order: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    min-height: 0 !important;
+    height: auto !important;
+    gap: 12px !important;
+  }
+  .svx-owner-dashboard .svx-owner-hero-copy {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .svx-owner-dashboard .svx-owner-hero-actions {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    order: 2 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    gap: 10px !important;
+  }
+  .svx-owner-dashboard .svx-sales-panel {
+    order: 3 !important;
+  }
+  .svx-owner-dashboard .svx-action-center {
+    order: 4 !important;
+  }
+  .svx-owner-dashboard .svx-products-panel {
+    order: 5 !important;
+  }
+  .svx-owner-dashboard .svx-recent-panel {
+    order: 6 !important;
+  }
+  .svx-owner-dashboard .svx-05c-industry {
+    order: 7 !important;
+  }
+  .svx-owner-dashboard .svx-owner-secondary-grid,
+  .svx-owner-dashboard .svx-05aic-listing-only {
+    order: 8 !important;
+  }
+
+  /* Any additional real business panels follow the
+     main dashboard, rather than appearing above Welcome. */
+  .svx-owner-dashboard > :not(
+    .svx-owner-dashboard-hero
+  ):not(.svx-owner-metric-grid) {
+    min-width: 0;
+  }
+
+  .svx-owner-dashboard .svx-05p-sales-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 14px !important;
+  }
+  .svx-owner-dashboard .svx-05p-sales-visual {
+    width: 100%;
+    min-width: 0;
+  }
+  .svx-owner-dashboard .svx-products-panel {
+    overflow: hidden !important;
+  }
+  .svx-owner-dashboard .svx-05k-product-scroll {
+    overflow-x: auto !important;
+  }
+}
+
+@media (max-width: 479px) {
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}
+
+/* STORVEX_DASHBOARD_05AT */
+@media (max-width: 767px) {
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    gap: 10px !important;
+    align-items: stretch;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric-grid
+  > .svx-owner-metric {
+    width: 100%;
+    min-width: 0 !important;
+    min-height: 132px !important;
+    height: auto !important;
+    padding: 13px !important;
+  }
+
+  .svx-owner-dashboard .svx-05m-metric-heading {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+  }
+
+  .svx-owner-dashboard .svx-05m-metric-heading
+  > :first-child {
+    width: 35px !important;
+    height: 35px !important;
+    min-width: 35px !important;
+  }
+
+  .svx-owner-dashboard .svx-05m-metric-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 5px !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .svx-owner-dashboard .svx-05m-metric-content
+  .svx-owner-metric-label {
+    margin: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.35;
+    white-space: normal !important;
+  }
+
+  .svx-owner-dashboard .svx-05m-metric-content
+  > strong {
+    display: block !important;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 !important;
+    font-size: clamp(15px, 4vw, 22px) !important;
+    font-weight: 800;
+    line-height: 1.2 !important;
+    letter-spacing: -.035em;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere;
+    text-overflow: clip !important;
+  }
+
+  .svx-owner-dashboard .svx-05m-metric-content
+  > span {
+    display: block;
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  /* Remove the old wide-table mobile behavior. */
+  .svx-owner-dashboard .svx-products-panel
+  .svx-05k-product-scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    touch-action: auto;
+  }
+
+  .svx-owner-dashboard .svx-products-panel
+  .svx-05k-product-table {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: auto !important;
+    border-collapse: separate;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table
+  thead {
+    display: none !important;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody tr {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--dashboard-border-soft);
+    border-radius: 12px;
+    background: var(--dashboard-card-soft);
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody td {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    padding: 8px 0 !important;
+    border: 0;
+    text-align: right;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody td:first-child {
+    display: block !important;
+    text-align: left;
+    padding: 0 0 12px !important;
+    margin-bottom: 3px;
+    border-bottom: 1px solid var(--dashboard-border-soft);
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody td:not(:first-child)::before {
+    flex: 0 0 auto;
+    color: var(--dashboard-muted);
+    font-size: 11px;
+    font-weight: 650;
+    text-align: left;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody td:nth-child(2)::before {
+    content: "Category";
+  }
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody td:nth-child(3)::before {
+    content: "Stock";
+  }
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody td:nth-child(4)::before {
+    content: "Price";
+  }
+  .svx-owner-dashboard .svx-05k-product-table
+  tbody td:nth-child(5)::before {
+    content: "Status";
+  }
+
+  .svx-owner-dashboard .svx-05ar-scroll-hint {
+    display: none !important;
+  }
+}
+
+/* Only genuinely narrow phones use one KPI per row. */
+@media (max-width: 359px) {
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric-grid
+  > .svx-owner-metric {
+    min-height: 115px !important;
+  }
+
+  .svx-owner-dashboard .svx-05m-metric-content
+  > strong {
+    font-size: 21px !important;
+  }
+}
+
+/* STORVEX_DASHBOARD_05AU */
+.svx-owner-dashboard {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.svx-owner-dashboard .svx-05k-board,
+.svx-owner-dashboard .svx-05k-board-left,
+.svx-owner-dashboard .svx-05k-board-right,
+.svx-owner-dashboard .svx-products-panel {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.svx-owner-dashboard .svx-products-panel
+.svx-05k-product-scroll {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  scrollbar-width: none;
+  touch-action: auto;
+}
+
+/* One compact product card per dashboard preview row. */
+.svx-owner-dashboard .svx-products-panel
+.svx-05k-product-table {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: auto !important;
+  border-collapse: separate !important;
+}
+
+.svx-owner-dashboard .svx-05k-product-table thead {
+  display: none !important;
+}
+
+.svx-owner-dashboard .svx-05k-product-table tbody {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr);
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Dashboard is a preview, not the full product catalogue. */
+
+
+.svx-owner-dashboard .svx-05k-product-table tbody tr {
+  display: grid !important;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px !important;
+  border: 1px solid color-mix(in srgb,currentColor 12%,transparent);
+  border-radius: 12px;
+  background: transparent;
+}
+
+.svx-owner-dashboard .svx-05k-product-table tbody td {
+  display: block !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:first-child {
+  grid-column: 1 / -1;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid color-mix(in srgb,currentColor 10%,transparent) !important;
+}
+
+/* Preserve the product name and thumbnail. */
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:first-child strong,
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:first-child a,
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:first-child span {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:not(:first-child)::before {
+  display: block !important;
+  margin-bottom: 5px;
+  opacity: .65;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:nth-child(2)::before { content: "Category"; }
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:nth-child(3)::before { content: "Stock"; }
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:nth-child(4)::before { content: "Price"; }
+.svx-owner-dashboard .svx-05k-product-table
+tbody td:nth-child(5)::before { content: "Status"; }
+
+.svx-owner-dashboard .svx-05ar-scroll-hint {
+  display: none !important;
+}
+
+/* Keep KPI values fully visible at smaller sizes. */
+@media (max-width: 767px) {
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric-grid
+  > .svx-owner-metric {
+    width: 100%;
+    min-width: 0 !important;
+    min-height: 128px !important;
+    padding: 12px !important;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric strong {
+    max-width: 100%;
+    font-size: clamp(15px,3.8vw,21px) !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-overflow: clip !important;
+  }
+
+  .svx-owner-dashboard .svx-05k-product-table tbody tr {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+  }
+}
+
+/* One KPI column only when two cannot be comfortably read. */
+@media (max-width: 339px) {
+  .svx-owner-dashboard .svx-owner-metric-grid {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+
+  .svx-owner-dashboard .svx-owner-metric-grid
+  > .svx-owner-metric {
+    min-height: 108px !important;
+  }
+}
+
+/* STORVEX_ACTIVITY_05AY
+   Compact horizontal Recent Activity on mobile.
+   All other dashboard sections remain unchanged.
+*/
+@media (max-width: 767px) {
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-row-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    min-width: 0;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry {
+    display: grid !important;
+    grid-template-columns: 34px minmax(0,1fr) auto !important;
+    align-items: center !important;
+    column-gap: 10px !important;
+    row-gap: 0 !important;
+    flex-direction: row !important;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 0 !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-icon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    margin: 0 !important;
+    align-self: center;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry-body {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0 !important;
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry-body strong,
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry-body a {
+    display: block;
+    max-width: 100%;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    overflow-wrap: normal !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry-body p,
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry-body small {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-activity-meta {
+    grid-column: 3;
+    grid-row: 1;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    gap: 4px !important;
+    align-self: center;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-activity-meta .svx-dashboard-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry > .svx-dashboard-badge {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 359px) {
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry {
+    grid-template-columns: 30px minmax(0,1fr) auto !important;
+    column-gap: 7px !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-icon {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+  }
+}
+
+/* STORVEX_MOBILE_05AY_R2
+   Horizontal activity content and compact listing stats.
+   Scoped to mobile dashboard only.
+*/
+@media (max-width:767px) {
+
+  /* Outer activity: icon + flexible content */
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry {
+    display:grid !important;
+    grid-template-columns:34px minmax(0,1fr) !important;
+    align-items:center !important;
+    gap:10px !important;
+    padding:12px 0 !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-icon {
+    grid-column:1;
+    width:34px;
+    height:34px;
+    min-width:34px;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry-body {
+    grid-column:2;
+    min-width:0 !important;
+    width:100% !important;
+  }
+
+  /* Actual nested ActivityRow: text + DONE */
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry-body .svx-activity-row {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto !important;
+    align-items:center !important;
+    gap:8px !important;
+    flex-direction:row !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-activity-main {
+    grid-column:1;
+    grid-row:1;
+    min-width:0 !important;
+    width:100% !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-activity-main strong,
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-activity-main a {
+    display:block;
+    min-width:0;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-activity-meta {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    display:flex !important;
+    flex-direction:row !important;
+    justify-content:flex-end !important;
+    align-items:center !important;
+    align-self:center !important;
+    width:auto !important;
+    min-width:0 !important;
+    margin:0 !important;
+    gap:0 !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-activity-meta .svx-dashboard-badge {
+    white-space:nowrap;
+    flex-shrink:0;
+    margin:0 !important;
+  }
+
+  /* Published / Drafts / Missing images */
+  .svx-owner-dashboard
+  .svx-05aic-listing-only
+  .svx-compact-stat-grid.is-three {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:8px !important;
+    width:100%;
+    min-width:0;
+  }
+
+  .svx-owner-dashboard
+  .svx-05aic-listing-only
+  .svx-compact-stat-grid.is-three > * {
+    min-width:0 !important;
+    width:auto !important;
+    padding:11px 9px !important;
+  }
+
+  .svx-owner-dashboard
+  .svx-05aic-listing-only
+  .svx-compact-stat-grid.is-three
+  * {
+    overflow-wrap:break-word;
+  }
+}
+
+@media (max-width:339px) {
+  .svx-owner-dashboard
+  .svx-05aic-listing-only
+  .svx-compact-stat-grid.is-three {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+
+  .svx-owner-dashboard .svx-05ab-activity
+  .svx-05ab-entry {
+    grid-template-columns:30px minmax(0,1fr) !important;
+    gap:7px !important;
+  }
+}
+
+/* STORVEX_LISTINGS_05AZ
+   Readable three-column listing statistics.
+*/
+@media (max-width:767px) {
+  .svx-owner-dashboard
+  .svx-05aic-listing-only
+  .svx-compact-stat-grid.is-three {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:7px !important;
+    align-items:stretch;
+  }
+
+  .svx-owner-dashboard
+  .svx-05aic-listing-only
+  .svx-compact-stat-grid.is-three > * {
+    min-width:0 !important;
+    min-height:82px;
+    padding:10px 7px !important;
+  }
+
+  .svx-owner-dashboard
+  .svx-05aic-listing-only
+  .svx-compact-stat-grid.is-three
+  > * > :first-child {
+    display:block;
+    width:100%;
+    max-width:100%;
+    min-height:24px;
+    font-size:9px !important;
+    line-height:1.35 !important;
+    letter-spacing:.035em !important;
+    white-space:normal !important;
+    overflow:visible !important;
+    text-overflow:clip !important;
+    overflow-wrap:break-word !important;
+    word-break:normal !important;
+  }
+}
+
+@media (max-width:339px) {
+  .svx-owner-dashboard
+  .svx-05aic-listing-only
+  .svx-compact-stat-grid.is-three {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+
+/* STORVEX_DASHBOARD_05AI_RED_ACTIONS */
+/* Only the three approved dashboard actions. */
+
+.svx-owner-dashboard
+.svx-05ab-activity .svx-text-link,
+
+.svx-owner-dashboard
+.is-electronics .svx-05c-industry-links a:first-child,
+
+.svx-owner-dashboard
+.svx-05ah-action {
+  background: #ff5961 !important;
+  border-color: #ff5961 !important;
+  color: #ffffff !important;
+  text-decoration: none;
+}
+
+.svx-owner-dashboard
+.svx-05ab-activity .svx-text-link:hover,
+
+.svx-owner-dashboard
+.is-electronics .svx-05c-industry-links a:first-child:hover,
+
+.svx-owner-dashboard
+.svx-05ah-action:hover {
+  background: #e94b55 !important;
+  border-color: #e94b55 !important;
+  color: #ffffff !important;
+}
+
+.svx-owner-dashboard
+.svx-05ab-activity .svx-text-link:focus-visible,
+
+.svx-owner-dashboard
+.is-electronics .svx-05c-industry-links a:first-child:focus-visible,
+
+.svx-owner-dashboard
+.svx-05ah-action:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 3px;
+}
+
+
+/* STORVEX_DASHBOARD_BRANCH_STOCK_IMAGE_V1 — neutral, non-glowing stock alerts */
+.svx-owner-dashboard .svx-stock-alert-reservation-detail {
+  display: block;
+  margin-top: 4px;
+  color: var(--svx-text-muted, #888);
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 400;
+}
+.svx-owner-dashboard .svx-05k-stock-status.is-reserved,
+.svx-owner-dashboard .svx-05k-stock-status.is-overreserved {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: #b67a21;
+  box-shadow: none;
+}
+.svx-owner-dashboard .svx-05k-stock-status.is-overreserved {
+  color: #b74b52;
+}
+.svx-owner-dashboard .svx-products-panel .svx-product-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
 }

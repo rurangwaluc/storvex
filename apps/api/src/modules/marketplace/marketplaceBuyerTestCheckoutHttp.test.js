@@ -1,0 +1,20 @@
+"use strict";
+const {test}=require('node:test'); const assert=require('node:assert/strict');
+const {createBuyerTestCheckoutHttp}=require('./marketplaceBuyerTestCheckoutHttp');
+const dev={NODE_ENV:'development',STORVEX_MARKETPLACE_FLW_SANDBOX:'true',STORVEX_BUYER_TEST_CHECKOUT_HTTP_ENABLED:'true',FLUTTERWAVE_LIVE_ENABLED:'false'};
+const req=()=>({marketplaceCustomer:{id:'buyer1'},marketplaceCustomerSession:{id:'session123456789',customerId:'buyer1',isRevoked:false,expiresAt:new Date(Date.now()+3600000).toISOString()},params:{orderId:'order1'},body:{}});
+async function call(request,config={}) {const result={status(n){this.http=n;return this},json(x){this.body=x;return this}}; await createBuyerTestCheckoutHttp(config)(request,result);return result;}
+test('disabled by default, no dependency called',async()=>{let n=0; const r=await call(req(),{env:{...dev,STORVEX_BUYER_TEST_CHECKOUT_HTTP_ENABLED:'false'},reserveRestrictedPendingIntent(){n++},transport(){n++}});assert.equal(r.http,503);assert.equal(n,0)});
+test('missing restricted DB adapter denies',async()=>{let n=0;const r=await call(req(),{env:dev,transport(){n++}});assert.equal(r.http,503);assert.equal(n,0)});
+test('missing provider transport denies',async()=>{let n=0;const r=await call(req(),{env:dev,reserveRestrictedPendingIntent(){n++}});assert.equal(r.http,503);assert.equal(n,0)});
+test('production mode denies',async()=>{let n=0;const r=await call(req(),{env:{...dev,NODE_ENV:'production'},reserveRestrictedPendingIntent(){n++},transport(){n++}});assert.equal(r.http,503);assert.equal(n,0)});
+test('live mode denies',async()=>{let n=0;const r=await call(req(),{env:{...dev,FLUTTERWAVE_LIVE_ENABLED:'true'},reserveRestrictedPendingIntent(){n++},transport(){n++}});assert.equal(r.http,503);assert.equal(n,0)});
+test('revoked session denies',async()=>{const x=req();x.marketplaceCustomerSession.isRevoked=true;assert.equal((await call(x)).http,401)});
+test('different buyer session denies',async()=>{const x=req();x.marketplaceCustomerSession.customerId='buyer2';assert.equal((await call(x)).http,401)});
+test('expired session denies',async()=>{const x=req();x.marketplaceCustomerSession.expiresAt='2020-01-01';assert.equal((await call(x)).http,401)});
+test('browser amount rejected',async()=>{const x=req();x.body={amount:125000};assert.equal((await call(x)).http,400)});
+test('browser splits rejected',async()=>{const x=req();x.body={split:[]};assert.equal((await call(x)).http,400)});
+test('cross-tenant body rejected',async()=>{const x=req();x.body={tenantId:'other'};assert.equal((await call(x)).http,400)});
+test('empty JSON allowed only through injected reviewed coordinator',async()=>{let called=0;const r=await call(req(),{env:dev,reserveRestrictedPendingIntent(){},transport(){},initiate:async arg=>{called++;assert.equal(arg.buyerId,'buyer1');assert.equal(arg.orderId,'order1');return {status:'PENDING',checkoutUrl:'https://checkout-v2.dev-flutterwave.com/test',reference:'reference123456',currency:'RWF',amount:'125000',paymentVerified:false,ledgerPosted:false,commissionPosted:false,financialOperationsEnabled:false,payoutAuthorized:false}}});assert.equal(r.http,200);assert.equal(called,1);assert.equal(r.body.paymentVerified,false)});
+test('forged verified status rejected',async()=>{const r=await call(req(),{env:dev,reserveRestrictedPendingIntent(){},transport(){},initiate:async()=>({status:'PENDING',checkoutUrl:'https://checkout-v2.dev-flutterwave.com/test',paymentVerified:true})});assert.equal(r.http,503)});
+test('coordinator error fails closed',async()=>{const r=await call(req(),{env:dev,reserveRestrictedPendingIntent(){},transport(){},initiate:async()=>{throw Error('provider failure')}});assert.equal(r.http,503)});

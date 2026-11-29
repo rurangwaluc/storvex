@@ -59,6 +59,7 @@ const marketplaceOperationalRoutes = require("./modules/marketplace/marketplaceB
 
 const platformRoutes = require("./modules/platform/platform.routes");
 const platformAuthRoutes = require("./modules/platform/platform.auth.routes");
+const marketplaceCommissionApprovalRoutes = require("./modules/marketplace/marketplaceCommissionApproval.routes");
 const platformTenantRoutes = require("./modules/platform/platform.tenants.routes");
 const platformUsersRoutes = require("./modules/platform/platform.users.routes");
 const platformAuditRoutes = require("./modules/platform/platform.audit.routes");
@@ -86,6 +87,13 @@ app.use((req, res, next) => {
 });
 app.use(cors(corsOptions()));
 
+// STORVEX_BA07_PROMOTIONAL_UNSUBSCRIBE
+app.use(
+  '/api/marketplace/promotions/unsubscribe',
+  require('./modules/notifications/buyerPromotionalRoutes')
+);
+
+
 // Disabled by default. Enable only when collecting a performance baseline.
 app.use(requestMetrics);
 
@@ -103,6 +111,18 @@ app.post(
   express.raw({ type: "application/json", limit: "64kb" }),
   billingWebhook.receiveFlutterwaveSandboxWebhook
 );
+
+// M3: raw Flutterwave TEST webhook must run BEFORE the global JSON parser.
+// With no private committed-attempt loader and queue host, it fails closed (503).
+app.use(
+  "/api/marketplace/payments",
+  require("./modules/marketplace/marketplaceM3WebhookRouter").createRouter(),
+);
+
+// M6 live-pilot webhook mount point: fails closed until a separately verified host
+// is installed by an authorized server bootstrap. Must precede express.json().
+app.use("/api/marketplace/payments", require("./modules/marketplace/marketplaceM6LiveRouteMount")
+  .createM6LiveRouteMount({ env: process.env, getHost: req => req.app.locals.storvexM6LiveEvidenceHost }));
 
 app.use(express.json());
 
@@ -138,6 +158,7 @@ app.use("/api/auth/permissions", permissionsRoutes);
 // Specific platform routes must be mounted before the broad /api/platform route.
 // Otherwise /api/platform can catch /api/platform/users before platformUsersRoutes runs.
 app.use("/api/platform/auth", platformAuthRoutes);
+app.use("/api/platform/marketplace/commission-policies", marketplaceCommissionApprovalRoutes);
 app.use("/api/platform/audit", platformAuditRoutes);
 app.use("/api/platform/tenants", platformTenantRoutes);
 app.use("/api/platform/users", platformUsersRoutes);

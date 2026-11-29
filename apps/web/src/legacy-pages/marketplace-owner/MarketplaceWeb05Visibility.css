@@ -1,0 +1,9 @@
+/* WEB-05: seller order financial visibility. No money movement or estimates. */
+.svx-web05-finance-intro { margin: 12px 0 18px; font-size: .92rem; line-height: 1.55; color: var(--color-text-muted); }
+.svx-web05-finance-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 0; }
+.svx-web05-finance-grid > div { min-width: 0; display: grid; align-content: start; gap: 6px; padding: 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 12px; }
+.svx-web05-finance-grid dt { font-size: .81rem; color: var(--color-text-muted); font-weight: 650; }
+.svx-web05-finance-grid dd { margin: 0; font-size: 1.02rem; line-height: 1.35; font-weight: 750; color: var(--color-text); overflow-wrap: anywhere; }
+.svx-web05-finance-grid small { font-size: .76rem; line-height: 1.4; color: var(--color-text-muted); }
+.svx-web05-finance-note { border-top: 1px solid var(--color-border); padding-top: 12px; margin: 16px 0 0; color: var(--color-text-muted); font-size: .8rem; line-height: 1.5; }
+@media (max-width: 480px) { .svx-web05-finance-grid { grid-template-columns: minmax(0,1fr); } }

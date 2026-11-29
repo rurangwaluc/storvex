@@ -175,6 +175,9 @@ async function getTenantDashboard(req, res) {
     const tenantId = req.user?.tenantId;
     if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
 
+    // STORVEX_S04D5C_FINANCIAL_REPORTING
+    const canViewFinancials = req.user?.isOwner === true;
+
     const activeBranchId =
       req.user?.activeBranchId ||
       req.user?.branchId ||
@@ -645,12 +648,29 @@ async function getTenantDashboard(req, res) {
       monthlyRevenue: money(monthSalesAgg?._sum?.total),
       weeklySales,
 
+      canViewFinancials,
+
       ownerToday: {
         sales: money(ownerToday.sales),
         moneyReceived: money(paymentSummary.total),
         expenses: money(ownerToday.expenses),
-        productCost: money(ownerToday.productCost),
-        profitEstimate: money(ownerToday.profitEstimate),
+        ...(canViewFinancials ? {
+          productCost: ownerToday.productCost === null
+            ? null
+            : money(ownerToday.productCost),
+          profitEstimate: ownerToday.profitEstimate === null
+            ? null
+            : money(ownerToday.profitEstimate),
+          ...(ownerToday.historicalAccounting ? {
+            historicalAccounting: ownerToday.historicalAccounting,
+            costBasis: "HISTORICAL_TRANSACTION_SNAPSHOTS",
+            historicalCostsVerified:
+              ownerToday.historicalAccounting.dataQuality.complete,
+          } : {
+            costBasis: "CURRENT_PURCHASE_PRICE_ESTIMATE",
+            historicalCostsVerified: false,
+          }),
+        } : {}),
         salesCount: Number(ownerToday.salesCount || 0),
       },
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { jwtDecode } from "jwt-decode";
@@ -194,11 +194,32 @@ export default function Login() {
     }
   }
 
+  // STORVEX_OTP_AUTO_02E
+  const lastAutoAttempt = useRef("");
+  const verificationPending = useRef(false);
+
+  useEffect(() => {
+    if (mode !== "verify" || loading || !challengeId) return;
+
+    if (!/^[0-9]{6}$/.test(code)) {
+      lastAutoAttempt.current = "";
+      return;
+    }
+
+    const attempt = `${challengeId}:${code}`;
+    if (lastAutoAttempt.current === attempt) return;
+
+    lastAutoAttempt.current = attempt;
+    void verifyCode();
+  }, [mode, code, challengeId, loading]);
+
   async function verifyCode(event) {
-    event.preventDefault();
+    event?.preventDefault();
+    if (verificationPending.current || loading) return;
+    verificationPending.current = true;
     setLoginError("");
 
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^[0-9]{6}$/.test(code)) {
       setLoginError("Enter the six-digit verification code.");
       return;
     }
@@ -218,6 +239,7 @@ export default function Login() {
         "Invalid or expired code. Check the code or request another."
       );
     } finally {
+      verificationPending.current = false;
       setLoading(false);
     }
   }
@@ -292,7 +314,7 @@ export default function Login() {
                     value={code}
                     onChange={(event) => {
                       setCode(
-                        event.target.value.replace(/\\D/g, "").slice(0, 6)
+                        event.target.value.replace(/[^0-9]/g, "").slice(0, 6)
                       );
                       setLoginError("");
                     }}

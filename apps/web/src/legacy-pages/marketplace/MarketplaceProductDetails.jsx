@@ -19,6 +19,7 @@ import {
   Plus,
   RefreshCw,
   ShoppingCart,
+  Star,
   Store,
   Truck,
 } from "lucide-react";
@@ -69,6 +70,8 @@ import "./MarketplacePublic.css";
 import "./MarketplaceProductCard.css";
 import "./MarketplaceCustomerPanel.css";
 import "./MarketplaceProductDetails.css";
+import MarketplaceStorePublicSettings from "./MarketplaceStorePublicSettings";
+import MarketplaceProductFeedback from "./MarketplaceProductFeedback";
 
 function cx(...values) {
   return values.filter(Boolean).join(" ");
@@ -516,8 +519,34 @@ export default function MarketplaceProductDetails() {
       )
     : 0;
 
-  const specificationFields = product
-    ? marketplaceComparisonFields([product])
+  // Use only published, public product data. Never infer technical values.
+  // Category comparison fields are already curated by Marketplace rules.
+  const specificationRows = product
+    ? (() => {
+        const rows = [];
+        const seen = new Set();
+        const add = (label, rawValue) => {
+          if (typeof rawValue !== "string" && typeof rawValue !== "number") {
+            return;
+          }
+          const name = String(label || "").trim();
+          const value = String(rawValue).trim();
+          const key = name.toLocaleLowerCase();
+          if (!name || !value || ["—", "-", "n/a", "not specified"].includes(value.toLocaleLowerCase()) || seen.has(key)) {
+            return;
+          }
+          seen.add(key);
+          rows.push({ key, label: name, value });
+        };
+        add("Brand", product.brand);
+        add("Category", product.category);
+        add("Subcategory", product.subcategory);
+        add("Product type", product.leafCategory);
+        for (const field of marketplaceComparisonFields([product])) {
+          add(field.label, marketplaceFieldValue(product, field));
+        }
+        return rows;
+      })()
     : [];
 
   const whatsapp = whatsappUrl(
@@ -682,32 +711,33 @@ export default function MarketplaceProductDetails() {
       ) : (
         <>
           <main className="svx-product-detail-main">
-            <nav
-              className="svx-product-breadcrumb"
-              aria-label="Breadcrumb"
-            >
-              {breadcrumbs.map((item, index) => (
-                <Fragment key={`${item.name}-${index}`}>
-                  {index > 0 ? <ChevronRight size={14} aria-hidden="true" /> : null}
-                  {item.url && index < breadcrumbs.length - 1 ? (
-                    <Link to={item.url}>{item.name}</Link>
-                  ) : (
-                    <span aria-current={index === breadcrumbs.length - 1 ? "page" : undefined}>
-                      {item.name}
-                    </span>
-                  )}
-                </Fragment>
-              ))}
-            </nav>
-
-            <button
-              type="button"
-              className="svx-product-back"
-              onClick={() => navigate(-1)}
-            >
-              <ArrowLeft size={17} />
-              Back
-            </button>
+            <div className="svx-product-navigation">
+              <nav
+                className="svx-product-breadcrumb"
+                aria-label="Product breadcrumb"
+              >
+                {breadcrumbs.map((item, index) => (
+                  <Fragment key={`${item.name}-${index}`}>
+                    {index > 0 ? <ChevronRight size={14} aria-hidden="true" /> : null}
+                    {item.url && index < breadcrumbs.length - 1 ? (
+                      <Link to={item.url}>{item.name}</Link>
+                    ) : (
+                      <span aria-current={index === breadcrumbs.length - 1 ? "page" : undefined}>
+                        {item.name}
+                      </span>
+                    )}
+                  </Fragment>
+                ))}
+              </nav>
+              <button
+                type="button"
+                className="svx-product-back"
+                onClick={() => navigate(-1)}
+              >
+                <ArrowLeft size={17} aria-hidden="true" />
+                Back
+              </button>
+            </div>
 
             <section className="svx-product-detail-hero">
               <div className="svx-product-media-column">
@@ -801,47 +831,6 @@ export default function MarketplaceProductDetails() {
                   </div>
                 </div>
 
-                <div className="svx-product-confidence">
-                  <div>
-                    <PackageCheck size={20} />
-
-                    <span>
-                      <strong>Stock confirmed</strong>
-                      <small>
-                        Checked again when the store receives
-                        your request.
-                      </small>
-                    </span>
-                  </div>
-
-                  {store.pickupEnabled ? (
-                    <div>
-                      <Store size={20} />
-
-                      <span>
-                        <strong>Store pickup</strong>
-                        <small>
-                          Collect after the store confirms
-                          your request.
-                        </small>
-                      </span>
-                    </div>
-                  ) : null}
-
-                  {store.deliveryEnabled ? (
-                    <div>
-                      <Truck size={20} />
-
-                      <span>
-                        <strong>Delivery available</strong>
-                        <small>
-                          Area, fee and timing are confirmed
-                          by the store.
-                        </small>
-                      </span>
-                    </div>
-                  ) : null}
-                </div>
               </div>
 
               <aside className="svx-product-summary">
@@ -862,7 +851,30 @@ export default function MarketplaceProductDetails() {
                 </Link>
 
                 <div className="svx-product-heading">
+                  <span className="svx-product-premium-eyebrow">Explore the details</span>
                   <h1>{product.title}</h1>
+                  {Number(product.reviewCount) > 0 &&
+                    Number.isFinite(Number(product.averageRating)) &&
+                    Number(product.averageRating) > 0 &&
+                    Number(product.averageRating) <= 5 ? (
+                    <a
+                      className="svx-product-title-rating"
+                      href="#product-reviews"
+                      aria-label={`${Number(product.averageRating).toFixed(1)} out of 5 stars from ${Number(product.reviewCount)} ${Number(product.reviewCount) === 1 ? "review" : "reviews"}. Jump to reviews`}
+                    >
+                      <span className="svx-product-title-rating__stars" aria-hidden="true">
+                        {Array.from({ length: 5 }, (_, index) => (
+                          <Star
+                            key={index}
+                            size={15}
+                            fill={index < Math.round(Number(product.averageRating)) ? "currentColor" : "none"}
+                          />
+                        ))}
+                      </span>
+                      <strong>{Number(product.averageRating).toFixed(1)}</strong>
+                      <span>({Number(product.reviewCount)} {Number(product.reviewCount) === 1 ? "review" : "reviews"})</span>
+                    </a>
+                  ) : null}
 
                   {product.description ? (
                     <p className="svx-product-description">
@@ -1020,60 +1032,8 @@ export default function MarketplaceProductDetails() {
                   </div>
                 </div>
 
-                <div className="svx-product-fulfilment">
-                  {store.pickupEnabled ? (
-                    <div>
-                      <Store size={19} />
-
-                      <span>
-                        <strong>Store pickup</strong>
-                        <small>
-                          Collection is arranged directly
-                          with the store.
-                        </small>
-                      </span>
-                    </div>
-                  ) : null}
-
-                  {store.deliveryEnabled ? (
-                    <div>
-                      <Truck size={19} />
-
-                      <span>
-                        <strong>Delivery available</strong>
-                        <small>
-                          Delivery area, fee and timing are
-                          confirmed by the store.
-                        </small>
-                      </span>
-                    </div>
-                  ) : null}
-                </div>
               </aside>
             </section>
-
-            <nav
-              className="svx-product-section-nav"
-              aria-label="Product information"
-            >
-              {product.description ? (
-                <a href="#product-overview">Overview</a>
-              ) : null}
-
-              {specificationFields.length ? (
-                <a href="#product-specifications">
-                  Specifications
-                </a>
-              ) : null}
-
-              <a href="#product-store">Store</a>
-
-              {relatedProducts.length ? (
-                <a href="#similar-products">
-                  Similar products
-                </a>
-              ) : null}
-            </nav>
 
             <section className="svx-product-content-grid">
               <div className="svx-product-content-main">
@@ -1091,35 +1051,40 @@ export default function MarketplaceProductDetails() {
                   </article>
                 ) : null}
 
-                {specificationFields.length ? (
-                  <article
-                    id="product-specifications"
-                    className="svx-product-info-section"
-                  >
-                    <header>
-                      <small>Product details</small>
-                      <h2>Specifications</h2>
-                      <p>
-                        Information provided by the seller to
-                        help you compare and decide.
-                      </p>
-                    </header>
-
-                    <dl className="svx-product-specifications">
-                      {specificationFields.map((field) => (
-                        <div key={field.key}>
-                          <dt>{field.label}</dt>
-                          <dd>
-                            {marketplaceFieldValue(
-                              product,
-                              field,
-                            )}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </article>
-                ) : null}
+                <article
+                  id="product-specifications"
+                  className="svx-product-info-section"
+                >
+                  <header>
+                    <small>Product details</small>
+                    <h2>Specifications</h2>
+                    <p>Published product information, supplied by the seller.</p>
+                  </header>
+                  {specificationRows.length ? (
+                    <div className="svx-product-specifications-scroll">
+                      <table className="svx-product-specifications">
+                        <caption className="svx-visually-hidden">
+                          Product specifications and category details
+                        </caption>
+                        <thead>
+                          <tr><th scope="col">Specification</th><th scope="col">Details</th></tr>
+                        </thead>
+                        <tbody>
+                          {specificationRows.map((row) => (
+                            <tr key={row.key}>
+                              <th scope="row">{row.label}</th>
+                              <td>{row.value}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="svx-product-specifications-empty">
+                      This store has not published product specifications yet.
+                    </p>
+                  )}
+                </article>
               </div>
 
               <aside
@@ -1150,6 +1115,7 @@ export default function MarketplaceProductDetails() {
                 {store.description ? (
                   <p>{store.description}</p>
                 ) : null}
+                <MarketplaceStorePublicSettings store={store} compact/>
 
                 <dl>
                   {store.paymentMethods?.length ? (
@@ -1182,6 +1148,12 @@ export default function MarketplaceProductDetails() {
                 </div>
               </aside>
             </section>
+
+            <MarketplaceProductFeedback
+              key={`${storeSlug}/${productSlug}`}
+              storeSlug={storeSlug}
+              productSlug={productSlug}
+            />
 
             {relatedProducts.length ? (
               <section
@@ -1257,7 +1229,7 @@ export default function MarketplaceProductDetails() {
 
           </main>
 
-          <MarketplaceFooter showCta={false} />
+          <MarketplaceFooter showCta={false} homepageVariant />
         </>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   BriefcaseBusiness,
@@ -26,8 +26,7 @@ import {
 import {
   Link,
   useLocation,
-  useNavigate,
-} from "react-router-dom";
+  useNavigate, NavLink} from "react-router-dom";
 import toast from "react-hot-toast";
 
 import { useTheme } from "../../hooks/useTheme";
@@ -43,6 +42,8 @@ import {
 import MarketplaceSearchBox from "./MarketplaceSearchBox";
 
 import "./MarketplaceHeader.css";
+import "./MarketplaceCustomerPanel.css";
+import "./MarketplaceC01.css";
 import "./MarketplaceCompareNavigation.css";
 
 const MARKETPLACE_CATEGORIES = [
@@ -100,6 +101,87 @@ export default function MarketplaceHeader() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // STORVEX CATEGORY ROUTE HANDOFF
+  // Leave Next.js Category pages using real document navigation.
+  function navigateMarketplace(destination) {
+    if (window.location.pathname.startsWith("/marketplace/category/")) {
+      window.location.assign(destination);
+      return;
+    }
+    navigate(destination);
+  }
+
+  useEffect(() => {
+    if (!window.location.pathname.startsWith("/marketplace/category/")) {
+      return;
+    }
+
+    function followInternalLink(event) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const anchorElement =
+        event.target instanceof Element
+          ? event.target.closest("a[href]")
+          : null;
+
+      if (
+        !anchorElement ||
+        anchorElement.hasAttribute("download") ||
+        (anchorElement.target &&
+          anchorElement.target !== "_self")
+      ) {
+        return;
+      }
+
+      const destination = new URL(
+        anchorElement.href,
+        window.location.href
+      );
+
+      if (
+        destination.origin !== window.location.origin ||
+        destination.pathname.startsWith("/marketplace/category/")
+      ) {
+        return;
+      }
+
+      if (
+        destination.href === window.location.href
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      window.location.assign(
+        destination.pathname +
+        destination.search +
+        destination.hash
+      );
+    }
+
+    document.addEventListener("click", followInternalLink, true);
+
+    return () => {
+      document.removeEventListener(
+        "click",
+        followInternalLink,
+        true
+      );
+    };
+  }, []);
+
+
   const customerStore = useMarketplaceCustomerStore();
   const customerSession =
     useMarketplaceCustomerSession();
@@ -114,6 +196,7 @@ export default function MarketplaceHeader() {
   const [customerPanelMode, setCustomerPanelMode] =
     useState("cart");
 
+  const closeCustomerPanel = useCallback(() => setCustomerPanelOpen(false), []);
   const headerRef = useRef(null);
   const pathname = location.pathname || "";
 
@@ -128,9 +211,9 @@ export default function MarketplaceHeader() {
 
   function openCustomerPanel(mode) {
     closeNavigation();
-    if (["cart", "wishlist", "compare"].includes(mode)) {
+    if (["wishlist", "compare"].includes(mode)) {
       setCustomerPanelOpen(false);
-      navigate(mode === "cart" ? "/marketplace/cart" : mode === "wishlist" ? "/marketplace/saved" : "/marketplace/compare");
+      navigateMarketplace(mode === "cart" ? "/marketplace/cart" : mode === "wishlist" ? "/marketplace/saved" : "/marketplace/compare");
       return;
     }
     setCustomerPanelMode(mode);
@@ -142,7 +225,7 @@ export default function MarketplaceHeader() {
 
     const query = searchInput.trim();
 
-    navigate(
+    navigateMarketplace(
       query
         ? `/marketplace/shop?search=${encodeURIComponent(query)}`
         : "/marketplace/shop",
@@ -152,14 +235,24 @@ export default function MarketplaceHeader() {
   }
 
   function chooseCategory(slug) {
-    navigate(`/marketplace/category/${encodeURIComponent(slug)}`);
+    if (!slug) return;
+
+    const destination =
+      `/marketplace/category/${encodeURIComponent(slug)}`;
 
     closeNavigation();
+
+    // Category pages are Next.js routes. Use a full route
+    // navigation to refresh the server category context.
+    if (window.location.pathname !== destination) {
+      window.location.assign(destination);
+    }
   }
 
   useEffect(() => {
     closeNavigation();
-  }, [pathname]);
+    closeCustomerPanel();
+  }, [pathname, closeCustomerPanel]);
 
   useEffect(() => {
     function handlePanelRequest(event) {
@@ -179,7 +272,7 @@ export default function MarketplaceHeader() {
         handlePanelRequest,
       );
     };
-  }, []);
+  }, [navigate, pathname]);
 
   useEffect(() => {
     if (!menuOpen && !categoriesOpen) {
@@ -516,11 +609,11 @@ export default function MarketplaceHeader() {
               </Link>
             ))}
 
-            <Link
-              to="/marketplace/shop?onSale=true"
-            >
+            <NavLink
+              to="/marketplace/deals"
+             className={({ isActive }) => isActive ? "svx-deals-nav-active" : undefined}>
               Deals
-            </Link>
+            </NavLink>
 
             <Link
               to="/"
@@ -791,9 +884,9 @@ export default function MarketplaceHeader() {
                     />
                   </Link>
 
-                  <Link
-                    to="/marketplace/shop?onSale=true"
-                    className="smh-menu__navigation-row"
+                  <NavLink
+                    to="/marketplace/deals"
+                    className={({ isActive }) => isActive ? 'smh-menu__navigation-row svx-deals-nav-active' : 'smh-menu__navigation-row'}
                     onClick={closeNavigation}
                   >
                     <span className="smh-menu__row-icon">
@@ -817,7 +910,7 @@ export default function MarketplaceHeader() {
                       strokeWidth={2}
                       aria-hidden="true"
                     />
-                  </Link>
+                  </NavLink>
                 </div>
               </section>
 
@@ -894,7 +987,7 @@ export default function MarketplaceHeader() {
                     <span>
                       <strong>Cart</strong>
                       <small>
-                        Review products before requesting them
+                        Review your shopping cart
                       </small>
                     </span>
 
@@ -1095,11 +1188,9 @@ export default function MarketplaceHeader() {
         open={customerPanelOpen}
         mode={customerPanelMode}
         store={customerStore}
-        onClose={() =>
-          setCustomerPanelOpen(false)
-        }
+        onClose={closeCustomerPanel}
         onModeChange={(nextMode) => {
-          if (["cart", "wishlist", "compare"].includes(nextMode)) {
+          if (["wishlist", "compare"].includes(nextMode)) {
             setCustomerPanelOpen(false);
             navigate(nextMode === "cart" ? "/marketplace/cart" : nextMode === "wishlist" ? "/marketplace/saved" : "/marketplace/compare");
           } else {

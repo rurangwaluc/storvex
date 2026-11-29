@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { AsyncButton } from "@/components/platform/async-button";
 import { ThemeToggle } from "@/components/platform/theme-toggle";
-import { loginPlatform } from "@/lib/platform-api";
+import { requestPlatformOtp, verifyPlatformOtp } from "@/lib/platform-api";
 import { savePlatformSession } from "@/lib/platform-auth";
 
 function cx(...classes: Array<string | false | null | undefined>) {
@@ -17,7 +17,8 @@ export default function PlatformLoginPage() {
   const router = useRouter();
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [codeRequested, setCodeRequested] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -25,10 +26,8 @@ export default function PlatformLoginPage() {
     event.preventDefault();
 
     const cleanEmail = email.trim();
-    const cleanPassword = password.trim();
-
-    if (!cleanEmail || !cleanPassword) {
-      setError("Email and password are required.");
+    if (!cleanEmail || (codeRequested && !/^\d{6}$/.test(code))) {
+      setError(codeRequested ? "Enter the six-digit email code." : "Enter your Platform Owner email.");
       return;
     }
 
@@ -36,10 +35,12 @@ export default function PlatformLoginPage() {
     setIsSubmitting(true);
 
     try {
-      const result = await loginPlatform({
-        email: cleanEmail,
-        password: cleanPassword,
-      });
+      if (!codeRequested) {
+        await requestPlatformOtp(cleanEmail);
+        setCodeRequested(true);
+        return;
+      }
+      const result = await verifyPlatformOtp(cleanEmail, code);
 
       savePlatformSession({
         token: result.token,
@@ -107,7 +108,7 @@ export default function PlatformLoginPage() {
                 </h2>
 
                 <p className="mt-3 text-sm font-medium leading-6 text-[var(--platform-muted)]">
-                  Sign in to manage Storvex platform operations.
+                  Sign in with a one-time code sent to your registered Platform Owner email.
                 </p>
               </div>
 
@@ -126,27 +127,28 @@ export default function PlatformLoginPage() {
                       type="email"
                       autoComplete="email"
                       className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-[var(--platform-muted)]"
-                      placeholder="luc@storvex.io"
+                      placeholder="Your registered Platform Owner email"
                     />
                   </div>
                 </label>
 
                 <label className="block">
                   <span className="text-sm font-bold text-[var(--platform-muted)]">
-                    Password
+                    {codeRequested ? "Email verification code" : "Access method"}
                   </span>
 
                   <div className="mt-2 flex items-center gap-3 rounded-2xl border border-[var(--platform-border)] bg-[var(--platform-surface-soft)] px-4 py-3">
                     <LockKeyhole className="h-5 w-5 text-[var(--platform-muted)]" />
 
-                    <input
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      type="password"
-                      autoComplete="current-password"
-                      className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-[var(--platform-muted)]"
-                      placeholder="Enter your password"
-                    />
+                    {codeRequested ? (
+                      <input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                        type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
+                        autoComplete="one-time-code" aria-label="Six-digit verification code"
+                        className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-[var(--platform-muted)]"
+                        placeholder="6-digit code" />
+                    ) : (
+                      <span className="text-sm font-semibold text-[var(--platform-muted)]">Secure email code · No password</span>
+                    )}
                   </div>
                 </label>
 
@@ -163,8 +165,14 @@ export default function PlatformLoginPage() {
                     "w-full justify-center rounded-2xl bg-[var(--platform-primary)] px-5 py-3 text-sm font-black text-white shadow-sm transition hover:opacity-90"
                   )}
                 >
-                  Sign in to platform
+                  {codeRequested ? "Verify and sign in" : "Send verification code"}
                 </AsyncButton>
+                {codeRequested ? (
+                  <button type="button" disabled={isSubmitting} className="text-sm font-semibold text-[var(--platform-primary)] underline"
+                    onClick={() => {setCodeRequested(false);setCode("");setError("");}}>
+                    Use another email or request a new code
+                  </button>
+                ) : null}
               </form>
             </div>
           </section>

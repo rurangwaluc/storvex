@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { storage } from "../lib/storage";
 
 const LIGHT = "light";
@@ -23,11 +23,10 @@ function getInitialTheme() {
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState(LIGHT);
-  const initialized = useRef(false);
+  const [theme, setTheme] = useState(null);
 
   useEffect(() => {
-    if (!initialized.current) return;
+    if (theme === null) return;
 
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.classList.toggle("dark", theme === DARK);
@@ -36,7 +35,6 @@ export function useTheme() {
   }, [theme]);
 
   useEffect(() => {
-    initialized.current = true;
     const initialTheme = getInitialTheme();
     document.documentElement.setAttribute("data-theme", initialTheme);
     document.documentElement.classList.toggle(
@@ -50,11 +48,11 @@ export function useTheme() {
 
   return useMemo(
     () => ({
-      theme,
+      theme: theme ?? LIGHT,
       isDark: theme === DARK,
       setTheme,
       toggleTheme() {
-        setTheme((current) => (current === DARK ? LIGHT : DARK));
+        setTheme((current) => ((current ?? getInitialTheme()) === DARK ? LIGHT : DARK));
       },
     }),
     [theme],

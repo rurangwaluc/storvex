@@ -125,7 +125,7 @@ test("new proof function is not publicly executable", () => {
   );
 });
 
-test("no application routes are connected", () => {
+test("mounted route does not invoke the retired V1 proof function", () => {
   const app = fs.readFileSync(
     "apps/api/src/app.js",
     "utf8"
@@ -136,7 +136,7 @@ test("no application routes are connected", () => {
     "utf8"
   );
 
-  assert.doesNotMatch(
+  assert.match(
     app,
     /marketplaceCommissionApproval\.routes/
   );

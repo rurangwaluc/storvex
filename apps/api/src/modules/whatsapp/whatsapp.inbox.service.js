@@ -1914,17 +1914,140 @@ async function finalizeSaleDraft({ tenantId, saleId, userId, body }) {
 
   const result = await prisma.$transaction(
     async (tx) => {
+      // STORVEX_S04D4F_WHATSAPP_COSTING
+      const costing = require(
+        "../inventory/inventoryCostTransaction.cjs"
+      );
+
+      if (costing.COSTING_ACTIVE) {
+        const locked = await tx.$queryRaw`
+          SELECT "id"
+          FROM "Sale"
+          WHERE "id" = ${draft.id}
+            AND "tenantId" = ${tenantId}
+          FOR UPDATE
+        `;
+
+        if (locked.length !== 1) {
+          throw appError("SALE_DRAFT_NOT_FOUND");
+        }
+
+        const current = await tx.sale.findFirst({
+          where: {
+            id: draft.id,
+            tenantId,
+            isDraft: true,
+            draftSource: "WHATSAPP",
+            isCancelled: false,
+          },
+          select: {
+            id: true,
+            total: true,
+            branchId: true,
+            saleType: true,
+            dueDate: true,
+            customerId: true,
+            conversationId: true,
+            items: {
+              orderBy: [{id: "asc"}],
+              select: {
+                id: true,
+                productId: true,
+                quantity: true,
+                price: true,
+              },
+            },
+          },
+        });
+
+        if (!current) {
+          throw appError("SALE_DRAFT_NOT_FOUND");
+        }
+
+        const fields = [
+          "total", "branchId", "saleType",
+          "dueDate", "customerId", "conversationId",
+          "items"
+        ];
+
+        if (fields.some(field =>
+          JSON.stringify(current[field]) !==
+          JSON.stringify(draft[field])
+        )) {
+          throw appError("SALE_DRAFT_CHANGED");
+        }
+      }
+
       await assertBranchStockAvailableTx(tx, {
         tenantId,
         branchId: branch.id,
         items: stockItems,
       });
 
-      await decrementBranchStockTx(tx, {
-        tenantId,
-        branchId: branch.id,
-        items: stockItems,
-      });
+      if (costing.COSTING_ACTIVE) {
+        const orderedItems = [...draft.items].sort(
+          (a, b) =>
+            String(a.productId).localeCompare(String(b.productId)) ||
+            String(a.id).localeCompare(String(b.id))
+        );
+
+        for (const item of orderedItems) {
+          const quantity = Number(item.quantity);
+
+          const movement = await costing.applyMovement(tx, {
+            tenantId,
+            branchId: branch.id,
+            productId: item.productId,
+          }, {
+            type: "SALE_ISSUE",
+            quantity,
+          });
+
+          const productUpdated = await tx.product.updateMany({
+            where: {
+              id: item.productId,
+              tenantId,
+              isActive: true,
+              stockQty: {gte: quantity},
+            },
+            data: {
+              stockQty: {decrement: quantity},
+            },
+          });
+
+          if (productUpdated.count !== 1) {
+            throw appError("INSUFFICIENT_STOCK");
+          }
+
+          const itemUpdated = await tx.saleItem.updateMany({
+            where: {
+              id: item.id,
+              saleId: draft.id,
+              productId: item.productId,
+              quantity,
+              costValueSnapshot: null,
+              unitCostSnapshot: null,
+              costEvidenceSource: null,
+            },
+            data: {
+              unitCostSnapshot: movement.unitCostSnapshot,
+              costValueSnapshot:
+                movement.costValueDelta.replace(/^-/, ""),
+              costEvidenceSource: movement.costEvidenceSource,
+            },
+          });
+
+          if (itemUpdated.count !== 1) {
+            throw appError("SALE_DRAFT_COST_CONFLICT");
+          }
+        }
+      } else {
+        await decrementBranchStockTx(tx, {
+          tenantId,
+          branchId: branch.id,
+          items: stockItems,
+        });
+      }
 
       await attachConversationBranchIfPossible(tx, {
         tenantId,

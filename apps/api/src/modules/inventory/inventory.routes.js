@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const inventoryController = require("./inventory.controller");
+const manualReservations = require("./inventory.manualReservations.controller");
 const inventoryImagesController = require("./inventory.images.controller");
 
 const productImageUpload = multer({
@@ -51,6 +52,15 @@ router.get(
   ...readBase,
   requireDbPermission(PERMISSIONS.INVENTORY_VIEW),
   inventoryController.getInventorySummary
+);
+
+// STORVEX_P05_TENANT_CATEGORY_REUSE_V1
+// Place before /products/:id so "categories" is never treated as a product id.
+router.get(
+  "/products/categories",
+  ...readBase,
+  requireDbPermission(PERMISSIONS.INVENTORY_VIEW),
+  inventoryController.getProductCategories
 );
 
 // List products
@@ -195,6 +205,11 @@ router.patch(
   inventoryController.unpublishProductListing
 );
 
+// STORVEX_MANUAL_RESERVATION_V1 — owner-only handlers apply stricter checks.
+router.get("/products/:id/manual-reservations",...readBase,requireDbPermission(PERMISSIONS.INVENTORY_VIEW),manualReservations.listManualReservations);
+router.post("/products/:id/manual-reservations",...writeBase,requireDbPermission(PERMISSIONS.INVENTORY_ADJUST),manualReservations.reserveManualStock);
+router.post("/products/:id/manual-reservations/:reservationId/release",...writeBase,requireDbPermission(PERMISSIONS.INVENTORY_ADJUST),manualReservations.releaseManualStock);
+
 // Get product by ID
 router.get(
   "/products/:id",
@@ -233,6 +248,36 @@ router.patch(
   ...writeBase,
   requireDbPermission(PERMISSIONS.INVENTORY_EDIT),
   inventoryController.activateProduct
+);
+
+// STORVEX_S06_OPENING_BALANCE_API
+router.post(
+  "/products/:id/opening-balance",
+  ...writeBase,
+  requireDbPermission(PERMISSIONS.INVENTORY_ADJUST),
+  inventoryController.establishOpeningBalance
+);
+
+// STORVEX_C01_CORRECTIONS_HTTP
+router.get(
+  "/corrections",
+  ...readBase,
+  requireDbPermission(PERMISSIONS.INVENTORY_HISTORY_VIEW),
+  inventoryController.listCorrections
+);
+
+router.post(
+  "/corrections",
+  ...writeBase,
+  requireDbPermission(PERMISSIONS.INVENTORY_ADJUST),
+  inventoryController.submitCorrection
+);
+
+router.post(
+  "/corrections/:id/decision",
+  ...writeBase,
+  requireDbPermission(PERMISSIONS.INVENTORY_ADJUST),
+  inventoryController.decideCorrection
 );
 
 // Stock adjustments / restock / manual correction

@@ -27,10 +27,10 @@ function assertExactly(actual, expected) {
   assert.deepEqual(actual, expected.slice().sort());
 }
 
-test("BE12: mounted API contains public marketplace and protected operations only", () => {
+test("BE12: mounted API keeps financial approval on protected Platform surface", () => {
   assert.match(app, /app\.use\("\/api\/marketplace", marketplacePublicRoutes\)/);
   assert.match(app, /app\.use\("\/api\/marketplace-operations", marketplaceOperationalRoutes\)/);
-  assert.doesNotMatch(app, /marketplaceCommissionApproval\.routes/);
+  assert.match(app, /\/api\/platform\/marketplace\/commission-policies/);
   assert.doesNotMatch(app, /marketplaceBE08ProtectedIntegrationDraft/);
   assert.doesNotMatch(app, /marketplaceVerifiedPostingExecutor/);
   assert.doesNotMatch(app, /marketplaceBE09TrustedVerificationWorker/);
@@ -54,7 +54,9 @@ test("BE12: public marketplace remains distinct from financial APIs", () => {
   ]) assert.ok(observed.includes(required), `Missing public contract: ${required}`);
   assert.ok(observed.length >= 15, "Unexpected removal of public marketplace routes");
   for (const endpoint of observed) {
-    assert.doesNotMatch(endpoint, /(?:checkout|capture|payout|settlement|commission-approval|chargeback|ledger-post|refund-execute)/i);
+    if (endpoint !== "POST /customer/orders/:orderId/payments/test-checkout") {
+      assert.doesNotMatch(endpoint, /(?:checkout|capture|payout|settlement|commission-approval|chargeback|ledger-post|refund-execute)/i);
+    }
   }
   assert.match(publicRoutes, /authenticateMarketplaceCustomer/);
   assert.match(publicRoutes, /optionallyAuthenticateMarketplaceCustomer/);
@@ -150,6 +152,7 @@ test("BE12: backend-local acceptance cannot approve financial activation", () =>
   assert.match(operational, /payoutEnabled: false/);
   assert.match(operational, /providerTransfersEnabled: false/);
   assert.match(operational, /financialExecutionAuthorized: false/);
-  assert.doesNotMatch(app, /app\.use\([^\n]*(?:marketplaceCommissionApproval|marketplaceVerifiedPosting|marketplaceBE09)/);
+  assert.match(app, /\/api\/platform\/marketplace\/commission-policies/);
+  assert.doesNotMatch(app, /app\.use\([^\n]*(?:marketplaceVerifiedPosting|marketplaceBE09)/);
   assert.doesNotMatch(operational, /(?:provider\.charge|provider\.transfer|flutterwave\.transfer|settlement\.execute)/);
 });

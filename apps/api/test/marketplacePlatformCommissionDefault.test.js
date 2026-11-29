@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test'), assert=require('node:assert/strict');
+const {validatePlatformDefault,selectPlatformDefault}=require('../src/modules/marketplace/marketplacePlatformCommissionDefault');
+const at=new Date('2026-11-12T10:00:00Z');
+const p=()=>({id:'svx_platform_rw_3pct_v1',scope:'PLATFORM',tenantId:null,version:1,countryCode:'RW',currency:'RWF',commissionBase:'ITEM_SUBTOTAL',rateBps:300,status:'APPROVED',approvedAt:new Date('2026-11-11T09:00:00Z'),effectiveFrom:new Date('2026-11-11T09:00:00Z'),cancelledAt:null,approvedByPlatformUserId:'platform_owner_1',approvalAuditVerified:true,sellerBearsProviderFee:true});
+const use=(x,tenants=[])=>selectPlatformDefault({platformPolicies:[x],tenantPolicies:tenants,tenantId:'seller_two',at});
+test('approved platform standard returns tenant-scoped immutable snapshot, not permission',()=>{const v=use(p());assert.equal(v.commissionRateBps,300);assert.equal(v.tenantId,'seller_two');assert.equal(v.scope,'PLATFORM');assert.equal(v.financialOperationsEnabled,false);assert.equal(v.providerCheckoutAuthorized,false);assert.ok(Object.isFrozen(v));});
+test('draft unapproved, missing audit, forged seller-fee evidence fail closed',()=>{for(const change of [{status:'DRAFT'},{approvalAuditVerified:false},{sellerBearsProviderFee:false},{approvedByPlatformUserId:null}])assert.throws(()=>use({...p(),...change}));});
+test('5 percent, wrong market, tenant-bound policy are rejected',()=>{for(const change of [{rateBps:500},{countryCode:'NG'},{currency:'NGN'},{tenantId:'gizmocean'},{scope:'TENANT'}])assert.throws(()=>use({...p(),...change}));});
+test('existing approved tenant-specific policy cannot be silently overridden',()=>assert.throws(()=>use(p(),[{tenantId:'seller_two',status:'APPROVED',effectiveFrom:new Date('2026-11-10T00:00:00Z'),cancelledAt:null}])));
+test('duplicate effective timestamps blocked; historical version superseded',()=>{const first=p(), second={...p(),id:'svx_platform_rw_3pct_v2',version:2};assert.throws(()=>selectPlatformDefault({platformPolicies:[first,second],tenantPolicies:[],tenantId:'seller_two',at}));second.effectiveFrom=new Date('2026-11-12T09:00:00Z');second.approvedAt=new Date('2026-11-12T09:00:00Z');assert.equal(selectPlatformDefault({platformPolicies:[first,second],tenantPolicies:[],tenantId:'seller_two',at}).policyVersion,2);});
+test('future effective and cancelled policies rejected',()=>{assert.throws(()=>use({...p(),effectiveFrom:new Date('2026-11-13T00:00:00Z')}));assert.throws(()=>use({...p(),cancelledAt:at}));});

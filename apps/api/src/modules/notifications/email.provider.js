@@ -188,6 +188,8 @@ async function sendEmailMessage({
   text,
   html = null,
   entityRef = null,
+  category = null,
+  idempotencyKey = null,
 }) {
   const target = cleanString(to);
   const emailSubject = cleanString(subject);
@@ -233,7 +235,31 @@ async function sendEmailMessage({
     };
   }
 
-  const { apiKey, from } = readResendConfig();
+  const { apiKey, from: defaultFrom } = readResendConfig();
+  let from = defaultFrom;
+  // STORVEX_BA07_PROMOTIONAL_SENDER
+  if (category === 'BUYER_PROMOTION') {
+    const configured = cleanString(process.env.RESEND_OFFERS_FROM);
+    if (configured !== 'offers@mail.storvex.rw') {
+      return {
+        sent:false,
+        reason:'PROMOTIONAL_SENDER_UNAVAILABLE',
+        provider:'RESEND',
+        messageId:null
+      };
+    }
+    from = `STORVEX Offers <${configured}>`;
+  }
+
+  if (category === 'BUYER_ORDER') {
+    const configured = cleanString(process.env.RESEND_ORDERS_FROM);
+    const match = defaultFrom.match(/(?:^|<)([^<>\s]+@[^<>\s]+)>?$/);
+    if (configured && configured !== 'orders@mail.storvex.rw') {
+      return {sent:false,reason:'INVALID_ORDER_SENDER',provider:'RESEND',messageId:null};
+    }
+    if (configured) from = `STORVEX Orders <${configured}>`;
+    else if (match) from = `STORVEX Orders <${match[1]}>`;
+  }
 
   if (!apiKey) {
     return {
@@ -279,11 +305,12 @@ async function sendEmailMessage({
             cleanString(entityRef) ||
             `storvex-email-${Date.now()}`,
         },
-      });
+      }, ...(['BUYER_ORDER','BUYER_PROMOTION'].includes(category) && idempotencyKey ? [{idempotencyKey}] : []));
 
     if (response?.error) {
       return {
         sent: false,
+        retryable: category === 'BUYER_ORDER' && Boolean(idempotencyKey) && (response.error?.statusCode === 429 || response.error?.name === 'rate_limit_exceeded'),
         reason:
           response.error?.message ||
           "RESEND_SEND_FAILED",

@@ -370,10 +370,12 @@ export default function AppShell({ children }) {
     placeholderData: cachedWorkspace || undefined,
   });
 
-  const [collapsed, setCollapsed] = useState(() => {
-    try { return window.localStorage.getItem("storvex_sidebar_collapsed_v1") === "true"; }
-    catch { return false; }
-  });
+  /* STORVEX_DASHBOARD_05L
+     Full sidebar on initial dashboard entry.
+     Existing manual collapse control remains available.
+  */
+  /* STORVEX_DASHBOARD_05O_R */
+  const [collapsed, setCollapsed] = useState(false);
 
   function toggleSidebarCollapse() {
     setCollapsed((previous) => {
@@ -383,6 +385,14 @@ export default function AppShell({ children }) {
       return next;
     });
   }
+  /* STORVEX_DASHBOARD_05N: full navigation on dashboard entry. */
+  useEffect(() => {
+    if (location.pathname === "/app" ||
+        location.pathname === "/app/") {
+      setCollapsed(false);
+    }
+  }, [location.pathname]);
+
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => {
     const openForSearch = () => setMobileOpen(true);
@@ -461,6 +471,8 @@ export default function AppShell({ children }) {
 
     if (status !== 401) return;
 
+    // STORVEX_STOCK_FINAL_SESSION_BOUNDARY
+    void queryClient.cancelQueries();
     clearWorkspaceStorage();
     queryClient.clear();
 
@@ -585,6 +597,8 @@ export default function AppShell({ children }) {
       return;
     }
 
+    // STORVEX_STOCK_FINAL_SESSION_BOUNDARY
+    void queryClient.cancelQueries();
     clearWorkspaceStorage();
     queryClient.clear();
     navigate("/login", { replace: true });
@@ -609,6 +623,7 @@ export default function AppShell({ children }) {
           onLogout={handleLogout}
           collapsed={collapsed}
           workspaceName={headerTitle}
+          businessName={workspaceName}
         />
 
         <main
@@ -619,15 +634,18 @@ export default function AppShell({ children }) {
         >
           {children}
         </main>
-        <nav className="svx-mobile-bottom-nav" aria-label="Mobile quick navigation">
+        <nav className={"svx-mobile-bottom-nav" + (location.pathname === "/app/marketplace" || location.pathname.startsWith("/app/marketplace/") ? " svx-mp02r-bottom-nav" : "")} aria-label="Mobile quick navigation">
           <Link to="/app" aria-current={location.pathname === "/app" ? "page" : undefined} onClick={() => setMobileOpen(false)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg><span>Home</span>
           </Link>
-          {canSeeProducts && <Link to="/app/inventory" aria-current={location.pathname.startsWith("/app/inventory") ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+          {canSeeProducts && <Link to="/app/products" aria-current={location.pathname.startsWith("/app/products") ? "page" : undefined} onClick={() => setMobileOpen(false)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10"/></svg><span>Products</span>
           </Link>}
           {canSeeSales && <Link to="/app/pos" aria-current={location.pathname.startsWith("/app/pos") ? "page" : undefined} onClick={() => setMobileOpen(false)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><span>Sales</span>
+          </Link>}
+          {mobileRole === "OWNER" && (location.pathname === "/app/marketplace" || location.pathname.startsWith("/app/marketplace/")) && <Link to="/app/marketplace" aria-current="page" onClick={() => setMobileOpen(false)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 9l2-5h14l2 5v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 15v6h14v-6M10 21v-5h4v5"/></svg><span>Marketplace</span>
           </Link>}
           <button type="button" aria-label="Open all navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span>

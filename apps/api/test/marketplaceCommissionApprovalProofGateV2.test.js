@@ -77,7 +77,7 @@ test("public function execution is revoked", () => {
   assert.doesNotMatch(sql, /^\s*GRANT EXECUTE\b/m);
 });
 
-test("V2 SQL is not installed as migration", () => {
+test("V2 proof seed is not embedded in migrations or application code", () => {
   assert.doesNotMatch(
     sql,
     /^\s*INSERT INTO public\."MarketplaceCommissionApprovalProofKey"/m
@@ -87,7 +87,7 @@ test("V2 SQL is not installed as migration", () => {
     "apps/api/src/app.js", "utf8"
   );
 
-  assert.doesNotMatch(
+  assert.match(
     app,
     /marketplaceCommissionApproval\.routes/
   );

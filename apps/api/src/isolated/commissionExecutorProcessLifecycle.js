@@ -1,7 +1,10 @@
 "use strict";
 
 function superviseChild(child, options = {}) {
-  const { graceMs = 300, killMs = 1500 } = options;
+  // A real executor may need to close its Unix socket and disconnect Prisma.
+  // Give cooperative shutdown enough time even when the host is under test or
+  // deployment load before escalating to SIGKILL.
+  const { graceMs = 3000, killMs = 5000 } = options;
 
   if (
     !child ||

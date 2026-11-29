@@ -45,6 +45,7 @@ const NAV_ICONS: Record<
   support: Headphones,
   activity: Activity,
   billing: CreditCard,
+  commission: CreditCard,
   users: Users,
 };
 

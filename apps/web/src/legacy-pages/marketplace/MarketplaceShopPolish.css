@@ -231,7 +231,7 @@
   :root[data-theme="dark"]
     .svx-shop .svx-shop-category-group.is-selected
     .svx-shop-category-row {
-    background: #183345;
+    background: #303030;
     color: #54aeff;
   }
 }
@@ -487,7 +487,7 @@
   color: #ffffff;
 }
 :root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories button.is-active {
-  background: #20354a;
+  background: #353535;
   color: #85c6ff;
 }
 @media (max-width: 900px) {
@@ -516,7 +516,7 @@
 .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:has(input:checked) { background:rgba(22,135,245,.11); color:#1675d1; font-weight:700; }
 .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option input { flex:none; accent-color:#1687f5; }
 .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option span { min-width:0; }
-:root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:has(input:checked) { background:#20354a; color:#85c6ff; }
+:root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:has(input:checked) { background:#353535; color:#85c6ff; }
 @media(max-width:900px) { .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option { min-height:40px; } .svx-shop .svx-shop-filters .svx-shop-facet-expand { width:40px; height:40px; } }
 
 
@@ -711,7 +711,7 @@
     border-left-color: #454545;
   }
   :root[data-theme="dark"] .svx-shop .svx-shop-filters .svx-shop-facet-subcategories .svx-shop-facet-subcategory-option:has(input:checked) {
-    background: #20354a;
+    background: #353535;
     color: #85c6ff;
   }
 }

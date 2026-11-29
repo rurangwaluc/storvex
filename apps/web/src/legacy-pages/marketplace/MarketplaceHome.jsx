@@ -853,6 +853,37 @@ export function ProductCard({ product }) {
               }
             />
           </button>
+          <div className="svx-marketplace-product-card__secondary-actions" aria-label="More product actions">
+                    <button
+                      type="button"
+                      className={cx(
+                        inCompare && "is-active",
+                      )}
+                      onClick={toggleCompare}
+                      aria-label={
+                        inCompare
+                          ? `Remove ${product.title} from comparison`
+                          : `Compare ${product.title}`
+                      }
+                      aria-pressed={inCompare}
+                      title={
+                        inCompare
+                          ? "Remove from comparison"
+                          : "Compare product"
+                      }
+                    >
+                      <GitCompareArrows size={20} />
+                    </button>
+                    <button
+                      type="button"
+                      className="svx-marketplace-product-card__open"
+                      onClick={viewProduct}
+                      aria-label={`View ${product.title}`}
+                      title="View product"
+                    >
+                      <Eye size={23} />
+                    </button>
+                  </div>
         </div>
 
       </div>
@@ -907,78 +938,43 @@ export function ProductCard({ product }) {
 
         <h3>{product.title}</h3>
 
-        <div className="svx-marketplace-product-card__meta-row">
-        <div
-          className="svx-marketplace-product-card__rating"
-          aria-label={
-            hasRatings
-              ? `${ratingValue.toFixed(1)} out of 5 from ${reviewCount} reviews`
-              : "No product reviews yet"
-          }
-        >
-          {hasRatings ? (
-<span
-            className="svx-marketplace-product-card__stars"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 5 }).map(
-              (_, index) => (
-                <Star
-                  key={index}
-                  size={16}
-                  strokeWidth={2}
-                  fill={
-                    hasRatings &&
-                    index < Math.round(ratingValue)
-                      ? "currentColor"
-                      : "none"
-                  }
-                />
-              ),
-            )}
-          </span>
-          ) : null}
+        {hasRatings ? (
+          <div
+                    className="svx-marketplace-product-card__rating"
+                    aria-label={
+                      hasRatings
+                        ? `${ratingValue.toFixed(1)} out of 5 from ${reviewCount} reviews`
+                        : undefined
+                    }
+                  >
+                    {hasRatings ? (
+          <span
+                      className="svx-marketplace-product-card__stars"
+                      aria-hidden="true"
+                    >
+                      {Array.from({ length: 5 }).map(
+                        (_, index) => (
+                          <Star
+                            key={index}
+                            size={16}
+                            strokeWidth={2}
+                            fill={
+                              hasRatings &&
+                              index < Math.round(ratingValue)
+                                ? "currentColor"
+                                : "none"
+                            }
+                          />
+                        ),
+                      )}
+                    </span>
+                    ) : null}
 
-          <span>
-            {hasRatings
-              ? `${ratingValue.toFixed(1)} (${reviewCount})`
-              : "No reviews yet"}
-          </span>
-        </div>
-
-        <div className="svx-marketplace-product-card__secondary-actions" aria-label="More product actions">
-          <button
-            type="button"
-            className={cx(
-              inCompare && "is-active",
-            )}
-            onClick={toggleCompare}
-            aria-label={
-              inCompare
-                ? `Remove ${product.title} from comparison`
-                : `Compare ${product.title}`
-            }
-            aria-pressed={inCompare}
-            title={
-              inCompare
-                ? "Remove from comparison"
-                : "Compare product"
-            }
-          >
-            <GitCompareArrows size={20} />
-          </button>
-          <button
-            type="button"
-            className="svx-marketplace-product-card__open"
-            onClick={viewProduct}
-            aria-label={`View ${product.title}`}
-            title="View product"
-          >
-            <Eye size={23} />
-          </button>
-        </div>
-
-        </div>
+                    <span>
+                      {`${ratingValue.toFixed(1)} (${reviewCount})`}
+                    </span>
+                  </div>
+        ) : null}
 
         <div className="svx-marketplace-product-card__checkout-row">
           <div className="svx-marketplace-product-card__pricing">
@@ -1224,13 +1220,70 @@ export function LoadingProducts() {
   );
 }
 
+export function MarketplaceShoppingCta() {
+  return (
+      <section
+        className="svx-shopping-cta"
+        aria-labelledby="svx-shopping-cta-title"
+      >
+        <div className="svx-shopping-cta__copy">
+          <h2 id="svx-shopping-cta-title">
+            Ready to Start Shopping?
+          </h2>
+
+          <p>
+            Discover products from local retail stores on Storvex.
+          </p>
+
+          <div className="svx-shopping-cta__actions">
+            <Link
+              to="/marketplace/shop"
+              className="svx-shopping-cta__primary"
+            >
+              Explore Products
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+
+            <Link
+              to="/marketplace/stores"
+              className="svx-shopping-cta__secondary"
+            >
+              Browse Stores
+            </Link>
+          </div>
+        </div>
+
+        {/* STORVEX STEP 289 SHOPPING ARTWORK */}
+        <div
+          className="svx-shopping-cta__visual"
+          aria-hidden="true"
+        >
+          <img
+            className="svx-shopping-cta__artwork"
+            src="/marketplace/storvex-shopping-collection.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </section>
+  );
+}
+
 export function MarketplaceFooter({
   showCta = true,
-  homepageVariant = false,
+  homepageVariant = true,
+  showShoppingCta = true,
 } = {}) {
   const year = new Date().getFullYear();
 
   return (
+    <>
+      {showShoppingCta ? (
+        <div className="storvex-marketplace svx-marketplace-home svx-shared-shopping-cta-wrap">
+          <MarketplaceShoppingCta />
+        </div>
+      ) : null}
     <section className="svx-footer-section">
       <div
         className={cx(
@@ -1373,6 +1426,7 @@ export function MarketplaceFooter({
         </footer>
       </div>
     </section>
+    </>
   );
 }
 
@@ -2074,7 +2128,7 @@ export default function MarketplaceHome() {
               sectionId="marketplace-on-sale"
               eyebrow="Limited-time offers"
               title="On Sale"
-              viewAllTo="/marketplace/shop?onSale=true"
+              viewAllTo="/marketplace/deals"
               products={onSaleQuery.data.products.filter(
                 (product) =>
                   product.onSale === true &&
@@ -2173,54 +2227,9 @@ export default function MarketplaceHome() {
         </section>
       </main>
 
-      {/* STORVEX STEP 286 — SHOPPING CTA */}
-      <section
-        className="svx-shopping-cta"
-        aria-labelledby="svx-shopping-cta-title"
-      >
-        <div className="svx-shopping-cta__copy">
-          <h2 id="svx-shopping-cta-title">
-            Ready to Start Shopping?
-          </h2>
+      <MarketplaceShoppingCta />
 
-          <p>
-            Discover products from local retail stores on Storvex.
-          </p>
-
-          <div className="svx-shopping-cta__actions">
-            <Link
-              to="/marketplace/shop"
-              className="svx-shopping-cta__primary"
-            >
-              Explore Products
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-
-            <Link
-              to="/marketplace/stores"
-              className="svx-shopping-cta__secondary"
-            >
-              Browse Stores
-            </Link>
-          </div>
-        </div>
-
-        {/* STORVEX STEP 289 SHOPPING ARTWORK */}
-        <div
-          className="svx-shopping-cta__visual"
-          aria-hidden="true"
-        >
-          <img
-            className="svx-shopping-cta__artwork"
-            src="/marketplace/storvex-shopping-collection.webp"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-      </section>
-
-      <MarketplaceFooter showCta={false} homepageVariant />
+      <MarketplaceFooter showCta={false} homepageVariant showShoppingCta={false} />
     </div>
   );
 }

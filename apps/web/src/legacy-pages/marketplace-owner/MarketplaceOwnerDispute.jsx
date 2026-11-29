@@ -112,7 +112,7 @@ function StatusPicker({ options, value, onChange, disabled }) {
   </div>;
 }
 
-export default function MarketplaceOwnerDispute({ request }) {
+export default function MarketplaceOwnerDispute({ request, relevantOnly = false }) {
   const tenantId = request?.tenantId;
   const orderId = request?.id;
   const [result, setResult] = useState(null);
@@ -144,6 +144,10 @@ export default function MarketplaceOwnerDispute({ request }) {
   }
   const hasIssue = Boolean(result?.caseId);
   const currentLabel = LABELS[result?.status] || "Status unavailable";
+  if (relevantOnly && !hasIssue) {
+    if (!error || error === "You need owner access to review customer issues.") return null;
+    return <p className="svx-mp03-support-warning" role="status">{error} <button type="button" onClick={async()=>{try{await refresh();setError("");}catch{setError("Customer issue information is temporarily unavailable.");}}}>Retry</button></p>;
+  }
   return <section className="svx-web04-owner-case svx-web04-owner-issue" aria-label="Customer issue">
     <header className="svx-issue-head">
       <div>

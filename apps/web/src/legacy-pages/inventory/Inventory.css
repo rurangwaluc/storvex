@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 .svx-inventory-page {
   --inventory-surface: #ffffff;
@@ -16,8 +16,8 @@
   --inventory-red: #ef4444;
   --inventory-red-soft: #fff0f0;
   --inventory-shadow: 0 20px 60px rgba(15, 46, 92, 0.08);
-  --inventory-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --inventory-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --inventory-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --inventory-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   width: 100%;
   max-width: 100%;
@@ -1277,8 +1277,8 @@
    ========================================================= */
 
 .svx-inventory-page {
-  --inventory-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --inventory-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --inventory-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --inventory-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-family: var(--inventory-body-font) !important;
 }
 
@@ -2693,8 +2693,8 @@
   --drawer-blue-soft: #eef5ff;
   --drawer-green: #0cab66;
   --drawer-red: #ef4444;
-  --drawer-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --drawer-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --drawer-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --drawer-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   position: fixed !important;
   inset: 0 !important;
@@ -3594,3 +3594,4740 @@
 }
 
 /* INVENTORY OWNER SUMMARY END */
+
+
+/* STORVEX_PRODUCTS_P01
+   Approved Products & Stock heading and navigation.
+   Scoped to existing Products page.
+*/
+.svx-inventory-page .svx-p01-tabs {
+  display:flex;
+  align-items:stretch;
+  gap:28px;
+  width:100%;
+  min-width:0;
+  margin:0 0 22px;
+  border-bottom:1px solid var(--nav-line, #e5e7eb);
+}
+
+.svx-inventory-page .svx-p01-tab {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  min-height:46px;
+  padding:10px 4px 14px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--nav-muted, #64748b);
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.3;
+  white-space:nowrap;
+  cursor:pointer;
+}
+
+.svx-inventory-page .svx-p01-tab.is-active {
+  color:inherit;
+  font-weight:750;
+  cursor:default;
+}
+
+.svx-inventory-page .svx-p01-tab.is-active::after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-1px;
+  height:3px;
+  border-radius:3px 3px 0 0;
+  background:#e4f449;
+}
+
+.svx-inventory-page
+.svx-p01-tab:not(.is-active):hover {
+  color:inherit;
+}
+
+.svx-inventory-page
+.svx-p01-tab:focus-visible {
+  outline:2px solid #168df7;
+  outline-offset:-3px;
+  border-radius:5px;
+}
+
+@media(max-width:767px) {
+  .svx-inventory-page .svx-p01-tabs {
+    gap:22px;
+    margin-bottom:16px;
+  }
+
+  .svx-inventory-page .svx-p01-tab {
+    min-height:42px;
+    font-size:13px;
+    padding:9px 2px 12px;
+  }
+}
+
+/* STORVEX_PRODUCTS_P01_R
+   Approved Products header / Light and Dark.
+   Scoped to the Products catalogue.
+*/
+.svx-inventory-page .svx-inventory-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  min-width:0;
+  margin-bottom:16px !important;
+}
+
+.svx-inventory-page .svx-inventory-header > div:first-child {
+  min-width:0;
+}
+
+.svx-inventory-page .svx-inventory-title {
+  margin:0 !important;
+  font-size:clamp(28px,2.2vw,34px) !important;
+  line-height:1.14 !important;
+  font-weight:750 !important;
+  letter-spacing:-.035em !important;
+}
+
+.svx-inventory-page .svx-inventory-subtitle {
+  margin:5px 0 0 !important;
+  font-size:14px !important;
+  line-height:1.45 !important;
+  font-weight:400 !important;
+}
+
+.svx-inventory-page .svx-inventory-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex:0 0 auto;
+}
+
+.svx-inventory-page .svx-inventory-actions
+.svx-inventory-button--primary {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:44px;
+  padding:10px 21px !important;
+  border:1px solid #e4f449 !important;
+  border-radius:12px !important;
+  background:#e4f449 !important;
+  background-image:none !important;
+  color:#17191d !important;
+  box-shadow:none !important;
+  font-size:14px !important;
+  font-weight:700 !important;
+  white-space:nowrap;
+}
+
+.svx-inventory-page .svx-inventory-actions
+.svx-inventory-button--primary:hover {
+  background:#d6e83c !important;
+  border-color:#d6e83c !important;
+  color:#17191d !important;
+}
+
+.svx-inventory-page .svx-inventory-actions
+.svx-inventory-button--primary:focus-visible {
+  outline:2px solid #168df7;
+  outline-offset:3px;
+}
+
+@media (min-width:900px) {
+  .svx-inventory-page .svx-inventory-shell {
+    padding-top:12px !important;
+  }
+}
+
+@media (max-width:899px) {
+  .svx-inventory-page .svx-inventory-header {
+    flex-wrap:wrap;
+    align-items:flex-start;
+    gap:14px;
+  }
+
+  .svx-inventory-page .svx-inventory-title {
+    font-size:clamp(24px,5vw,30px) !important;
+  }
+
+  .svx-inventory-page .svx-inventory-actions
+  .svx-inventory-button--primary {
+    min-height:42px;
+    padding:9px 15px !important;
+  }
+}
+
+
+/* STORVEX_PRODUCTS_P02 — Final approved cards */
+.svx-inventory-page .svx-p02-summary {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:16px !important;
+  margin-bottom:24px;
+  min-width:0;
+}
+
+.svx-inventory-page .svx-p02-summary .svx-inventory-metric {
+  min-width:0;
+  min-height:100px;
+  padding:18px 20px;
+  border:1px solid var(--inventory-line-soft);
+  border-radius:16px;
+  background:var(--inventory-surface);
+  box-shadow:none;
+  overflow:hidden;
+}
+
+.svx-inventory-page .svx-p02-summary .svx-inventory-metric-left {
+  display:flex;
+  align-items:center;
+  gap:18px;
+  min-width:0;
+}
+
+.svx-inventory-page .svx-p02-summary .svx-inventory-icon-box {
+  width:54px;
+  height:54px;
+  flex:0 0 54px;
+  border-radius:50%;
+}
+
+.svx-inventory-page .svx-p02-summary
+.svx-inventory-metric:nth-child(1) .svx-inventory-icon-box {
+  background:rgba(22,163,74,.12);
+  color:#16a34a;
+}
+
+.svx-inventory-page .svx-p02-summary
+.svx-inventory-metric:nth-child(2) .svx-inventory-icon-box {
+  background:rgba(245,158,11,.12);
+  color:#d97706;
+}
+
+.svx-inventory-page .svx-p02-summary
+.svx-inventory-metric:nth-child(3) .svx-inventory-icon-box {
+  background:rgba(239,68,68,.12);
+  color:#ef4444;
+}
+
+.svx-inventory-page .svx-p02-summary .svx-inventory-metric-label {
+  max-width:none;
+  margin-bottom:4px;
+  color:var(--inventory-text);
+  font-size:14px;
+  font-weight:600;
+  line-height:1.3;
+}
+
+.svx-inventory-page .svx-p02-summary .svx-inventory-metric-value {
+  color:var(--inventory-text);
+  font-size:clamp(26px,2.3vw,34px);
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.04em;
+  white-space:normal;
+}
+
+.svx-inventory-page .svx-p02-summary .svx-inventory-metric-change,
+.svx-inventory-page .svx-p02-summary .svx-inventory-sparkline {
+  display:none !important;
+}
+
+@media(max-width:900px) {
+  .svx-inventory-page .svx-p02-summary {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px !important;
+  }
+}
+
+@media(max-width:600px) {
+  .svx-inventory-page .svx-p02-summary .svx-inventory-metric {
+    padding:14px;
+    min-height:108px;
+  }
+
+  .svx-inventory-page .svx-p02-summary .svx-inventory-metric-left {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .svx-inventory-page .svx-p02-summary .svx-inventory-icon-box {
+    width:38px;
+    height:38px;
+    flex-basis:38px;
+  }
+
+  .svx-inventory-page .svx-p02-summary .svx-inventory-metric-value {
+    font-size:25px;
+  }
+}
+
+@media(max-width:359px) {
+  .svx-inventory-page .svx-p02-summary {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+
+
+/* STORVEX_P03_PREMIUM_FINAL
+   Consolidated search, filters and compact workspace styles.
+*/
+
+/* STORVEX_P03_PORTAL_STYLE_FIX
+   Floating menus render under document.body.
+   These styles deliberately target only P03 portals.
+*/
+.svx-premium-select-options[data-svx-p03-portal] {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:3px;
+  box-sizing:border-box;
+  min-width:0;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+
+.svx-premium-select-options[data-svx-p03-portal]
+.svx-premium-select-option {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-height:38px;
+  padding:9px 11px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.35;
+  text-align:left;
+  white-space:normal;
+  cursor:pointer;
+}
+
+.svx-premium-select-options[data-svx-p03-portal]
+.svx-premium-select-option:hover,
+.svx-premium-select-options[data-svx-p03-portal]
+.svx-premium-select-option:focus-visible {
+  background:rgba(148,148,148,.15);
+}
+
+.svx-premium-select-options[data-svx-p03-portal]
+.svx-premium-select-option.is-selected {
+  background:rgba(228,244,73,.15);
+  font-weight:700;
+}
+
+.svx-premium-select-options[data-svx-p03-portal]
+.svx-premium-select-option.is-selected > span:last-child {
+  color:#a6b800;
+  font-weight:800;
+}
+
+.svx-premium-select-options[data-svx-p03-portal]
+.svx-premium-select-option:focus-visible {
+  outline:2px solid #e4f449;
+  outline-offset:-2px;
+}
+
+.svx-inventory-page .svx-p03-toolbar {
+  display:grid !important;
+  grid-template-columns:minmax(0,32%) minmax(0,1fr) auto !important;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0 !important;
+  border:0;
+  background:transparent;
+}
+
+.svx-inventory-page .svx-p03-search {
+  grid-column:1;
+  grid-row:1;
+  min-width:0;
+  width:100%;
+}
+
+.svx-inventory-page .svx-p03-search input {
+  min-height:42px;
+  width:100%;
+  border-radius:10px;
+}
+
+.svx-inventory-page .svx-p03-statuses {
+  grid-column:2;
+  grid-row:1;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+}
+
+.svx-inventory-page .svx-p03-chip {
+  flex:0 0 auto;
+  min-height:37px;
+  padding:8px 13px;
+  border:1px solid var(--inventory-line-soft);
+  border-radius:999px;
+  background:var(--inventory-surface);
+  color:var(--inventory-text);
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+}
+
+.svx-inventory-page .svx-p03-chip.is-active {
+  background:#e4f449;
+  border-color:#e4f449;
+  color:#17191d;
+}
+
+.svx-inventory-page .svx-p03-more {
+  position:relative;
+  grid-column:3;
+  grid-row:1;
+  justify-self:end;
+  min-width:0;
+}
+
+.svx-inventory-page .svx-p03-filter-trigger {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:42px;
+  padding:9px 14px;
+  border:1px solid var(--inventory-line-soft);
+  border-radius:10px;
+  background:var(--inventory-surface);
+  color:var(--inventory-text);
+  font:inherit;
+  font-size:12px;
+  font-weight:650;
+  cursor:pointer;
+  white-space:nowrap;
+  list-style:none;
+}
+
+.svx-inventory-page .svx-p03-filter-trigger::-webkit-details-marker {
+  display:none;
+}
+
+.svx-inventory-page .svx-p03-more[open]
+.svx-p03-filter-trigger {
+  border-color:var(--inventory-muted);
+}
+
+.svx-inventory-page .svx-p03-chevron {
+  transition:transform 150ms ease;
+}
+
+.svx-inventory-page .svx-p03-more[open]
+.svx-p03-chevron {
+  transform:rotate(180deg);
+}
+
+.svx-inventory-page .svx-p03-active-dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#c5d900;
+}
+
+.svx-inventory-page .svx-p03-filter-panel {
+position:absolute;
+  z-index:80;
+  top:calc(100% + 8px);
+  right:0;
+  left:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:12px;
+  box-sizing:border-box;
+  width:min(292px,calc(100vw - 24px));
+  height:auto;
+  min-height:0;
+  max-height:none;
+  margin:0;
+  padding:15px;
+  overflow:visible;
+  border:1px solid var(--inventory-line-soft);
+  border-radius:14px;
+  background:var(--inventory-surface);
+  color:var(--inventory-text);
+  box-shadow:0 14px 36px rgba(0,0,0,.14);
+}
+
+.svx-inventory-page .svx-p03-panel-head {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--inventory-line-soft);
+}
+
+.svx-inventory-page .svx-p03-panel-head strong {
+  font-size:14px;
+  font-weight:750;
+}
+
+.svx-inventory-page .svx-p03-panel-head span {
+  color:var(--inventory-muted);
+  font-size:12px;
+}
+
+.svx-inventory-page .svx-premium-select {
+position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  min-width:0;
+}
+
+.svx-inventory-page .svx-premium-select-label {
+  color:var(--inventory-text);
+  font-size:12px;
+  font-weight:700;
+}
+
+.svx-inventory-page .svx-premium-select-trigger {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  width:100%;
+  min-height:41px;
+  padding:9px 12px;
+  border:1px solid var(--inventory-line-soft);
+  border-radius:10px;
+  background:var(--inventory-surface);
+  color:var(--inventory-text);
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  text-align:left;
+}
+
+.svx-inventory-page .svx-premium-select-trigger.is-open {
+  border-color:var(--inventory-muted);
+}
+
+.svx-inventory-page .svx-premium-select-options {
+position:absolute;
+  z-index:100;
+  top:calc(100% + 5px);
+  left:0;
+  right:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  box-sizing:border-box;
+  max-height:min(224px,40dvh);
+  margin:0;
+  padding:5px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border:1px solid var(--inventory-line-soft);
+  border-radius:11px;
+  background:var(--inventory-surface);
+  box-shadow:0 12px 28px rgba(0,0,0,.16);
+}
+
+.svx-inventory-page .svx-premium-select-option {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:36px;
+  padding:8px 10px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:var(--inventory-text);
+  font:inherit;
+  font-size:12px;
+  text-align:left;
+  cursor:pointer;
+}
+
+.svx-inventory-page .svx-premium-select-option:hover {
+  background:rgba(128,128,128,.10);
+}
+
+.svx-inventory-page .svx-premium-select-option.is-selected {
+  background:rgba(228,244,73,.13);
+  font-weight:700;
+}
+
+.svx-inventory-page .svx-premium-select-option.is-selected svg {
+  color:#8a9900;
+}
+
+.svx-inventory-page .svx-p03-panel-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-top:12px;
+  border-top:1px solid var(--inventory-line-soft);
+}
+
+.svx-inventory-page .svx-p03-panel-footer span {
+  color:var(--inventory-muted);
+  font-size:11px;
+}
+
+.svx-inventory-page .svx-p03-clear {
+  min-height:34px;
+  padding:7px 12px;
+  border:1px solid var(--inventory-line-soft);
+  border-radius:8px;
+  background:transparent;
+  color:var(--inventory-text);
+  font:inherit;
+  font-size:12px;
+  font-weight:650;
+  cursor:pointer;
+}
+
+.svx-inventory-page .svx-p03-clear:disabled {
+  opacity:.4;
+  cursor:default;
+}
+
+.svx-inventory-page :is(
+  .svx-p03-chip,
+  .svx-p03-filter-trigger,
+  .svx-premium-select-trigger,
+  .svx-premium-select-option,
+  .svx-p03-clear
+):focus-visible {
+  outline:2px solid #e4f449;
+  outline-offset:2px;
+}
+
+/* Denser Products workspace, without changing the app shell. */
+.svx-products-workspace .svx-products-workspace-header {
+  margin-bottom:10px;
+}
+
+.svx-products-workspace .svx-products-workspace-tabs {
+  margin-bottom:12px;
+}
+
+.svx-products-workspace .svx-inventory-shell {
+  min-width:0;
+}
+
+.svx-products-workspace .svx-p02-summary {
+  gap:12px !important;
+  margin-bottom:15px !important;
+}
+
+.svx-products-workspace .svx-p02-summary .svx-inventory-metric {
+  min-height:85px;
+  padding:13px 16px;
+  border-radius:13px;
+}
+
+.svx-products-workspace .svx-p02-summary .svx-inventory-icon-box {
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+}
+
+.svx-products-workspace .svx-p03-controls {
+  margin-bottom:14px;
+}
+
+@media(max-width:1050px) {
+  .svx-inventory-page .svx-p03-toolbar {
+    grid-template-columns:minmax(0,1fr) auto !important;
+    grid-template-rows:auto auto;
+    row-gap:12px;
+  }
+  .svx-inventory-page .svx-p03-search {
+    grid-column:1 !important;
+    grid-row:1 !important;
+  }
+  .svx-inventory-page .svx-p03-more {
+    grid-column:2 !important;
+    grid-row:1 !important;
+  }
+  .svx-inventory-page .svx-p03-statuses {
+    grid-column:1/-1 !important;
+    grid-row:2 !important;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+}
+
+@media(max-width:600px) {
+  .svx-inventory-page .svx-p03-toolbar {
+    grid-template-columns:minmax(0,1fr) 44px !important;
+    column-gap:9px;
+  }
+
+  .svx-inventory-page .svx-p03-filter-trigger {
+    width:44px;
+    min-height:44px;
+    padding:0;
+  }
+
+  .svx-inventory-page .svx-p03-trigger-label,
+  .svx-inventory-page .svx-p03-chevron {
+    display:none;
+  }
+
+  .svx-inventory-page .svx-p03-chip {
+    min-height:37px;
+    font-size:12px;
+  }
+
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-metric {
+    min-height:100px;
+    padding:12px;
+  }
+}
+
+/* STORVEX_P03_FLOATING_OPTIONS */
+.svx-inventory-page .svx-premium-select:has(
+  .svx-premium-select-options
+) {
+  z-index:110;
+}
+
+.svx-inventory-page .svx-p03-more[open] {
+  z-index:90;
+}
+
+.svx-inventory-page .svx-p03-filter-panel
+.svx-premium-select-option {
+  flex:0 0 auto;
+}
+
+.svx-inventory-page .svx-p03-panel-head {
+  flex:0 0 auto;
+  padding-bottom:10px;
+}
+
+.svx-inventory-page .svx-p03-panel-footer {
+  flex:0 0 auto;
+  padding-top:10px;
+}
+
+.svx-products-workspace .svx-p03-controls {
+  margin-bottom:12px;
+}
+
+.svx-products-workspace .svx-p02-summary {
+  margin-bottom:14px !important;
+}
+
+.svx-products-workspace .svx-inventory-table-card {
+  margin-bottom:12px;
+}
+
+@media(max-width:600px) {
+  .svx-inventory-page .svx-p03-filter-panel {
+    width:min(292px,calc(100vw - 24px));
+    padding:13px;
+  }
+}
+
+/* STORVEX_P03_SEPARATE_CONTROLS
+   Filters are independent from the product listing.
+*/
+.svx-inventory-page .svx-p03-controls {
+  width:100%;
+  min-width:0;
+  margin:0 0 20px;
+}
+
+.svx-inventory-page .svx-p03-controls .svx-p03-toolbar {
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+
+.svx-inventory-page .svx-p03-controls + .svx-inventory-table-card {
+  margin-top:0;
+}
+
+@media(max-width:600px) {
+  .svx-inventory-page .svx-p03-controls {
+    margin-bottom:16px;
+  }
+}
+
+
+/* STORVEX_PRODUCTS_P04_A / STORVEX_PRODUCTS_P04_B1
+   Consolidated approved listing foundations.
+*/
+.svx-inventory-page .svx-inventory-table-card {
+  min-width:0;
+  overflow:visible;
+  border-radius:16px;
+}
+
+.svx-inventory-page .svx-inventory-table-scroll {
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:visible;
+}
+
+.svx-inventory-page .svx-inventory-table {
+  width:100%;
+  border-collapse:collapse;
+  table-layout:auto;
+}
+
+.svx-inventory-page .svx-inventory-table thead th {
+  height:45px;
+  padding:12px 14px;
+  vertical-align:middle;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.svx-inventory-page .svx-inventory-table tbody tr {
+  height:auto;
+  min-height:0;
+}
+
+.svx-inventory-page .svx-inventory-table tbody td {
+  height:auto;
+  padding:11px 14px;
+  vertical-align:middle;
+  line-height:1.4;
+}
+
+.svx-inventory-page .svx-inventory-product-cell {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-width:190px;
+  text-align:left;
+}
+
+.svx-inventory-page .svx-inventory-product-cell strong {
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+.svx-inventory-page .svx-p04-sku {
+  display:block;
+  margin-top:4px;
+  color:var(--inventory-muted);
+  font-size:11px;
+  font-weight:500;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+.svx-inventory-page .svx-p04-category {
+  display:inline-flex;
+  align-items:center;
+  max-width:100%;
+  min-height:28px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:rgba(128,128,128,.09);
+  color:var(--inventory-text);
+  font-size:12px;
+  font-weight:600;
+  line-height:1.2;
+  white-space:nowrap;
+}
+
+.svx-inventory-page .svx-p04-stock-badge {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:28px;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
+  white-space:nowrap;
+}
+
+.svx-inventory-page .svx-p04-stock-badge.is-in {
+  background:rgba(34,197,94,.11);
+  color:#16803d;
+}
+
+.svx-inventory-page .svx-p04-stock-badge.is-low {
+  background:rgba(245,158,11,.13);
+  color:#b86b00;
+}
+
+.svx-inventory-page .svx-p04-stock-badge.is-out {
+  background:rgba(239,68,68,.11);
+  color:#d42c35;
+}
+
+.svx-inventory-page .svx-p04-hidden-status {
+  display:none;
+}
+
+.svx-inventory-page .svx-inventory-row-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:7px;
+  white-space:nowrap;
+}
+
+.svx-inventory-page .svx-p04-row-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:34px;
+  padding:7px 12px;
+  border:1px solid var(--inventory-line-soft);
+  border-radius:9px;
+  background:var(--inventory-surface);
+  color:var(--inventory-text);
+  font:inherit;
+  font-size:12px;
+  font-weight:650;
+  white-space:nowrap;
+  cursor:pointer;
+}
+
+.svx-inventory-page .svx-p04-row-action svg {
+  width:15px;
+  height:15px;
+  flex-shrink:0;
+}
+
+.svx-inventory-page .svx-p04-row-action.is-restock {
+  background:#e4f449;
+  color:#17191d;
+  border-color:#e4f449;
+}
+
+.svx-inventory-page .svx-p04-row-action:focus-visible {
+  outline:2px solid #e4f449;
+  outline-offset:2px;
+}
+
+.svx-inventory-page .svx-inventory-footer {
+  min-height:48px;
+  padding:12px 16px;
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+@media(max-width:800px) {
+  .svx-inventory-page .svx-inventory-table-scroll {
+    overflow-x:auto;
+  }
+}
+
+
+/* STORVEX_P04_ACTIONS_ANCHOR
+   STORVEX_P04_MENU_FINAL
+   Compact accessible actions in both themes.
+*/
+.svx-inventory-actions-menu.svx-p04-actions-compact {
+  box-sizing:border-box;
+  min-width:216px;
+  max-width:min(270px,calc(100vw - 16px));
+  max-height:calc(100dvh - 16px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:6px;
+  border:1px solid #e3e7ee;
+  border-radius:12px;
+  background:#fff;
+  color:#161b24;
+  box-shadow:0 10px 28px rgba(15,23,42,.12);
+}
+
+.svx-inventory-actions-menu.svx-p04-actions-compact button {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:11px;
+  width:100%;
+  min-height:40px;
+  padding:9px 11px;
+  margin:0;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.3;
+  text-align:left;
+  white-space:normal;
+  cursor:pointer;
+  transition:background-color 120ms ease;
+}
+
+.svx-inventory-actions-menu.svx-p04-actions-compact button svg {
+  width:17px;
+  height:17px;
+  flex:0 0 17px;
+  opacity:.76;
+}
+
+.svx-inventory-actions-menu.svx-p04-actions-compact button small {
+  display:none;
+}
+
+.svx-inventory-actions-menu.svx-p04-actions-compact button:hover {
+  background:#f2f4f7;
+}
+
+.svx-inventory-actions-menu.svx-p04-actions-compact button:focus-visible {
+  background:#f2f4f7;
+  outline:2px solid #d8ef30;
+  outline-offset:-2px;
+}
+
+.svx-inventory-actions-menu.svx-p04-actions-compact button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+body:has(.svx-shell-frame[data-svx-theme="dark"])
+.svx-inventory-actions-menu.svx-p04-actions-compact {
+  border-color:#383838;
+  background:#232323;
+  color:#f5f5f5;
+  box-shadow:0 12px 28px rgba(0,0,0,.25);
+}
+
+body:has(.svx-shell-frame[data-svx-theme="dark"])
+.svx-inventory-actions-menu.svx-p04-actions-compact
+button:hover,
+body:has(.svx-shell-frame[data-svx-theme="dark"])
+.svx-inventory-actions-menu.svx-p04-actions-compact
+button:focus-visible {
+  background:#333;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .svx-inventory-actions-menu.svx-p04-actions-compact button {
+    transition:none;
+  }
+}
+
+
+
+/* STORVEX_P04_MOBILE_MENU_LAYOUT_FIX
+   Reconcile legacy !important grid and text declarations.
+   Only the floating mobile actions menu is affected. */
+@media (max-width:699px) {
+
+  .svx-inventory-actions-menu.svx-p04-actions-compact {
+    position:fixed !important;
+    z-index:2147483647 !important;
+    box-sizing:border-box !important;
+    width:min(280px,calc(100vw - 16px)) !important;
+    min-width:0 !important;
+    max-width:calc(100vw - 16px) !important;
+    padding:6px !important;
+    border:1px solid #e1e5eb !important;
+    border-radius:14px !important;
+    background:#ffffff !important;
+    color:#17191d !important;
+    box-shadow:0 16px 44px rgba(0,0,0,.20) !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain !important;
+  }
+
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button {
+    display:grid !important;
+    grid-template-columns:20px minmax(0,1fr) !important;
+    grid-template-rows:auto !important;
+    align-items:center !important;
+    justify-content:stretch !important;
+    gap:11px !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:57px !important;
+    height:auto !important;
+    margin:0 !important;
+    padding:9px 10px !important;
+    border:0 !important;
+    border-radius:9px !important;
+    background:transparent !important;
+    color:#17191d !important;
+    text-align:left !important;
+    white-space:normal !important;
+  }
+
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button > svg {
+    display:block !important;
+    width:19px !important;
+    height:19px !important;
+    min-width:19px !important;
+    color:#525b69 !important;
+    align-self:center !important;
+  }
+
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button > span {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    gap:3px !important;
+    min-width:0 !important;
+    width:100% !important;
+    overflow-wrap:normal !important;
+    word-break:normal !important;
+  }
+
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button strong {
+    display:block !important;
+    width:100% !important;
+    margin:0 !important;
+    color:#17191d !important;
+    font-size:13px !important;
+    font-weight:750 !important;
+    line-height:1.35 !important;
+    white-space:normal !important;
+  }
+
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button small {
+    display:block !important;
+    width:100% !important;
+    margin:0 !important;
+    color:#667085 !important;
+    font-size:11px !important;
+    font-weight:500 !important;
+    line-height:1.35 !important;
+    white-space:normal !important;
+  }
+
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button:hover,
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button:focus-visible {
+    background:#f2f4f6 !important;
+  }
+
+  body:has(.svx-shell-frame[data-svx-theme="dark"])
+  .svx-inventory-actions-menu.svx-p04-actions-compact {
+    background:#242424 !important;
+    border-color:#404040 !important;
+    color:#f5f5f5 !important;
+    box-shadow:0 16px 44px rgba(0,0,0,.45) !important;
+  }
+
+  body:has(.svx-shell-frame[data-svx-theme="dark"])
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button {
+    color:#f5f5f5 !important;
+  }
+
+  body:has(.svx-shell-frame[data-svx-theme="dark"])
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button strong {
+    color:#f5f5f5 !important;
+  }
+
+  body:has(.svx-shell-frame[data-svx-theme="dark"])
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button small {
+    color:#b7b7b7 !important;
+  }
+
+  body:has(.svx-shell-frame[data-svx-theme="dark"])
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button svg {
+    color:#d5d5d5 !important;
+  }
+
+  body:has(.svx-shell-frame[data-svx-theme="dark"])
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button:hover,
+  body:has(.svx-shell-frame[data-svx-theme="dark"])
+  .svx-inventory-actions-menu.svx-p04-actions-compact
+  > button:focus-visible {
+    background:#333333 !important;
+  }
+}
+
+/* STORVEX_P04_C2 */
+.svx-inventory-page .svx-p04-heading {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+}
+.svx-inventory-page .svx-p04-eye {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  width:28px;
+  height:28px;
+  padding:0;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:var(--inventory-muted);
+  cursor:pointer;
+}
+.svx-inventory-page .svx-p04-eye:hover {
+  background:rgba(128,128,128,.12);
+  color:var(--inventory-text);
+}
+.svx-inventory-page .svx-p04-eye:focus-visible {
+  outline:2px solid #e4f449;
+  outline-offset:2px;
+}
+.svx-inventory-page .svx-p04-money,
+.svx-inventory-page .svx-p04-profit {
+  white-space:nowrap;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.svx-inventory-page .svx-p04-profit-values {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.svx-inventory-page .svx-p04-profit-values strong {
+  color:var(--inventory-text);
+  font-weight:700;
+}
+.svx-inventory-page .svx-p04-profit-values small {
+  color:var(--inventory-muted);
+  font-size:11px;
+}
+
+
+/* STORVEX_P04_POPUP_DIRECTION */
+.svx-inventory-actions-menu.svx-p04-actions-compact {
+  position:fixed !important;
+  z-index:2147483647 !important;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+
+.svx-inventory-page .svx-p04-eye:disabled {
+  opacity:.48;
+  cursor:not-allowed;
+}
+
+/* STORVEX_P04_ADD_PRODUCT_ONLY */
+.svx-inventory-page .svx-inventory-actions
+button.svx-inventory-button--primary[data-svx-add-product-color="true"] {
+  background: #FF5961 !important;
+  border-color: #FF5961 !important;
+  color: #FFFFFF !important;
+}
+
+.svx-inventory-page .svx-inventory-actions
+button.svx-inventory-button--primary[data-svx-add-product-color="true"]:hover {
+  background: #E64B54 !important;
+  border-color: #E64B54 !important;
+  color: #FFFFFF !important;
+}
+
+button[data-svx-add-product-color="true"] svg {
+  color: inherit !important;
+}
+
+/* STORVEX_P04_NUMBERED_PAGINATION */
+.svx-inventory-page .svx-p04-pagination {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.svx-inventory-page .svx-p04-pagination button {
+  min-width:35px;
+  min-height:35px;
+  padding:7px 11px;
+  border:1px solid #e1e5ea;
+  border-radius:8px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.svx-inventory-page .svx-p04-pagination button.is-active {
+  background:#FF5961;
+  border-color:#FF5961;
+  color:#FFFFFF;
+}
+
+.svx-inventory-page .svx-p04-pagination button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.svx-inventory-page .svx-p04-pagination button:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:2px;
+}
+
+@media (max-width:640px) {
+  .svx-inventory-page .svx-inventory-footer {
+    flex-wrap:wrap;
+    gap:12px;
+  }
+
+  .svx-inventory-page .svx-p04-pagination {
+    width:100%;
+    justify-content:flex-start;
+  }
+}
+
+/* STORVEX_P04D_REFERENCE_FOOTER */
+.svx-inventory-page .svx-inventory-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+
+.svx-inventory-page .svx-p04-pagination {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+}
+
+.svx-inventory-page .svx-p04-rows-label {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  margin-right:18px;
+  white-space:nowrap;
+  font-size:13px;
+}
+
+.svx-inventory-page .svx-p04-rows-label select {
+  min-height:36px;
+  padding:6px 25px 6px 11px;
+  border:1px solid var(--inventory-line-soft,#e1e5ea);
+  border-radius:9px;
+  background:var(--inventory-surface,#fff);
+  color:var(--inventory-text,#17191d);
+  font:inherit;
+  cursor:pointer;
+}
+
+.svx-inventory-page .svx-p04-pagination button.is-active {
+  background:#FF5961;
+  border-color:#FF5961;
+  color:#fff;
+}
+
+.svx-inventory-page .svx-p04-business-notice {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:16px 2px;
+  margin-top:12px;
+  border-top:1px solid var(--inventory-line-soft,#e1e5ea);
+  color:var(--inventory-muted,#64748b);
+  font-size:13px;
+  line-height:1.6;
+}
+
+.svx-inventory-page .svx-p04-business-notice strong {
+  color:var(--inventory-text,#17191d);
+}
+
+@media(max-width:700px) {
+  .svx-inventory-page .svx-inventory-footer {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .svx-inventory-page .svx-p04-pagination {
+    justify-content:flex-start;
+    flex-wrap:wrap;
+  }
+
+  .svx-inventory-page .svx-p04-rows-label {
+    margin-right:8px;
+  }
+}
+
+/* STORVEX_P04_PREMIUM_PAGINATION */
+.svx-inventory-page .svx-inventory-footer {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  flex-wrap:wrap;
+  gap:18px;
+  min-height:76px;
+  padding:17px 20px !important;
+  background:var(--inventory-surface,#fff);
+}
+
+.svx-inventory-page .svx-p04-pagination {
+  display:flex !important;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:8px !important;
+  margin-left:auto;
+}
+
+.svx-inventory-page .svx-p04-rows-label {
+  display:inline-flex;
+  align-items:center;
+  gap:12px !important;
+  margin-right:16px !important;
+  color:var(--inventory-muted,#64748b);
+  font-size:13px;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+.svx-inventory-page .svx-p04-rows-label select {
+  min-width:72px;
+  height:40px;
+  padding:0 12px !important;
+  border:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+  border-radius:11px !important;
+  background:var(--inventory-surface,#fff) !important;
+  color:var(--inventory-text,#17191d) !important;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:none !important;
+}
+
+.svx-inventory-page .svx-p04-pagination button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:40px !important;
+  height:40px !important;
+  min-height:40px !important;
+  padding:0 12px !important;
+  border:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+  border-radius:11px !important;
+  background:var(--inventory-surface,#fff) !important;
+  color:var(--inventory-text,#17191d) !important;
+  font-size:14px !important;
+  font-weight:650 !important;
+  line-height:1;
+  box-shadow:none !important;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+
+.svx-inventory-page .svx-p04-pagination button
+span[aria-hidden="true"] {
+  font-size:23px;
+  line-height:1;
+  transform:translateY(-1px);
+}
+
+.svx-inventory-page .svx-p04-pagination button.is-active {
+  background:#FF5961 !important;
+  border-color:#FF5961 !important;
+  color:#fff !important;
+  font-weight:750 !important;
+}
+
+.svx-inventory-page .svx-p04-pagination button:not(.is-active):not(:disabled):hover {
+  border-color:#FF5961 !important;
+  color:#FF5961 !important;
+}
+
+.svx-inventory-page .svx-p04-pagination button:disabled {
+  opacity:.38;
+  cursor:not-allowed;
+}
+
+.svx-inventory-page .svx-p04-pagination button:focus-visible,
+.svx-inventory-page .svx-p04-rows-label select:focus-visible {
+  outline:2px solid #FF5961 !important;
+  outline-offset:3px;
+}
+
+@media(max-width:767px) {
+  .svx-inventory-page .svx-inventory-footer {
+    flex-direction:column;
+    align-items:stretch !important;
+    gap:15px;
+    padding:17px 15px !important;
+  }
+
+  .svx-inventory-page .svx-p04-pagination {
+    justify-content:flex-start !important;
+    margin-left:0;
+    gap:6px !important;
+  }
+
+  .svx-inventory-page .svx-p04-rows-label {
+    width:100%;
+    justify-content:space-between;
+    margin:0 0 5px !important;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .svx-inventory-page .svx-p04-pagination button {
+    transition:none;
+  }
+}
+
+/* STORVEX_P04D_CUSTOM_ROWS_PICKER */
+.svx-inventory-page .svx-p04-size-picker {
+  position:relative;
+  flex:0 0 auto;
+  margin:0;
+}
+
+.svx-inventory-page .svx-p04-size-picker summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  min-width:78px;
+  height:40px;
+  padding:0 13px;
+  border:1px solid var(--inventory-line-soft,#e1e5ea);
+  border-radius:11px;
+  background:var(--inventory-surface,#fff);
+  color:var(--inventory-text,#17191d);
+  font-size:13px;
+  font-weight:750;
+  cursor:pointer;
+  list-style:none;
+  user-select:none;
+  transition:border-color .15s ease,background-color .15s ease;
+}
+
+.svx-inventory-page .svx-p04-size-picker summary::-webkit-details-marker {
+  display:none;
+}
+
+.svx-inventory-page .svx-p04-size-picker summary::marker {
+  content:"";
+}
+
+.svx-inventory-page .svx-p04-size-picker[open] summary,
+.svx-inventory-page .svx-p04-size-picker summary:hover {
+  border-color:#FF5961;
+}
+
+.svx-inventory-page .svx-p04-size-picker summary:focus-visible {
+  outline:2px solid #FF5961;
+  outline-offset:3px;
+}
+
+.svx-inventory-page .svx-p04-size-chevron {
+  width:8px;
+  height:8px;
+  border-right:1.7px solid currentColor;
+  border-bottom:1.7px solid currentColor;
+  transform:translateY(-2px) rotate(45deg);
+  transition:transform .15s ease;
+}
+
+.svx-inventory-page .svx-p04-size-picker[open]
+.svx-p04-size-chevron {
+  transform:translateY(2px) rotate(225deg);
+}
+
+.svx-inventory-page .svx-p04-size-menu {
+  position:absolute;
+  right:0;
+  bottom:calc(100% + 8px);
+  z-index:100;
+  box-sizing:border-box;
+  width:158px;
+  padding:6px;
+  border:1px solid var(--inventory-line-soft,#e1e5ea);
+  border-radius:13px;
+  background:var(--inventory-surface,#fff);
+  box-shadow:0 10px 28px rgba(0,0,0,.10);
+}
+
+.svx-inventory-page .svx-p04-pagination
+.svx-p04-size-menu button {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  width:100%;
+  min-width:0 !important;
+  height:37px !important;
+  min-height:37px !important;
+  margin:0;
+  padding:0 11px !important;
+  border:0 !important;
+  border-radius:8px !important;
+  background:transparent !important;
+  color:var(--inventory-text,#17191d) !important;
+  font-size:13px !important;
+  font-weight:600 !important;
+  text-align:left;
+  box-shadow:none !important;
+}
+
+.svx-inventory-page .svx-p04-pagination
+.svx-p04-size-menu button:hover {
+  background:rgba(255,89,97,.08) !important;
+  color:#FF5961 !important;
+}
+
+.svx-inventory-page .svx-p04-pagination
+.svx-p04-size-menu button.is-selected {
+  background:rgba(255,89,97,.10) !important;
+  color:#FF5961 !important;
+  font-weight:750 !important;
+}
+
+.svx-inventory-page .svx-p04-size-picker[open] {
+  z-index:101;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .svx-inventory-page .svx-p04-size-picker summary,
+  .svx-inventory-page .svx-p04-size-chevron {
+    transition:none;
+  }
+}
+
+/* STORVEX_P04_MOBILE_PAGINATION_ARROW
+   Mobile icon only; preserve desktop chevron.
+*/
+.svx-inventory-page .svx-p04-rows-arrow {
+  display:none;
+}
+
+@media (max-width:699px) {
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-size-picker summary {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:12px !important;
+    box-sizing:border-box !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-size-picker .svx-p04-size-chevron {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-size-picker .svx-p04-rows-arrow {
+    display:block !important;
+    position:static !important;
+    flex:0 0 16px !important;
+    width:16px !important;
+    height:16px !important;
+    min-width:16px !important;
+    min-height:16px !important;
+    max-width:16px !important;
+    max-height:16px !important;
+    box-sizing:border-box !important;
+    padding:0 !important;
+    margin:0 !important;
+    border:0 !important;
+    overflow:visible !important;
+    transform:none !important;
+    transition:transform .15s ease;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-size-picker[open] .svx-p04-rows-arrow {
+    transform:rotate(180deg) !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-size-picker summary:focus-visible {
+    outline:2px solid #FF5961 !important;
+    outline-offset:2px;
+  }
+}
+
+/* STORVEX_P04D_ROWS_LAYER_FIX */
+
+/* Let the pagination menu extend beyond the table card. */
+.svx-products-workspace
+.svx-inventory-page
+.svx-inventory-table-card {
+  overflow:visible !important;
+}
+
+/* Preserve the table's own horizontal scrolling. */
+.svx-products-workspace
+.svx-inventory-page
+.svx-inventory-table-scroll {
+  position:relative;
+  z-index:0;
+}
+
+/* Keep pagination controls above table content. */
+.svx-products-workspace
+.svx-inventory-page
+.svx-inventory-footer {
+  position:relative;
+  z-index:20;
+  isolation:isolate;
+}
+
+/* Raise the dropdown only while it is open. */
+.svx-products-workspace
+.svx-inventory-page
+.svx-p04-size-picker[open] {
+  position:relative;
+  z-index:30;
+}
+
+.svx-products-workspace
+.svx-inventory-page
+.svx-p04-size-picker[open]
+.svx-p04-size-menu {
+  z-index:31;
+  overflow:hidden;
+}
+
+/* STORVEX_P04_SEARCH_LOCAL_LOADING */
+
+/* Empty-results Add Product button only. */
+.svx-inventory-page .svx-inventory-empty
+button.svx-inventory-button--primary[data-svx-add-product-color="true"] {
+  background:#FF5961 !important;
+  background-image:none !important;
+  border-color:#FF5961 !important;
+  color:#FFFFFF !important;
+  box-shadow:none !important;
+}
+
+.svx-inventory-page .svx-inventory-empty
+button.svx-inventory-button--primary[data-svx-add-product-color="true"]:hover {
+  background:#E64B54 !important;
+  border-color:#E64B54 !important;
+  color:#FFFFFF !important;
+}
+
+.svx-inventory-page .svx-p04-search-loading {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height:180px;
+  padding:32px 20px;
+  color:var(--inventory-muted,#64748b);
+  font-size:14px;
+  font-weight:600;
+}
+
+.svx-inventory-page .svx-p04-search-spinner {
+  width:19px;
+  height:19px;
+  flex-shrink:0;
+  border:2px solid var(--inventory-line-soft,#e1e5ea);
+  border-top-color:#FF5961;
+  border-radius:50%;
+  animation:svx-p04-search-spin .75s linear infinite;
+}
+
+@keyframes svx-p04-search-spin {
+  to {transform:rotate(360deg)}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .svx-inventory-page .svx-p04-search-spinner {
+    animation:none;
+  }
+}
+
+/* STORVEX_P04_NEUTRAL_DARK_ROW_HOVER */
+
+/* Products & Stock: neutral charcoal hover, never navy. */
+@media (hover:hover) {
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace
+  .svx-inventory-page
+  .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row:hover {
+    background:#292929 !important;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace
+  .svx-inventory-page
+  .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row:hover > td {
+    background:#292929 !important;
+  }
+}
+
+/* Retain neutral row feedback when navigating by keyboard. */
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-products-workspace
+.svx-inventory-page
+.svx-inventory-table tbody
+tr.svx-inventory-clickable-row:focus-within {
+  background:#292929 !important;
+}
+
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-products-workspace
+.svx-inventory-page
+.svx-inventory-table tbody
+tr.svx-inventory-clickable-row:focus-within > td {
+  background:#292929 !important;
+}
+
+
+/* STORVEX_P04_RESPONSIVE_FINAL
+   Exact seven-field mobile cards, without changing desktop.
+   Scoped exclusively to Products & Stock.
+*/
+
+@media (max-width:899px) {
+
+  .svx-products-workspace .svx-inventory-page,
+  .svx-products-workspace .svx-inventory-shell {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+  }
+
+  .svx-products-workspace .svx-inventory-table-card {
+    overflow:visible !important;
+    min-width:0;
+    background:transparent;
+    border:0;
+    box-shadow:none;
+  }
+
+  .svx-products-workspace .svx-inventory-table-scroll {
+    display:block !important;
+    overflow:visible !important;
+    width:100%;
+    min-width:0;
+  }
+
+  .svx-products-workspace .svx-inventory-table {
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    border:0 !important;
+    background:transparent !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table thead {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:12px !important;
+    width:100%;
+    min-width:0;
+    background:transparent;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100%;
+    min-width:0 !important;
+    height:auto !important;
+    margin:0 !important;
+    padding:16px !important;
+    border:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    border-radius:14px !important;
+    background:var(--inventory-surface,#fff);
+    box-shadow:none !important;
+    box-sizing:border-box;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td {
+    display:grid !important;
+    grid-template-columns:minmax(90px,.8fr) minmax(0,1fr) !important;
+    gap:12px !important;
+    align-items:center !important;
+    justify-items:stretch !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    height:auto !important;
+    padding:10px 0 !important;
+    border:0 !important;
+    border-bottom:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    background:transparent !important;
+    box-sizing:border-box;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:first-child {
+    display:block !important;
+    padding:0 0 15px !important;
+    margin:0 0 3px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell {
+    display:flex !important;
+    align-items:center !important;
+    gap:12px !important;
+    width:100% !important;
+    min-width:0 !important;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell strong {
+    display:block;
+    overflow-wrap:anywhere;
+    font-size:14px;
+    line-height:1.4;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(n+2):nth-child(-n+6)::before {
+    display:block !important;
+    position:static !important;
+    width:auto !important;
+    content:"" !important;
+    color:var(--inventory-muted,#64748b) !important;
+    font-size:12px !important;
+    font-weight:600 !important;
+    text-align:left !important;
+    white-space:normal;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(2)::before {
+    content:"Category" !important;
+  }
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(3)::before {
+    content:"Cost Price" !important;
+  }
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(4)::before {
+    content:"Selling Price" !important;
+  }
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(5)::before {
+    content:"Stock" !important;
+  }
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(6)::before {
+    content:"Est. Gross Profit" !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(n+2):nth-child(-n+6) {
+    text-align:right !important;
+    justify-items:end !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-profit-values {
+    text-align:right;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:last-child {
+    display:flex !important;
+    justify-content:flex-end !important;
+    padding:12px 0 0 !important;
+    border-bottom:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions {
+    display:flex !important;
+    justify-content:flex-end !important;
+    align-items:center !important;
+    gap:8px !important;
+    width:100%;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-row-action {
+    min-height:38px;
+  }
+
+  .svx-products-workspace .svx-inventory-footer {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:14px !important;
+    margin-top:12px !important;
+    padding:16px !important;
+    border:1px solid var(--inventory-line-soft,#e1e5ea);
+    border-radius:13px;
+    background:var(--inventory-surface,#fff);
+  }
+
+  .svx-products-workspace .svx-p04-pagination {
+    width:100%;
+    margin:0 !important;
+    justify-content:flex-start !important;
+  }
+
+  .svx-products-workspace .svx-p04-business-notice {
+    padding:14px 2px;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row:hover,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row:focus-within {
+    background:#292929 !important;
+  }
+}
+
+@media (min-width:760px) and (max-width:899px) {
+  .svx-products-workspace .svx-inventory-table tbody {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+
+@media (max-width:599px) {
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row {
+    padding:14px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td {
+    grid-template-columns:minmax(95px,1fr) minmax(0,1.15fr) !important;
+    gap:9px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-footer {
+    padding:14px !important;
+  }
+
+  .svx-products-workspace .svx-p04-pagination {
+    gap:6px !important;
+  }
+
+  .svx-products-workspace .svx-p04-rows-label {
+    width:100%;
+    margin:0 0 8px !important;
+    justify-content:space-between;
+  }
+}
+
+/* STORVEX_P04_PREMIUM_MOBILE_CARDS
+   Product cards, tablet grid and mobile privacy controls.
+   Existing desktop table and backend behavior preserved.
+*/
+
+.svx-inventory-page .svx-p04-mobile-privacy {
+  display:none;
+}
+
+@media (max-width:899px) {
+  .svx-products-workspace .svx-inventory-table-card {
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table-scroll,
+  .svx-products-workspace .svx-inventory-table {
+    width:100% !important;
+    min-width:0 !important;
+    overflow:visible !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody {
+    display:grid !important;
+    gap:14px !important;
+    grid-template-columns:1fr !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    gap:0 16px !important;
+    width:100% !important;
+    min-width:0 !important;
+    padding:17px !important;
+    border:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    border-radius:17px !important;
+    background:var(--inventory-surface,#fff) !important;
+    box-shadow:none !important;
+    box-sizing:border-box !important;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    gap:5px !important;
+    width:auto !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    height:auto !important;
+    padding:12px 0 !important;
+    margin:0 !important;
+    border:0 !important;
+    background:transparent !important;
+    box-sizing:border-box !important;
+    text-align:left !important;
+    justify-items:start !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:first-child {
+    grid-column:1/-1 !important;
+    padding:0 0 8px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell {
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    width:100% !important;
+    min-width:0 !important;
+    gap:15px !important;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-thumb {
+    flex:0 0 82px !important;
+    width:82px !important;
+    height:82px !important;
+    border-radius:13px !important;
+    object-fit:contain;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell strong {
+    font-size:15px !important;
+    font-weight:750 !important;
+    line-height:1.35 !important;
+    overflow-wrap:anywhere;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(2) {
+    grid-column:1/-1 !important;
+    padding:0 0 13px 97px !important;
+    margin-top:-8px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(2)::before {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(3),
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(4) {
+    grid-column:auto !important;
+    min-width:0;
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(3)::before {
+    content:"Cost price" !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(4)::before {
+    content:"Selling price" !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(5)::before {
+    content:"Stock" !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(6)::before {
+    content:"Estimated profit / unit" !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(n+3):nth-child(-n+6)::before {
+    display:block !important;
+    position:static !important;
+    width:auto !important;
+    padding:0 !important;
+    margin:0 !important;
+    font-size:11px !important;
+    font-weight:650 !important;
+    line-height:1.35 !important;
+    color:var(--inventory-muted,#64748b) !important;
+    text-align:left !important;
+    white-space:normal !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td.svx-p04-money {
+    font-size:14px !important;
+    font-weight:750 !important;
+    overflow-wrap:anywhere;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(5),
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(6) {
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    padding-top:13px !important;
+    padding-bottom:14px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-profit-values {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:3px;
+    text-align:left !important;
+    max-width:100%;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-profit-values strong {
+    color:#16803d;
+    font-size:15px !important;
+    font-weight:800;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:last-child {
+    grid-column:1/-1 !important;
+    display:block !important;
+    padding:12px 0 0 !important;
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:9px !important;
+    width:100% !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions
+  .svx-p04-row-action {
+    flex:1 1 auto;
+    min-height:43px !important;
+    border-radius:10px !important;
+    font-size:13px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions
+  .svx-p04-row-action.is-restock {
+    background:#e4f449 !important;
+    color:#17191d !important;
+    border-color:#e4f449 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions:has(.is-restock)
+  .svx-p04-row-action:not(.is-restock) {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page .svx-p04-mobile-privacy {
+    display:flex !important;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:0 0 13px;
+  }
+
+  .svx-products-workspace .svx-p04-mobile-privacy button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:36px;
+    padding:7px 11px;
+    border:1px solid var(--inventory-line-soft,#e1e5ea);
+    border-radius:9px;
+    background:var(--inventory-surface,#fff);
+    color:var(--inventory-text,#17191d);
+    font-size:12px;
+    font-weight:650;
+    cursor:pointer;
+  }
+
+  .svx-products-workspace .svx-p04-mobile-privacy button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+  }
+
+  .svx-products-workspace .svx-p04-mobile-privacy button:focus-visible {
+    outline:2px solid #FF5961;
+    outline-offset:2px;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row:hover,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row:focus-within {
+    background:#292929 !important;
+  }
+}
+
+@media (min-width:700px) and (max-width:899px) {
+  .svx-products-workspace .svx-inventory-table tbody {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row {
+    padding:14px !important;
+    gap:0 10px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-thumb {
+    width:66px !important;
+    height:66px !important;
+    flex-basis:66px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(2) {
+    padding-left:81px !important;
+  }
+}
+
+@media (max-width:480px) {
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row {
+    padding:14px !important;
+    gap:0 12px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-thumb {
+    width:74px !important;
+    height:74px !important;
+    flex-basis:74px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(2) {
+    padding-left:89px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td.svx-p04-money {
+    font-size:13px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-profit-values strong {
+    font-size:14px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-footer {
+    border-radius:13px;
+    padding:15px !important;
+  }
+}
+
+/* STORVEX_P04_MOBILE_REFERENCE_CORRECTION
+   Mobile-only layout refinement; desktop remains unchanged.
+*/
+
+@media (max-width:699px) {
+
+  /* STORVEX_P04_KPI_REFERENCE_ROW
+     Mobile-only. Desktop summary remains untouched. */
+
+  /* Keep the approved removal of extra inner padding. */
+  .svx-products-workspace .svx-inventory-page,
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-shell {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    padding-left:0 !important;
+    padding-right:0 !important;
+    box-sizing:border-box !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p02-summary {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:8px !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 0 18px !important;
+  }
+
+  .svx-products-workspace .svx-p02-summary
+  > .svx-inventory-metric {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    min-width:0 !important;
+    min-height:64px !important;
+    height:auto !important;
+    padding:7px 6px !important;
+    margin:0 !important;
+    border:1px solid var(--inventory-line-soft,#e1e5ea);
+    border-radius:14px !important;
+    background:var(--inventory-surface,#fff);
+    box-shadow:none !important;
+    box-sizing:border-box !important;
+  }
+
+  /* Reference: icon LEFT, label and number RIGHT. */
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-metric-left {
+    display:grid !important;
+    grid-template-columns:25px minmax(0,1fr) !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:start !important;
+    gap:5px !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-icon-box {
+    display:grid !important;
+    place-items:center !important;
+    width:25px !important;
+    height:26px !important;
+    min-width:25px !important;
+    flex:0 0 25px !important;
+    border-radius:9px !important;
+  }
+
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-icon-box svg {
+    width:16px !important;
+    height:16px !important;
+  }
+
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-metric-left > .min-w-0 {
+    min-width:0 !important;
+    width:100% !important;
+  }
+
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-metric-label {
+    display:block !important;
+    width:max-content !important;
+    max-width:none !important;
+    margin:0 0 2px !important;
+    font-size:clamp(9px,2.7vw,11px) !important;
+    font-weight:700 !important;
+    line-height:1.2 !important;
+    letter-spacing:-.045em !important;
+    white-space:nowrap !important;
+    overflow-wrap:normal !important;
+    word-break:keep-all !important;
+    hyphens:none !important;
+  }
+
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-metric-value {
+    font-size:clamp(21px,6.3vw,26px) !important;
+    font-weight:800 !important;
+    line-height:1.1 !important;
+    letter-spacing:-.035em !important;
+    white-space:nowrap !important;
+  }
+
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-metric-change,
+  .svx-products-workspace .svx-p02-summary
+  .svx-inventory-sparkline {
+    display:none !important;
+  }
+
+  /* STORVEX_P04_MOBILE_SEARCH_FILTERS */
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-controls {
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 0 18px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-toolbar {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) 44px !important;
+    grid-template-rows:auto auto !important;
+    column-gap:10px !important;
+    row-gap:14px !important;
+    align-items:center !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-search {
+    grid-column:1 !important;
+    grid-row:1 !important;
+    width:100% !important;
+    min-width:0 !important;
+    height:46px !important;
+    margin:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-search input {
+    width:100% !important;
+    min-width:0 !important;
+    height:46px !important;
+    min-height:46px !important;
+    border-radius:12px !important;
+    font-size:13px !important;
+    box-shadow:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-more {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    width:44px !important;
+    min-width:44px !important;
+    margin:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-filter-trigger {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:44px !important;
+    height:46px !important;
+    min-height:46px !important;
+    padding:0 !important;
+    border-radius:12px !important;
+    box-shadow:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-statuses {
+    grid-column:1/-1 !important;
+    grid-row:2 !important;
+    display:grid !important;
+    grid-template-columns:
+      .55fr 1fr 1.08fr 1.38fr !important;
+    align-items:center !important;
+    gap:7px !important;
+    width:100% !important;
+    min-width:0 !important;
+    overflow:visible !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-chip {
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:38px !important;
+    padding:8px 4px !important;
+    border-radius:999px !important;
+    font-size:11px !important;
+    line-height:1.2 !important;
+    font-weight:650 !important;
+    white-space:nowrap !important;
+    box-shadow:none !important;
+    cursor:pointer;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-chip:focus-visible,
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-filter-trigger:focus-visible {
+    outline:2px solid #FF5961 !important;
+    outline-offset:2px;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-page
+  .svx-p03-chip:not(.is-active):hover {
+    background:#292929 !important;
+  }
+
+  /* Give product cards the entire available mobile width. */
+  .svx-products-workspace .svx-inventory-table tbody {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:13px !important;
+    width:100% !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row {
+    position:relative !important;
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    gap:0 13px !important;
+    width:100% !important;
+    min-width:0 !important;
+    padding:14px !important;
+    border-radius:17px !important;
+    box-sizing:border-box !important;
+    isolation:isolate;
+  }
+
+  /* Remove legacy absolute action positioning. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td {
+    position:static !important;
+    float:none !important;
+    transform:none !important;
+    min-width:0 !important;
+    margin:0 !important;
+    background:transparent !important;
+    box-sizing:border-box !important;
+  }
+
+  /* Product image, name and SKU. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:first-child {
+    grid-column:1/-1 !important;
+    display:block !important;
+    padding:0 0 5px !important;
+    border:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell {
+    display:flex !important;
+    align-items:center !important;
+    gap:12px !important;
+    width:100% !important;
+    padding:0 20px 0 0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-thumb {
+    width:76px !important;
+    height:76px !important;
+    flex:0 0 76px !important;
+    border-radius:13px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell strong {
+    font-size:14px !important;
+    line-height:1.35 !important;
+    overflow-wrap:anywhere;
+  }
+
+  /* Category directly beneath the product name. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(2) {
+    grid-column:1/-1 !important;
+    display:flex !important;
+    align-items:center !important;
+    padding:0 0 13px 88px !important;
+    margin:0 !important;
+    border:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(2)::before {
+    display:none !important;
+  }
+
+  /* Paired cost and selling prices. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(3),
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(4) {
+    grid-column:auto !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    gap:6px !important;
+    padding:13px 0 !important;
+    border-top:1px solid var(--inventory-line-soft,#383838) !important;
+    border-bottom:1px solid var(--inventory-line-soft,#383838) !important;
+    font-size:14px !important;
+    text-align:left !important;
+  }
+
+  /* Stock and gross profit on the next row. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(5),
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(6) {
+    grid-column:auto !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    gap:6px !important;
+    padding:13px 0 !important;
+    border:0 !important;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  td:nth-child(n+3):nth-child(-n+6)::before {
+    display:block !important;
+    position:static !important;
+    float:none !important;
+    font-size:11px !important;
+    font-weight:650 !important;
+    color:var(--inventory-muted,#a3a3a3) !important;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-profit-values {
+    align-items:flex-start !important;
+    text-align:left !important;
+  }
+
+  /* Actions belong below the content, never over the title. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:last-child {
+    position:static !important;
+    inset:auto !important;
+    top:auto !important;
+    right:auto !important;
+    bottom:auto !important;
+    left:auto !important;
+    grid-column:1/-1 !important;
+    grid-row:auto !important;
+    display:block !important;
+    width:100% !important;
+    padding:12px 0 0 !important;
+    margin:0 !important;
+    border-top:1px solid var(--inventory-line-soft,#383838) !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions {
+    position:static !important;
+    inset:auto !important;
+    transform:none !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:9px !important;
+    width:100% !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions
+  .svx-p04-row-action {
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    min-height:43px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions
+  .svx-inventory-icon-button--menu {
+    position:static !important;
+    inset:auto !important;
+    transform:none !important;
+    flex:0 0 43px !important;
+    width:43px !important;
+    height:43px !important;
+    margin:0 !important;
+  }
+
+  /* Keep a single primary Restock action for out-of-stock items. */
+  .svx-products-workspace .svx-inventory-row-actions:has(.is-restock)
+  .svx-p04-row-action:not(.is-restock) {
+    display:none !important;
+  }
+}
+
+@media (max-width:390px) {
+
+  .svx-products-workspace .svx-inventory-product-thumb {
+    width:68px !important;
+    height:68px !important;
+    flex-basis:68px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(2) {
+    padding-left:80px !important;
+  }
+}
+
+/* STORVEX_P04_MOBILE_REAL_FIELD_LABELS */
+
+/* Desktop remains exactly as before. */
+.svx-inventory-page .svx-p04-mobile-field-label {
+  display:none;
+}
+
+@media (max-width:699px) {
+
+  /* Use real labels instead of conflicting pseudo-elements. */
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table tbody
+  td:nth-child(n+2):nth-child(-n+6)::before {
+    content:none !important;
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table .svx-p04-mobile-field-label {
+    display:block !important;
+    width:100% !important;
+    margin:0 0 5px !important;
+    color:var(--inventory-muted,#64748b) !important;
+    font-size:12px !important;
+    font-weight:600 !important;
+    line-height:1.35 !important;
+    text-align:left !important;
+    white-space:normal !important;
+  }
+
+  /* Prices: two balanced columns. */
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td.svx-p04-money {
+    display:block !important;
+    min-width:0 !important;
+    padding:13px 0 15px !important;
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    text-align:left !important;
+    font-size:15px !important;
+    font-weight:750 !important;
+    line-height:1.4 !important;
+    overflow-wrap:anywhere;
+  }
+
+  /* Stock occupies the left half of the second information row. */
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(5) {
+    display:flex !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    padding:14px 0 !important;
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+  }
+
+  /* Profit occupies the right half. */
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td.svx-p04-profit {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    min-width:0 !important;
+    gap:4px !important;
+    padding:13px 0 !important;
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table .svx-p04-profit-values {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    gap:6px !important;
+    min-width:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table .svx-p04-profit-values strong {
+    color:#15803d !important;
+    font-size:16px !important;
+    line-height:1.25 !important;
+    font-weight:800 !important;
+    overflow-wrap:anywhere;
+  }
+
+  /* Keep actions below the financial information. */
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:last-child {
+    grid-column:1/-1 !important;
+    position:static !important;
+    padding:12px 0 0 !important;
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-row-actions {
+    position:static !important;
+    width:100% !important;
+    display:flex !important;
+    align-items:center !important;
+    gap:9px !important;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row:hover {
+    background:#292929 !important;
+  }
+}
+
+
+/* STORVEX_MOBILE_CARD_REFERENCE_V6
+   Reference composition. Mobile only. Desktop locked.
+*/
+.svx-inventory-page .svx-p04-mobile-category,
+.svx-inventory-page .svx-p04-mobile-margin-badge {
+  display:none;
+}
+
+@media (max-width:699px) {
+
+  /* Three columns: image | cost | selling. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row {
+    position:relative !important;
+    display:grid !important;
+    grid-template-columns:
+      78px minmax(0,1fr) minmax(0,1fr) !important;
+    column-gap:9px !important;
+    row-gap:0 !important;
+    width:100% !important;
+    min-width:0 !important;
+    padding:13px !important;
+    border:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    border-radius:17px !important;
+    background:var(--inventory-surface,#fff) !important;
+    box-shadow:none !important;
+    box-sizing:border-box !important;
+    overflow:visible !important;
+  }
+
+  /* Title and category occupy the upper-right area. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:first-child {
+    position:relative !important;
+    grid-column:1/-1 !important;
+    display:block !important;
+    min-height:79px !important;
+    height:auto !important;
+    padding:0 17px 8px 0 !important;
+    margin:0 !important;
+    border:0 !important;
+    background:transparent !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell {
+    display:block !important;
+    position:static !important;
+    width:100% !important;
+    min-width:0 !important;
+    padding:0 !important;
+    text-align:left !important;
+  }
+
+  /* Image extends vertically beside the prices. */
+  .svx-products-workspace .svx-inventory-product-thumb {
+    position:absolute !important;
+    top:0 !important;
+    left:0 !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:78px !important;
+    height:145px !important;
+    flex:none !important;
+    border-radius:13px !important;
+    background:var(--inventory-surface,#f7f7f7);
+    overflow:hidden !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-thumb img {
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    object-fit:contain !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell
+  > .min-w-0 {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    width:100% !important;
+    min-width:0 !important;
+    gap:5px !important;
+    padding-left:87px !important;
+    box-sizing:border-box !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell strong {
+    display:block !important;
+    font-size:14px !important;
+    font-weight:800 !important;
+    line-height:1.3 !important;
+    letter-spacing:-.025em !important;
+    overflow-wrap:anywhere;
+    color:var(--inventory-text,#17191d);
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell
+  .svx-p04-sku {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-mobile-category {
+    display:block !important;
+    width:auto !important;
+    max-width:100% !important;
+    padding:0 !important;
+    margin:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    color:var(--inventory-muted,#64748b) !important;
+    font-size:12px !important;
+    font-weight:500 !important;
+    line-height:1.4 !important;
+    overflow-wrap:anywhere;
+  }
+
+  /* Avoid duplicating the category on mobile. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(2) {
+    display:none !important;
+  }
+
+  /* Product detail chevron. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:first-child::after {
+    content:"";
+    position:absolute;
+    right:2px;
+    top:10px;
+    width:8px;
+    height:8px;
+    border-top:2px solid currentColor;
+    border-right:2px solid currentColor;
+    transform:rotate(45deg);
+    opacity:.8;
+    pointer-events:none;
+  }
+
+  /* Prices appear to the right of the image. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td.svx-p04-money {
+    grid-row:2 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    gap:6px !important;
+    min-width:0 !important;
+    min-height:66px !important;
+    height:auto !important;
+    margin:0 !important;
+    padding:8px 0 13px !important;
+    border:0 !important;
+    border-bottom:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    background:transparent !important;
+    color:var(--inventory-text,#17191d) !important;
+    font-size:clamp(11px,3.25vw,14px) !important;
+    font-weight:800 !important;
+    line-height:1.3 !important;
+    text-align:left !important;
+    overflow-wrap:anywhere;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(3) {
+    grid-column:2 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(4) {
+    grid-column:3 !important;
+    padding-left:8px !important;
+    border-left:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-mobile-field-label {
+    display:block !important;
+    width:100% !important;
+    margin:0 !important;
+    color:var(--inventory-muted,#64748b) !important;
+    font-size:11px !important;
+    font-weight:600 !important;
+    line-height:1.3 !important;
+    text-align:left !important;
+  }
+
+  /* Blank image-column space in the price row is intentional. */
+
+  /* Full-width stock / profit row beneath the image. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:nth-child(5) {
+    grid-column:1 / 2 !important;
+    grid-row:3 !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    min-width:0 !important;
+    padding:15px 0 !important;
+    margin:0 !important;
+    border:0 !important;
+    background:transparent !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td.svx-p04-profit {
+    grid-column:2 / 4 !important;
+    grid-row:3 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    min-width:0 !important;
+    gap:5px !important;
+    padding:13px 0 13px 12px !important;
+    margin:0 !important;
+    border:0 !important;
+    border-left:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    background:transparent !important;
+    text-align:left !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-profit-values {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:7px !important;
+    width:100%;
+    min-width:0;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-profit-values strong {
+    color:#16803d !important;
+    font-size:15px !important;
+    font-weight:800 !important;
+    line-height:1.3 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table
+  .svx-p04-profit-values small {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-mobile-margin-badge {
+    display:inline-flex !important;
+    align-items:center;
+    justify-content:center;
+    width:max-content;
+    min-height:25px;
+    padding:4px 9px;
+    border-radius:999px;
+    background:rgba(34,197,94,.12);
+    color:#166534;
+    font-size:11px;
+    font-weight:750;
+    white-space:nowrap;
+  }
+
+  /* Action row, full width and below all information. */
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td:last-child {
+    grid-column:1/-1 !important;
+    grid-row:4 !important;
+    position:static !important;
+    display:block !important;
+    width:100% !important;
+    padding:12px 0 0 !important;
+    margin:0 !important;
+    border:0 !important;
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    background:transparent !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions {
+    position:static !important;
+    display:flex !important;
+    align-items:center !important;
+    gap:9px !important;
+    width:100% !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions
+  .svx-p04-row-action {
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    min-height:44px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions
+  .svx-inventory-icon-button--menu {
+    position:static !important;
+    flex:0 0 43px !important;
+    width:43px !important;
+    height:43px !important;
+  }
+
+  /* Restock gets priority if the actual stock is zero. */
+  .svx-products-workspace .svx-inventory-row-actions:has(.is-restock)
+  .svx-p04-row-action:not(.is-restock) {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-row-actions
+  .svx-p04-row-action.is-restock {
+    background:#e4f449 !important;
+    border-color:#e4f449 !important;
+    color:#17191d !important;
+    font-weight:750 !important;
+  }
+
+  /* Neutral dark theme, without navy. */
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row:hover {
+    background:#292929 !important;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-mobile-margin-badge {
+    background:#173322 !important;
+    color:#86efac !important;
+  }
+}
+
+@media (max-width:360px) {
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row {
+    grid-template-columns:
+      70px minmax(0,1fr) minmax(0,1fr) !important;
+    column-gap:7px !important;
+    padding:11px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-thumb {
+    width:70px !important;
+    height:139px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell
+  > .min-w-0 {
+    padding-left:77px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-product-cell strong {
+    font-size:13px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-table tbody
+  tr.svx-inventory-clickable-row > td.svx-p04-money {
+    font-size:11px !important;
+  }
+}
+
+
+
+/* STORVEX_P04_CONTENT_WIDTH_RESPONSIVE */
+.svx-products-workspace .svx-inventory-page {
+  container-name:svx-products-area;
+  container-type:inline-size;
+}
+
+@container svx-products-area (min-width:696px) and (max-width:960px) {
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-reference-cards {
+    display:grid !important;
+    grid-template-columns:repeat(
+      2,minmax(0,1fr)
+    ) !important;
+    gap:16px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-reference-card {
+    width:100% !important;
+    max-width:none !important;
+    min-width:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p02-summary {
+    grid-template-columns:repeat(
+      3,minmax(0,1fr)
+    ) !important;
+  }
+}
+
+/* STORVEX_P04_APPROVED_MOBILE_CARD
+   Isolated reference composition.
+   Desktop, KPI, search, filters and pagination unchanged.
+*/
+.svx-p04-reference-cards {
+  display:none;
+}
+
+@container svx-products-area (max-width:960px) {
+
+  .svx-products-workspace .svx-inventory-table-scroll {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-p04-reference-cards {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+    width:100%;
+    min-width:0;
+  }
+
+  .svx-products-workspace .svx-p04-reference-card {
+    display:grid !important;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    grid-template-areas:
+      "photo photo identity identity identity identity"
+      "photo photo cost cost selling selling"
+      "stock stock stock profit profit profit"
+      "actions actions actions actions actions actions";
+    grid-template-rows:auto minmax(64px,auto) auto auto;
+    column-gap:7px;
+    row-gap:0;
+    position:relative;
+    isolation:isolate;
+    width:100%;
+    min-width:0;
+    padding:14px;
+    border:1px solid #e2e6ed;
+    border-radius:17px;
+    background:#fff;
+    color:#151923;
+    box-shadow:none;
+    box-sizing:border-box;
+  }
+
+  .svx-products-workspace .svx-p04-reference-card button {
+    font:inherit;
+    color:inherit;
+    cursor:pointer;
+  }
+
+  /* Image: permanently contained inside the upper-left area. */
+  .svx-products-workspace .svx-p04-reference-card
+  .svx-p04-reference-image {
+    grid-area:photo !important;
+    position:relative !important;
+    inset:auto !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    align-self:stretch !important;
+    width:100% !important;
+    height:100% !important;
+    min-height:120px !important;
+    padding:0 !important;
+    margin:0 !important;
+    border:0 !important;
+    border-radius:14px !important;
+    background:#ffffff !important;
+    overflow:hidden !important;
+    contain:layout paint;
+  }
+
+  .svx-products-workspace .svx-p04-reference-card
+  .svx-p04-reference-image .svx-inventory-product-thumb,
+  .svx-products-workspace .svx-p04-reference-card
+  .svx-p04-reference-image > * {
+    position:relative !important;
+    inset:auto !important;
+    transform:none !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    flex:0 0 100% !important;
+    width:100% !important;
+    height:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    max-width:100% !important;
+    max-height:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+  }
+
+  .svx-products-workspace .svx-p04-reference-card
+  .svx-p04-reference-image img {
+    position:static !important;
+    inset:auto !important;
+    transform:none !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    max-width:100% !important;
+    max-height:100% !important;
+    object-fit:contain !important;
+    object-position:center !important;
+    background:#ffffff !important;
+  }
+
+  /* Identity beside image, above the two prices. */
+  .svx-products-workspace .svx-p04-reference-identity {
+    grid-area:identity;
+    display:flex;
+    align-items:flex-start;
+    gap:5px;
+    min-width:0;
+    padding:2px 0 7px;
+  }
+
+  .svx-products-workspace .svx-p04-reference-title {
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+    min-width:0;
+    padding:0;
+    border:0;
+    background:transparent;
+    text-align:left;
+  }
+
+  .svx-products-workspace .svx-p04-reference-title strong {
+    font-size:15px;
+    font-weight:800;
+    line-height:1.3;
+    letter-spacing:-.025em;
+    overflow-wrap:normal;
+    word-break:normal;
+    hyphens:none;
+    text-wrap:balance;
+  }
+
+  .svx-products-workspace .svx-p04-reference-title span {
+    color:#667085;
+    font-size:12px;
+    font-weight:500;
+    line-height:1.35;
+    text-transform:capitalize;
+  }
+
+  .svx-products-workspace .svx-p04-reference-chevron {
+    flex:0 0 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:24px;
+    padding:0;
+    border:0;
+    background:transparent;
+    font-size:26px !important;
+    line-height:1 !important;
+  }
+
+  /* Matching two-column price section. */
+  .svx-products-workspace .svx-p04-reference-field {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    gap:6px;
+    min-width:0;
+    padding:9px 0 11px;
+    border-bottom:1px solid #e4e8ee;
+  }
+
+  .svx-products-workspace .svx-p04-reference-cost {
+    grid-area:cost;
+  }
+
+  .svx-products-workspace .svx-p04-reference-selling {
+    grid-area:selling;
+    padding-left:11px;
+    border-left:1px solid #dce2e9;
+  }
+
+  .svx-products-workspace .svx-p04-reference-field > span,
+  .svx-products-workspace .svx-p04-reference-profit > span {
+    color:#667085;
+    font-size:11.5px;
+    font-weight:600;
+    line-height:1.35;
+  }
+
+  .svx-products-workspace .svx-p04-reference-field strong {
+    color:#151923;
+    font-size:13px;
+    font-weight:800;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+
+  /* Separate stock and profit row. */
+  .svx-products-workspace .svx-p04-reference-stock {
+    grid-area:stock;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    min-width:0;
+    padding:12px 7px 12px 0;
+  }
+
+  .svx-products-workspace .svx-p04-reference-stock
+  .svx-p04-stock-badge {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    max-width:100%;
+    padding:7px 9px !important;
+    border-radius:999px;
+    font-size:11px !important;
+    font-weight:700 !important;
+    line-height:1.2;
+    white-space:normal;
+    text-align:center;
+  }
+
+  .svx-products-workspace .svx-p04-reference-profit {
+    grid-area:profit;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    gap:6px;
+    min-width:0;
+    padding:12px 0 12px 12px;
+    border-left:1px solid #dce2e9;
+  }
+
+  .svx-products-workspace .svx-p04-reference-profit > strong {
+    font-size:13px;
+    line-height:1.3;
+    overflow-wrap:anywhere;
+  }
+
+  .svx-products-workspace .svx-p04-reference-profit-values {
+    display:flex;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    gap:7px;
+    min-width:0;
+  }
+
+  .svx-products-workspace .svx-p04-reference-profit-values strong {
+    color:#16803d;
+    font-size:15px;
+    font-weight:800;
+    line-height:1.25;
+    overflow-wrap:anywhere;
+  }
+
+  .svx-products-workspace .svx-p04-reference-profit-values > span {
+    display:inline-flex;
+    align-items:center;
+    padding:5px 10px;
+    border-radius:999px;
+    background:#e9f8e9;
+    color:#166534;
+    font-size:11px;
+    font-weight:750;
+    white-space:nowrap;
+  }
+
+  /* Contextual actions across the entire bottom. */
+  .svx-products-workspace .svx-p04-reference-actions {
+    grid-area:actions;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+    padding-top:10px;
+    border-top:1px solid #e4e8ee;
+  }
+
+  .svx-products-workspace .svx-p04-reference-edit,
+  .svx-products-workspace .svx-p04-reference-restock {
+    display:inline-flex;
+    flex:1 1 auto;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-width:0;
+    min-height:45px;
+    padding:10px 12px;
+    border:1px solid #e2e6ed;
+    border-radius:11px;
+    background:#fff;
+    font-size:12px !important;
+    font-weight:750 !important;
+  }
+
+  .svx-products-workspace .svx-p04-reference-restock {
+    background:#e4f449 !important;
+    border-color:#e4f449 !important;
+    color:#151923 !important;
+  }
+
+  .svx-products-workspace .svx-p04-reference-more {
+    display:flex;
+    flex:0 0 42px;
+    align-items:center;
+    justify-content:center;
+    width:42px;
+    height:45px;
+    padding:0;
+    border:1px solid #e2e6ed;
+    border-radius:11px;
+    background:#fff;
+  }
+
+  .svx-products-workspace .svx-p04-reference-actions svg {
+    width:16px;
+    height:16px;
+  }
+
+  .svx-products-workspace .svx-p04-reference-card button:focus-visible {
+    outline:2px solid #FF5961;
+    outline-offset:3px;
+  }
+
+  /* Neutral charcoal dark mode. */
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-card {
+    background:#202020;
+    color:#f5f5f5;
+    border-color:#383838;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-image {
+    background:#ffffff !important;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-edit,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-more {
+    background:#262626 !important;
+    border-color:#383838;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-title span,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-field > span,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-profit > span {
+    color:#b5b5b5;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-field strong {
+    color:#f5f5f5;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-field,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-selling,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-profit,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-actions {
+    border-color:#383838;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-reference-profit-values > span {
+    background:#173322;
+    color:#86efac;
+  }
+}
+
+@media (max-width:360px) {
+  .svx-products-workspace .svx-p04-reference-card {
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    column-gap:8px;
+    padding:11px;
+  }
+
+  .svx-products-workspace .svx-p04-reference-card
+  .svx-p04-reference-image {
+    width:100% !important;
+    min-height:122px !important;
+  }
+
+  .svx-products-workspace .svx-p04-reference-title strong {
+    font-size:13px;
+  }
+
+  .svx-products-workspace .svx-p04-reference-field strong {
+    font-size:11.5px;
+  }
+}
+
+/* STORVEX_P04_MOBILE_FOOTER_PREMIUM
+   Mobile pagination and footer only.
+   Desktop and product cards remain unchanged.
+*/
+@media (max-width:699px) {
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-footer {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    gap:12px !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:12px 0 0 !important;
+    padding:15px 14px !important;
+    box-sizing:border-box !important;
+    border:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    border-radius:16px !important;
+    background:var(--inventory-surface,#fff) !important;
+    box-shadow:none !important;
+  }
+
+  /* Product count stays readable, without internal codes. */
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-footer > div:first-child {
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    padding:0 0 12px !important;
+    margin:0 !important;
+    border-bottom:1px solid var(--inventory-line-soft,#e1e5ea);
+    color:var(--inventory-text,#17191d) !important;
+    font-size:12px !important;
+    line-height:1.5 !important;
+    font-weight:650 !important;
+    overflow-wrap:normal;
+    word-break:normal;
+  }
+
+  /* Rows selector left; page navigation right. */
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-pagination {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:6px !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-rows-label {
+    display:flex !important;
+    flex:1 1 auto !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    gap:7px !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:none !important;
+    margin:0 auto 0 0 !important;
+    padding:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-rows-label > span {
+    flex:0 1 auto !important;
+    color:var(--inventory-muted,#64748b) !important;
+    font-size:11px !important;
+    font-weight:600 !important;
+    line-height:1.3 !important;
+    white-space:nowrap !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-size-picker {
+    flex:0 0 auto !important;
+    width:auto !important;
+    margin:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-size-picker summary {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    width:57px !important;
+    min-width:57px !important;
+    height:35px !important;
+    min-height:35px !important;
+    padding:0 10px !important;
+    border:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    border-radius:10px !important;
+    background:var(--inventory-surface,#fff) !important;
+    box-shadow:none !important;
+    box-sizing:border-box !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-size-picker .svx-p04-rows-arrow {
+    flex:0 0 13px !important;
+    width:13px !important;
+    height:13px !important;
+    min-width:13px !important;
+    min-height:13px !important;
+    max-width:13px !important;
+    max-height:13px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-pagination > button {
+    display:inline-flex !important;
+    flex:0 0 35px !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:35px !important;
+    min-width:35px !important;
+    max-width:35px !important;
+    height:35px !important;
+    min-height:35px !important;
+    padding:0 !important;
+    margin:0 !important;
+    border:1px solid var(--inventory-line-soft,#e1e5ea) !important;
+    border-radius:10px !important;
+    box-sizing:border-box !important;
+    box-shadow:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-pagination > button.is-active {
+    background:#FF5961 !important;
+    border-color:#FF5961 !important;
+    color:#fff !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-pagination > button:disabled {
+    opacity:.42 !important;
+  }
+
+  /* Privacy note is separate from the footer card. */
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-business-notice {
+    display:flex !important;
+    align-items:flex-start !important;
+    gap:9px !important;
+    margin:12px 0 0 !important;
+    padding:13px 2px !important;
+    border-top:1px solid var(--inventory-line-soft,#e1e5ea);
+    color:var(--inventory-muted,#64748b);
+    font-size:11px !important;
+    line-height:1.6 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-lock {
+    flex:0 0 auto !important;
+    font-size:13px !important;
+    line-height:1.5 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-business-notice strong {
+    color:var(--inventory-text,#17191d);
+  }
+
+  /* Consistent neutral dark mode, without navy. */
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-footer {
+    background:#202020 !important;
+    border-color:#383838 !important;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-inventory-footer > div:first-child,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-business-notice {
+    border-color:#383838 !important;
+  }
+
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-size-picker summary,
+  .svx-shell-frame[data-svx-theme="dark"]
+  .svx-products-workspace .svx-p04-pagination > button:not(.is-active) {
+    background:#262626 !important;
+    border-color:#404040 !important;
+  }
+}
+
+@media (max-width:340px) {
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-footer {
+    padding:13px 10px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-pagination {
+    gap:4px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-rows-label {
+    gap:5px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-pagination > button {
+    flex-basis:32px !important;
+    width:32px !important;
+    min-width:32px !important;
+  }
+}
+
+/* STORVEX_P04_TABLET_CORRECTION_FINAL */
+
+/* Dedicated product cards replace the cramped old table
+   between 700px and 899px. */
+@media (min-width:700px) and (max-width:1099px) {
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table-scroll {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-reference-cards {
+    display:grid !important;
+    grid-template-columns:repeat(
+      auto-fit,minmax(min(100%,300px),1fr)
+    ) !important;
+    gap:16px !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p02-summary {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:12px !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p02-summary > * {
+    min-width:0 !important;
+  }
+}
+
+/* Product count typography: phone and tablet only. */
+@media (max-width:899px) {
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-footer > div:first-child {
+    font-weight:500 !important;
+    font-size:12px !important;
+    line-height:1.5 !important;
+    letter-spacing:0 !important;
+  }
+}
+
+/* STORVEX_P04_TABLET_TWO_COLUMN_CARDS
+   Two cards only when the available container is wide enough.
+   Desktop at 900px+ remains unchanged.
+*/
+@media (min-width:700px) and (max-width:1099px) {
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-inventory-table-scroll {
+    display:none !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-reference-cards {
+    display:grid !important;
+    grid-template-columns:repeat(
+      auto-fit,
+      minmax(min(100%,340px),1fr)
+    ) !important;
+    gap:16px !important;
+    align-items:stretch;
+    width:100% !important;
+    min-width:0 !important;
+  }
+
+  .svx-products-workspace .svx-inventory-page
+  .svx-p04-reference-card {
+    width:100% !important;
+    max-width:none !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+  }
+}
+
+/* STORVEX_P04_VISIBLE_ACTION_DOTS
+   Product actions only. No changes to menu positioning.
+*/
+
+/* Mobile and tablet card action. */
+.svx-products-workspace .svx-p04-reference-more {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 42px !important;
+  width:42px !important;
+  min-width:42px !important;
+  height:44px !important;
+  min-height:44px !important;
+  padding:0 !important;
+  border:1px solid #cbd2dc !important;
+  border-radius:11px !important;
+  background:#f3f5f7 !important;
+  color:#17202d !important;
+  opacity:1 !important;
+  cursor:pointer !important;
+}
+
+/* Desktop table action. */
+.svx-products-workspace
+.svx-inventory-icon-button--menu {
+  border:1px solid #cbd2dc !important;
+  background:#f3f5f7 !important;
+  color:#17202d !important;
+  opacity:1 !important;
+  cursor:pointer !important;
+}
+
+/* Make the three-dot symbol strong and legible. */
+.svx-products-workspace .svx-p04-reference-more svg,
+.svx-products-workspace
+.svx-inventory-icon-button--menu svg {
+  display:block !important;
+  width:20px !important;
+  height:20px !important;
+  flex:0 0 20px !important;
+  color:inherit !important;
+  stroke:currentColor !important;
+  stroke-width:2.8px !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+
+/* Interaction states. */
+.svx-products-workspace .svx-p04-reference-more:hover,
+.svx-products-workspace
+.svx-inventory-icon-button--menu:hover,
+.svx-products-workspace .svx-p04-reference-more[aria-expanded="true"],
+.svx-products-workspace
+.svx-inventory-icon-button--menu[aria-expanded="true"] {
+  background:#e7ebf0 !important;
+  border-color:#8894a5 !important;
+  color:#111827 !important;
+}
+
+.svx-products-workspace .svx-p04-reference-more:focus-visible,
+.svx-products-workspace
+.svx-inventory-icon-button--menu:focus-visible {
+  outline:2px solid #FF5961 !important;
+  outline-offset:2px !important;
+}
+
+/* Neutral charcoal dark mode. */
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-products-workspace .svx-p04-reference-more,
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-products-workspace .svx-inventory-icon-button--menu {
+  background:#303030 !important;
+  border-color:#5b5b5b !important;
+  color:#f5f5f5 !important;
+  opacity:1 !important;
+}
+
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-products-workspace .svx-p04-reference-more:hover,
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-products-workspace .svx-inventory-icon-button--menu:hover,
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-products-workspace .svx-p04-reference-more[aria-expanded="true"],
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-products-workspace
+.svx-inventory-icon-button--menu[aria-expanded="true"] {
+  background:#404040 !important;
+  border-color:#858585 !important;
+  color:#ffffff !important;
+}
+
+
+/* STORVEX_PRODUCTS_REFINEMENT_20261123_V1
+   Scoped product imagery, stock alerts and product-table skeletons.
+   No changes to API, money, product counts, or Marketplace controls. */
+.svx-products-workspace .svx-inventory-product-thumb img,
+.svx-products-workspace .svx-p04-reference-image img,
+.svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-thumb img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+.svx-products-workspace .svx-inventory-product-thumb,
+.svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-thumb {
+  background: #fff;
+  padding: 2px;
+  overflow: hidden;
+}
+/* Low stock: concise, scan-friendly, full product image, actionable row. */
+.svx-inventory-page .svx-inventory-panel--alerts {
+  padding: 20px 22px;
+  min-height: 0;
+  border: 1px solid var(--inventory-line);
+  border-radius: 18px;
+  background: var(--inventory-surface);
+  box-shadow: none;
+}
+.svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-panel-header {
+  margin-bottom: 14px;
+  align-items: center;
+}
+.svx-inventory-page .svx-p06-alert-heading { min-width: 0; }
+.svx-inventory-page .svx-p06-alert-heading h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+.svx-inventory-page .svx-p06-alert-heading p {
+  margin-top: 3px;
+  color: var(--inventory-muted);
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+.svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-list { gap: 0; }
+.svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-alert-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 68px;
+  padding: 9px 5px;
+  border-top: 1px solid var(--inventory-line-soft);
+  border-radius: 0;
+  background: transparent;
+}
+.svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-alert-row:first-child { border-top: 0; }
+.svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-thumb {
+  width: 52px; height: 52px; border-radius: 10px; flex-shrink: 0;
+}
+.svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-name {
+  font-size: 13px; line-height: 1.4; font-weight: 700;
+  overflow: visible; white-space: normal; overflow-wrap: anywhere;
+}
+.svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-meta {
+  font-size: 12px; line-height: 1.4; font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.svx-inventory-page .svx-inventory-alert-row :is(.svx-inventory-warning-text,.svx-inventory-danger-text) {
+  font-size: 12px; font-weight: 750; text-align: right;
+}
+.svx-inventory-page .svx-inventory-alert-row:focus-visible {
+  outline: 2px solid #ff5961; outline-offset: 2px;
+}
+@media (hover:hover) {
+  .svx-inventory-page .svx-inventory-alert-row:hover {
+    background: var(--inventory-soft);
+  }
+}
+/* Product loading always uses structural skeletons, never a spinner or loading sentence. */
+.svx-inventory-page .svx-p06-products-skeleton { padding: 4px 16px; }
+.svx-inventory-page .svx-p06-products-skeleton-row {
+  display: flex; align-items: center; gap: 14px; padding: 12px 0;
+  border-bottom: 1px solid var(--inventory-line-soft);
+}
+.svx-inventory-page .svx-p06-products-skeleton-row:last-child { border-bottom: 0; }
+.svx-inventory-page .svx-p06-products-skeleton-photo {
+  width: 46px; height: 46px; flex: 0 0 46px; border-radius: 9px;
+}
+.svx-inventory-page .svx-p06-products-skeleton-copy { min-width: 0; flex: 1; display: grid; gap: 10px; }
+.svx-inventory-page .svx-p06-products-skeleton-title { width: min(76%, 310px); height: 12px; }
+.svx-inventory-page .svx-p06-products-skeleton-meta { width: min(52%, 190px); height: 10px; }
+.svx-inventory-page .svx-p06-products-skeleton-stock { width: 84px; height: 26px; border-radius: 13px; }
+/* Neutral charcoal for the Products surface; keep approved lime and coral accents. */
+:root[data-theme="dark"] .svx-products-workspace .svx-inventory-page,
+.svx-shell-frame[data-svx-theme="dark"] .svx-products-workspace .svx-inventory-page {
+  --inventory-surface: #202020;
+  --inventory-soft: #262626;
+  --inventory-line: #383838;
+  --inventory-line-soft: #333333;
+  --inventory-text: #f5f5f5;
+  --inventory-muted: #b5b5b5;
+}
+@media (max-width: 699px) {
+  .svx-inventory-page .svx-inventory-panel--alerts {
+    padding: 14px 12px; border-radius: 15px;
+  }
+  .svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-panel-header {
+    gap: 9px; margin-bottom: 8px; align-items: flex-start;
+  }
+  .svx-inventory-page .svx-p06-alert-heading h2 { font-size: 16px; }
+  .svx-inventory-page .svx-inventory-link-button { font-size: 12px; white-space: nowrap; }
+  .svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-alert-row {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    min-height: 64px; gap: 9px; padding-inline: 0;
+  }
+  .svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-thumb {
+    width: 46px; height: 46px;
+  }
+  .svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-name { font-size: 12px; }
+  .svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-meta { font-size: 11px; }
+  .svx-inventory-page .svx-inventory-alert-row :is(.svx-inventory-warning-text,.svx-inventory-danger-text) {
+    font-size: 11px;
+  }
+  .svx-inventory-page .svx-p06-products-skeleton-stock { width: 54px; }
+}
+
+
+/* STORVEX_PRODUCTS_LOW_STOCK_INDEPENDENT_V2
+   Responsive dashboard alert preview. No finance or publication changes. */
+.svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-panel-header {
+  gap: 12px;
+}
+.svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-link-button {
+  color: var(--inventory-text);
+  border: 1px solid var(--inventory-line);
+  border-radius: 9px;
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  background: transparent;
+  text-align: center;
+}
+.svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-link-button:hover {
+  border-color: #ff5961;
+}
+.svx-inventory-page .svx-inventory-alert-row {
+  min-width: 0;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+}
+.svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-name {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.svx-inventory-page .svx-inventory-alert-row :is(.svx-inventory-danger-text, .svx-inventory-warning-text) {
+  white-space: nowrap;
+  margin-left: 6px;
+}
+@media (max-width: 680px) {
+  .svx-inventory-page .svx-inventory-panel--alerts { padding: 14px 12px; border-radius: 14px; }
+  .svx-inventory-page .svx-inventory-panel--alerts .svx-inventory-panel-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .svx-inventory-page .svx-p06-alert-heading h2 { font-size: 16px; }
+  .svx-inventory-page .svx-inventory-alert-row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 11px 0;
+    min-height: 60px;
+  }
+  .svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-thumb { width: 44px; height: 44px; }
+  .svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-name { font-size: 12px; }
+  .svx-inventory-page .svx-inventory-alert-row .svx-inventory-product-meta { font-size: 11px; }
+  .svx-inventory-page .svx-inventory-alert-row :is(.svx-inventory-danger-text, .svx-inventory-warning-text) { font-size: 11px; }
+}
+@media (max-width: 350px) {
+  .svx-inventory-page .svx-inventory-alert-row { grid-template-columns: 40px minmax(0,1fr); }
+  .svx-inventory-page .svx-inventory-alert-row :is(.svx-inventory-danger-text, .svx-inventory-warning-text) { grid-column: 2; text-align: left; margin: -4px 0 0; }
+}
+
+/* STORVEX_PRODUCTS_ACTION_MENU_POLISH_20261124_V1
+   Fixed body portal above the listing, footer and other non-modal surfaces.
+   Only the three-dot product menu is affected; no layout/stock changes. */
+body > .svx-inventory-actions-menu.svx-p04-actions-compact {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  isolation: isolate;
+  box-sizing: border-box !important;
+  width: min(272px, calc(100vw - 24px)) !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100dvh - 16px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  padding: 5px !important;
+  border: 1px solid #e3e6eb !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: #18212c !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.14) !important;
+}
+body > .svx-inventory-actions-menu.svx-p04-actions-compact > button {
+  display: grid !important;
+  grid-template-columns: 20px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 11px !important;
+  width: 100% !important;
+  min-height: 49px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: inherit !important;
+  text-align: left !important;
+}
+body > .svx-inventory-actions-menu.svx-p04-actions-compact > button > svg {
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  color: #687381 !important;
+  opacity: 1 !important;
+}
+body > .svx-inventory-actions-menu.svx-p04-actions-compact > button > span {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+}
+body > .svx-inventory-actions-menu.svx-p04-actions-compact > button strong {
+  display: block !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: #17212c !important;
+}
+body > .svx-inventory-actions-menu.svx-p04-actions-compact > button small {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: #667085 !important;
+}
+body > .svx-inventory-actions-menu.svx-p04-actions-compact > button:hover,
+body > .svx-inventory-actions-menu.svx-p04-actions-compact > button:focus-visible {
+  background: #f2f4f6 !important;
+}
+body > .svx-inventory-actions-menu.svx-p04-actions-compact > button:focus-visible {
+  outline: 2px solid #ff5961 !important;
+  outline-offset: -2px !important;
+}
+body:has(.svx-shell-frame[data-svx-theme="dark"]) > .svx-inventory-actions-menu.svx-p04-actions-compact,
+:root[data-theme="dark"] body > .svx-inventory-actions-menu.svx-p04-actions-compact {
+  background: #242424 !important;
+  border-color: #424242 !important;
+  color: #f5f5f5 !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,.38) !important;
+}
+body:has(.svx-shell-frame[data-svx-theme="dark"]) > .svx-inventory-actions-menu.svx-p04-actions-compact > button strong,
+:root[data-theme="dark"] body > .svx-inventory-actions-menu.svx-p04-actions-compact > button strong {
+  color: #f5f5f5 !important;
+}
+body:has(.svx-shell-frame[data-svx-theme="dark"]) > .svx-inventory-actions-menu.svx-p04-actions-compact > button small,
+:root[data-theme="dark"] body > .svx-inventory-actions-menu.svx-p04-actions-compact > button small {
+  color: #b4b4b4 !important;
+}
+body:has(.svx-shell-frame[data-svx-theme="dark"]) > .svx-inventory-actions-menu.svx-p04-actions-compact > button > svg,
+:root[data-theme="dark"] body > .svx-inventory-actions-menu.svx-p04-actions-compact > button > svg {
+  color: #d2d2d2 !important;
+}
+body:has(.svx-shell-frame[data-svx-theme="dark"]) > .svx-inventory-actions-menu.svx-p04-actions-compact > button:is(:hover,:focus-visible),
+:root[data-theme="dark"] body > .svx-inventory-actions-menu.svx-p04-actions-compact > button:is(:hover,:focus-visible) {
+  background: #333 !important;
+}
+
+/* STORVEX LISTING UPDATE STOCK DRAWER V2 — scoped to the Products listing portal. */
+.svx-inventory-stock-drawer-layer {
+  --drawer-surface: #ffffff;
+  --drawer-soft: #f6f7f8;
+  --drawer-text: #17191c;
+  --drawer-muted: #647084;
+  --drawer-line: #e0e5ec;
+  --drawer-blue: #ff5961;
+  --drawer-blue-soft: #fff0f1;
+  --drawer-green: #079c56;
+  --drawer-red: #e23e47;
+}
+:root[data-theme="dark"] .svx-inventory-stock-drawer-layer,
+html.dark .svx-inventory-stock-drawer-layer,
+body[data-theme="dark"] .svx-inventory-stock-drawer-layer {
+  --drawer-surface: #202020;
+  --drawer-soft: #282828;
+  --drawer-text: #f4f4f4;
+  --drawer-muted: #b3b3b3;
+  --drawer-line: #3c3c3c;
+  --drawer-blue: #ff5961;
+  --drawer-blue-soft: #382628;
+  --drawer-green: #54cc83;
+  --drawer-red: #ff737a;
+  color-scheme: dark;
+}
+.svx-inventory-stock-backdrop {
+  background: rgba(0,0,0,.48) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.svx-inventory-stock-drawer {
+  width: min(430px,calc(100vw - 32px)) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.16) !important;
+}
+.svx-inventory-stock-head span { letter-spacing: .09em !important; }
+.svx-inventory-stock-head h2 { font-size: 27px !important; letter-spacing: -.035em !important; line-height: 1.12 !important; }
+.svx-inventory-stock-head p { font-size: 12px !important; font-weight: 650 !important; }
+.svx-inventory-stock-current, .svx-inventory-stock-mode,
+.svx-inventory-stock-note, .svx-inventory-stock-form-grid .input-premium,
+.svx-inventory-stock-textarea, .svx-inventory-stock-cancel { border-radius: 12px !important; }
+.svx-inventory-stock-mode { min-height: 70px !important; }
+.svx-inventory-stock-mode:hover:not(:disabled) {
+  transform: none !important;
+  border-color: var(--drawer-blue) !important;
+}
+.svx-inventory-stock-mode.is-active {
+  background: var(--drawer-blue-soft) !important;
+  border-color: var(--drawer-blue) !important;
+  color: var(--drawer-text) !important;
+  box-shadow: inset 0 0 0 1px var(--drawer-blue) !important;
+}
+.svx-inventory-stock-mode.is-active strong { color: var(--drawer-blue) !important; }
+.svx-inventory-stock-close:hover {
+  transform: none !important;
+  border-color: var(--drawer-blue) !important;
+}
+.svx-inventory-stock-form-grid .input-premium:focus,
+.svx-inventory-stock-textarea:focus {
+  border-color: var(--drawer-blue) !important;
+  box-shadow: 0 0 0 3px rgba(255,89,97,.17) !important;
+}
+.svx-inventory-stock-form-grid .block > span {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 700 !important;
+}
+.svx-inventory-stock-actions .svx-inventory-button--primary {
+  background: var(--drawer-blue) !important;
+  border-color: var(--drawer-blue) !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+.svx-inventory-stock-actions .svx-inventory-button--primary:hover:not(:disabled) {
+  background: #f04751 !important;
+  border-color: #f04751 !important;
+}
+.svx-inventory-stock-drawer :is(button,input,select,textarea):focus-visible {
+  outline: 2px solid var(--drawer-blue) !important;
+  outline-offset: 2px !important;
+}
+@media (max-width:559px) {
+  .svx-inventory-stock-drawer { width: 100% !important; border-radius: 0 !important; box-shadow: none !important; }
+}
+
+/* STORVEX APPROVED UPDATE STOCK DRAWER V3 — Listing drawer only */
+.svx-inventory-stock-drawer-layer {
+  --drawer-surface: #fff; --drawer-soft: #f7f8fa; --drawer-text: #17191e;
+  --drawer-muted: #657085; --drawer-line: #e2e6ed;
+  --drawer-blue: #ff5961; --drawer-blue-soft: #fff2f3;
+  --svx-stock-lime: #e4f449; --svx-stock-lime-soft: #f8fbe8;
+  --drawer-heading-font: "Plus Jakarta Sans", system-ui, sans-serif;
+  --drawer-body-font: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+:root[data-theme="dark"] .svx-inventory-stock-drawer-layer,
+html.dark .svx-inventory-stock-drawer-layer,
+body[data-theme="dark"] .svx-inventory-stock-drawer-layer,
+[data-theme="dark"] .svx-inventory-stock-drawer-layer {
+  --drawer-surface: #202020; --drawer-soft: #2a2a2a;
+  --drawer-text: #f5f5f5; --drawer-muted: #b7b7b7;
+  --drawer-line: #444; --drawer-blue: #ff5961; --drawer-blue-soft: #3b292b;
+  --svx-stock-lime-soft: #30351d; color-scheme: dark;
+}
+.svx-inventory-stock-backdrop { background: rgba(12,14,19,.48) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.svx-inventory-stock-drawer {
+  width: min(560px,calc(100vw - 36px)) !important;
+  padding: 25px 27px 26px !important;
+  border-radius: 24px !important;
+  box-shadow: 0 16px 45px rgba(0,0,0,.18) !important;
+  background: var(--drawer-surface) !important;
+  border: 1px solid var(--drawer-line) !important;
+}
+.svx-inventory-stock-head {
+  display: grid !important; grid-template-columns: 76px minmax(0,1fr) 42px !important;
+  gap: 15px !important; align-items: center !important; margin-bottom: 18px !important;
+  padding: 0 !important; border: 0 !important;
+}
+.svx-inventory-stock-product-image {
+  width: 76px !important; height: 76px !important; border: 1px solid var(--drawer-line) !important;
+  border-radius: 15px !important; background: var(--drawer-soft) !important;
+  display: grid !important; place-items: center !important; overflow: hidden !important;
+  color: var(--drawer-muted) !important; font-size: 24px !important; font-weight: 800 !important;
+}
+.svx-inventory-stock-product-image img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+.svx-inventory-stock-head > div:nth-child(2) { min-width: 0 !important; }
+.svx-inventory-stock-head span:not(.svx-inventory-stock-product-image span) {
+  background: var(--svx-stock-lime-soft) !important; color: var(--drawer-text) !important;
+  letter-spacing: .04em !important; font-size: 10px !important; font-weight: 750 !important;
+  border-radius: 999px !important;
+}
+.svx-inventory-stock-head h2 { font-size: 28px !important; line-height: 1.12 !important; letter-spacing: -.045em !important; margin-top: 8px !important; }
+.svx-inventory-stock-head p { color: var(--drawer-muted) !important; font-weight: 600 !important; font-size: 13px !important; margin-top: 4px !important; }
+.svx-inventory-stock-close { align-self: start !important; border-radius: 12px !important; }
+.svx-inventory-stock-close:hover { border-color: var(--drawer-blue) !important; color: var(--drawer-blue) !important; transform: none !important; }
+.svx-inventory-stock-current {
+  background: var(--drawer-soft) !important; border: 1px solid var(--drawer-line) !important;
+  border-radius: 15px !important; padding: 17px 19px !important; margin-bottom: 20px !important;
+  grid-template-columns: minmax(0,1fr) 24px minmax(0,1fr) !important;
+}
+.svx-inventory-stock-current strong { font-size: 29px !important; }
+.svx-inventory-stock-current div:last-child strong { color: var(--drawer-text) !important; }
+.svx-inventory-stock-movement-heading {
+  margin: 0 0 11px !important; color: var(--drawer-text) !important;
+  font-family: var(--drawer-heading-font) !important; font-size: 15px !important;
+  font-weight: 800 !important; line-height: 1.3 !important;
+}
+.svx-inventory-stock-mode-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 10px !important; margin-bottom: 13px !important; }
+.svx-inventory-stock-mode {
+  min-height: 116px !important; padding: 15px 13px !important;
+  background: var(--drawer-surface) !important; border: 1px solid var(--drawer-line) !important;
+  border-radius: 15px !important; color: var(--drawer-text) !important;
+  transform: none !important;
+}
+.svx-inventory-stock-mode::before {
+  content: '+'; display: grid; place-items: center; width: 27px; height: 27px;
+  border-radius: 50%; border: 1.5px solid currentColor; margin-bottom: 10px;
+  font-size: 18px; font-weight: 500; line-height: 1;
+}
+.svx-inventory-stock-mode:nth-child(2)::before { content: '−'; }
+.svx-inventory-stock-mode:nth-child(3)::before { content: '↔'; }
+.svx-inventory-stock-mode.is-active {
+  border-color: #b5ca17 !important; background: var(--svx-stock-lime-soft) !important;
+  box-shadow: inset 0 0 0 1px #b5ca17 !important; color: var(--drawer-text) !important;
+}
+.svx-inventory-stock-mode.is-active::before { color: #657800; border-color: #b5ca17; }
+.svx-inventory-stock-mode.is-active strong { color: var(--drawer-text) !important; }
+.svx-inventory-stock-mode strong { font-size: 14px !important; font-weight: 800 !important; line-height: 1.2 !important; }
+.svx-inventory-stock-mode span { font-size: 11px !important; font-weight: 500 !important; color: var(--drawer-muted) !important; opacity: 1 !important; line-height: 1.3 !important; }
+.svx-inventory-stock-mode:hover:not(:disabled) { border-color: #b5ca17 !important; transform: none !important; }
+.svx-inventory-stock-note {
+  background: var(--svx-stock-lime-soft) !important; border-color: var(--drawer-line) !important;
+  border-radius: 13px !important; color: var(--drawer-text) !important;
+  padding: 12px 14px !important; font-weight: 550 !important;
+  line-height: 1.45 !important; margin-bottom: 17px !important;
+}
+.svx-inventory-stock-note svg { color: #99b300 !important; }
+.svx-inventory-stock-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 16px 13px !important; }
+.svx-inventory-stock-form-grid .block { min-width: 0 !important; }
+.svx-inventory-stock-form-grid .block > span {
+  font-size: 12px !important; text-transform: none !important;
+  letter-spacing: 0 !important; color: var(--drawer-text) !important; font-weight: 750 !important;
+}
+.svx-inventory-stock-form-grid .block:has(textarea) { grid-column: 1 / -1 !important; }
+.svx-inventory-stock-form-grid .input-premium,
+.svx-inventory-stock-textarea {
+  background: var(--drawer-surface) !important; border: 1px solid var(--drawer-line) !important;
+  border-radius: 12px !important; color: var(--drawer-text) !important;
+  font-size: 14px !important; font-weight: 650 !important; box-shadow: none !important;
+}
+.svx-inventory-stock-form-grid .input-premium { height: 48px !important; min-height: 48px !important; }
+.svx-inventory-stock-textarea { min-height: 96px !important; padding: 13px !important; font-weight: 500 !important; }
+.svx-inventory-stock-form-grid .input-premium:focus,
+.svx-inventory-stock-textarea:focus { border-color: #a6bc14 !important; box-shadow: 0 0 0 3px rgba(228,244,73,.24) !important; }
+.svx-inventory-stock-actions {
+  display: grid !important; grid-template-columns: minmax(0, .75fr) minmax(0,1.25fr) !important;
+  gap: 12px !important; margin-top: 22px !important; padding: 0 !important; border: 0 !important;
+  position: static !important;
+}
+.svx-inventory-stock-actions .svx-inventory-button--primary {
+  min-height: 50px !important; background: #ff5961 !important;
+  border: 1px solid #ff5961 !important; color: #fff !important;
+  border-radius: 12px !important; box-shadow: none !important;
+}
+.svx-inventory-stock-actions .svx-inventory-button--primary:hover:not(:disabled) { background: #ef4853 !important; border-color: #ef4853 !important; }
+.svx-inventory-stock-cancel {
+  min-height: 50px !important; background: var(--drawer-surface) !important;
+  border: 1px solid var(--drawer-line) !important; color: var(--drawer-text) !important;
+  border-radius: 12px !important;
+}
+.svx-inventory-stock-drawer :is(button,input,select,textarea):focus-visible { outline: 2px solid #a6bc14 !important; outline-offset: 2px !important; }
+@media (max-width: 559px) {
+  .svx-inventory-stock-drawer {
+    width: 100% !important; max-width: 100% !important;
+    border-radius: 0 !important; height: 100dvh !important; max-height: 100dvh !important;
+    padding: max(18px,env(safe-area-inset-top)) 17px max(22px,env(safe-area-inset-bottom)) !important;
+  }
+  .svx-inventory-stock-head { grid-template-columns: 56px minmax(0,1fr) 38px !important; gap: 10px !important; }
+  .svx-inventory-stock-product-image { width: 56px !important; height: 56px !important; }
+  .svx-inventory-stock-head h2 { font-size: 24px !important; }
+  .svx-inventory-stock-mode-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 6px !important; }
+  .svx-inventory-stock-mode { min-height: 108px !important; padding: 10px 8px !important; }
+  .svx-inventory-stock-mode strong { font-size: 12px !important; }
+  .svx-inventory-stock-mode span { font-size: 10px !important; }
+  .svx-inventory-stock-form-grid { grid-template-columns: 1fr !important; }
+  .svx-inventory-stock-actions { grid-template-columns: 1fr 1.35fr !important; }
+}
+@media (max-width: 360px) {
+  .svx-inventory-stock-mode-grid { grid-template-columns: 1fr !important; }
+  .svx-inventory-stock-mode { min-height: 70px !important; }
+  .svx-inventory-stock-form-grid { grid-template-columns: 1fr !important; }
+}
+
+/* STORVEX LISTING STOCK DRAWER V4 — polished reasons + reduced-motion transitions */
+.svx-inventory-stock-drawer-layer:not(.is-closing) .svx-inventory-stock-drawer {
+  animation: svx-stock-enter .27s cubic-bezier(.2,.8,.2,1) both;
+}
+.svx-inventory-stock-drawer-layer.is-closing .svx-inventory-stock-drawer {
+  animation: svx-stock-exit .23s cubic-bezier(.4,0,1,1) both;
+  pointer-events: none;
+}
+.svx-inventory-stock-drawer-layer:not(.is-closing) .svx-inventory-stock-backdrop { animation: svx-stock-backdrop-in .27s ease-out both; }
+.svx-inventory-stock-drawer-layer.is-closing .svx-inventory-stock-backdrop { animation: svx-stock-backdrop-out .23s ease-in both; pointer-events: none; }
+@keyframes svx-stock-enter { from { opacity: .45; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes svx-stock-exit { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(28px); } }
+@keyframes svx-stock-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes svx-stock-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+.svx-inventory-stock-reason-field { position: relative; min-width: 0; align-self: start; }
+.svx-inventory-stock-reason-label { display: block; margin-bottom: 7px; color: var(--drawer-text); font-weight: 750; font-size: 12px; }
+.svx-inventory-stock-reason-label > span { color: #ff5961; }
+.svx-inventory-stock-reason-trigger {
+  width: 100%; min-height: 48px; padding: 10px 13px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; text-align: left; border-radius: 12px;
+  background: var(--drawer-surface); border: 1px solid var(--drawer-line);
+  color: var(--drawer-text); font-size: 14px; font-weight: 650; cursor: pointer;
+}
+.svx-inventory-stock-reason-trigger:hover { border-color: #a6bc14; }
+.svx-inventory-stock-reason-trigger:focus-visible { outline: 2px solid #a6bc14; outline-offset: 2px; }
+.svx-inventory-stock-reason-chevron { display: inline-block; font-size: 21px; line-height: 1; transition: transform .2s ease; }
+.svx-inventory-stock-reason-trigger[aria-expanded="true"] .svx-inventory-stock-reason-chevron { transform: rotate(180deg); }
+.svx-inventory-stock-reason-options {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 30;
+  padding: 6px; max-height: min(260px, 38dvh); overflow-y: auto;
+  background: var(--drawer-surface); color: var(--drawer-text); border: 1px solid var(--drawer-line);
+  border-radius: 13px; box-shadow: 0 12px 32px rgba(0,0,0,.15);
+  animation: svx-stock-options-in .15s ease-out both;
+}
+@keyframes svx-stock-options-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.svx-inventory-stock-reason-option {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
+  border: 0; border-radius: 8px; background: transparent; text-align: left;
+  color: var(--drawer-text); padding: 11px 12px; cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.svx-inventory-stock-reason-option:hover, .svx-inventory-stock-reason-option.is-highlighted { background: var(--svx-stock-lime-soft); }
+.svx-inventory-stock-reason-option.is-selected { font-weight: 800; }
+.svx-inventory-stock-reason-option.is-selected > span:last-child { color: #8b9d00; }
+@media (max-width: 559px) {
+  @keyframes svx-stock-enter { from { opacity: .5; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes svx-stock-exit { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(25px); } }
+  .svx-inventory-stock-reason-trigger { min-height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svx-inventory-stock-drawer-layer .svx-inventory-stock-drawer,
+  .svx-inventory-stock-drawer-layer .svx-inventory-stock-backdrop,
+  .svx-inventory-stock-reason-options { animation-duration: .01ms !important; }
+  .svx-inventory-stock-reason-chevron { transition: none; }
+}
+
+
+/* STORVEX_STOCK_CARDS_FULL_WIDTH_V2 */
+
+.svx-inventory-stock-mode-grid,
+[class] .svx-inventory-stock-mode-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-width: none !important;
+  gap: 10px !important;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+.svx-inventory-stock-mode-grid > button {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  grid-column: auto !important;
+  min-height: 104px;
+  padding: 14px;
+  box-sizing: border-box;
+}

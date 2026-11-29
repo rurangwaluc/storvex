@@ -51,8 +51,19 @@ import {
 import "../public/LandingPage.css";
 import "./MarketplacePublic.css";
 import "./MarketplaceCustomerPanel.css";
+import "./MarketplaceProductCard.css";
+import "./MarketplaceStoreDetailPremium.css";
+import MarketplaceStorePublicSettings from "./MarketplaceStorePublicSettings";
 
-const STORE_PAGE_SIZE = 12;
+const STORE_PAGE_SIZES = { desktop: 9, tablet: 8, mobile: 6 };
+function storeViewportSize() {
+  if (typeof window === "undefined") return STORE_PAGE_SIZES.desktop;
+  return window.innerWidth <= 620
+    ? STORE_PAGE_SIZES.mobile
+    : window.innerWidth < 1200
+      ? STORE_PAGE_SIZES.tablet
+      : STORE_PAGE_SIZES.desktop;
+}
 
 const sortOptions = [
   {
@@ -203,14 +214,31 @@ export default function MarketplaceStorePage() {
   const [onSaleOnly, setOnSaleOnly] =
     useState(initialOnSale);
 
-  const [page, setPage] =
-    useState(initialPage);
+  const [page, setPage] = useState(initialPage);
+  const [pageSize, setPageSize] = useState(storeViewportSize);
+  const pageSizeRef = useRef(pageSize);
 
   const [sortOpen, setSortOpen] =
     useState(false);
 
   const [filtersOpen, setFiltersOpen] =
     useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      const nextSize = storeViewportSize();
+      const current = pageSizeRef.current;
+      if (current === nextSize) return;
+      pageSizeRef.current = nextSize;
+      setPage((previous) =>
+        Math.floor(((previous - 1) * current) / nextSize) + 1,
+      );
+      setPageSize(nextSize);
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
 
   const sortRef = useRef(null);
   const trackedStoreSlugRef = useRef("");
@@ -290,7 +318,7 @@ export default function MarketplaceStorePage() {
       onSale:
         onSaleOnly || undefined,
       page,
-      limit: STORE_PAGE_SIZE,
+      limit: pageSize,
     }),
     [
       storeSlug,
@@ -302,6 +330,7 @@ export default function MarketplaceStorePage() {
       maximumPrice,
       onSaleOnly,
       page,
+      pageSize,
     ],
   );
 
@@ -335,7 +364,7 @@ export default function MarketplaceStorePage() {
     ),
     limit: Number(
       productData?.pagination?.limit ||
-        STORE_PAGE_SIZE,
+        pageSize,
     ),
     total: Number(
       productData?.pagination?.total || 0,
@@ -397,10 +426,6 @@ export default function MarketplaceStorePage() {
       source: "store-page",
     });
   }, [storeDetails, storeSlug]);
-
-  useEffect(() => {
-    loadProducts();
-  }, [loadProducts]);
 
   useEffect(() => {
     syncMarketplaceProductSnapshots(
@@ -636,6 +661,7 @@ export default function MarketplaceStorePage() {
         )
       : "";
 
+
   const resultsLabel =
     pagination.total === 1
       ? "1 product"
@@ -717,7 +743,7 @@ export default function MarketplaceStorePage() {
   }
 
   return (
-    <div className="storvex-landing storvex-marketplace">
+    <div className="storvex-landing storvex-marketplace svx-store-detail">
       <MarketplaceHeader />
 
       <main className="svx-business-page">
@@ -745,122 +771,67 @@ export default function MarketplaceStorePage() {
           </section>
         ) : (
           <>
-            <section className="svx-business-hero">
+            <section className="svx-business-hero svx-storefront-profile" id="store-home">
               <div className="svx-business-hero-inner">
-                <Link
-                  to="/marketplace/stores"
-                  className="svx-business-back"
-                >
-                  <ArrowLeft size={16} />
-                  All stores
+                <Link to="/marketplace/stores" className="svx-business-back">
+                  <ArrowLeft size={16} /> Back to stores
                 </Link>
 
-                <div className="svx-business-identity">
-                  <div className="svx-business-logo">
-                    {storeDetails.logoUrl ? (
-                      <img
-                        src={storeDetails.logoUrl}
-                        alt={`${storeDetails.name} logo`}
-                        loading="eager"
-                        decoding="async"
-                      />
-                    ) : (
-                      <Store size={34} />
-                    )}
-                  </div>
-
-                  <div className="svx-business-copy">
-                    <div className="svx-business-name-row">
-                      <h1>
-                        {storeDetails.name}
-                      </h1>
-
-                      <span
-                        className={
-                          storeDetails
-                            .temporarilyClosed
-                            ? "is-closed"
-                            : "is-open"
-                        }
-                      >
-                        {storeDetails
-                          .temporarilyClosed
-                          ? "Temporarily closed"
-                          : "Open for requests"}
-                      </span>
+                {storeDetails.coverUrl&&<img className="svx-mp07-public-cover" src={storeDetails.coverUrl} alt={`${storeDetails.name} cover`} loading="eager" decoding="async"/>}
+                <div className="svx-storefront-masthead">
+                  <div className="svx-storefront-masthead__info">
+                    <div className="svx-business-logo">
+                      {storeDetails.logoUrl ? (
+                        <img src={storeDetails.logoUrl} alt={`${storeDetails.name} logo`} loading="eager" decoding="async" />
+                      ) : (
+                        <Store size={33} aria-hidden="true" />
+                      )}
                     </div>
-
-                    {storeDetails.description ? (
-                      <p>
-                        {storeDetails.description}
-                      </p>
-                    ) : null}
-
-                    <div className="svx-business-facts">
-                      {location ? (
-                        <span>
-                          <MapPin size={15} />
-                          {location}
+                    <div className="svx-business-copy">
+                      <div className="svx-business-name-row">
+                        <h1>{storeDetails.name}</h1>
+                        <span className={storeDetails.temporarilyClosed ? "is-closed" : "is-open"}>
+                          {storeDetails.temporarilyClosed ? "Temporarily closed" : "Open for requests"}
                         </span>
-                      ) : null}
-
-                      <span>
-                        <ShoppingBag size={15} />
-                        {
-                          storeDetails
-                            .availableProductCount
-                        }{" "}
-                        products
-                      </span>
-
-                      {storeDetails.pickupEnabled ? (
-                        <span>
-                          <Store size={15} />
-                          Pickup
-                        </span>
-                      ) : null}
-
-                      {storeDetails.deliveryEnabled ? (
-                        <span>
-                          <Truck size={15} />
-                          Delivery
-                        </span>
-                      ) : null}
+                      </div>
+                      {storeDetails.description ? <p>{storeDetails.description}</p> : null}
+                      <div className="svx-business-facts">
+                        {location ? <span><MapPin size={16} />{location}</span> : null}
+                        <span><ShoppingBag size={16} />{storeDetails.availableProductCount} {storeDetails.availableProductCount === 1 ? "product" : "products"}</span>
+                        {storeDetails.pickupEnabled ? <span><Store size={16} />Pickup</span> : null}
+                        {storeDetails.deliveryEnabled ? <span><Truck size={16} />Delivery</span> : null}
+                      </div>
                     </div>
                   </div>
-
                   {whatsappUrl ? (
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="svx-business-contact"
-                    >
-                      <MessageCircle size={17} />
-                      Contact store
+                    <a className="svx-business-contact" href={whatsappUrl} target="_blank" rel="noreferrer">
+                      <MessageCircle size={17} /> Contact store
                     </a>
                   ) : null}
                 </div>
+                <MarketplaceStorePublicSettings store={storeDetails}/>
               </div>
             </section>
 
+            {/* A single storefront: store identity followed directly by a searchable catalogue. */}
             <section
               id="marketplace-store-products"
-              className="svx-business-products"
+              className="svx-business-products svx-storefront-catalogue"
+              aria-labelledby="svx-store-products-heading"
             >
+              <div className="svx-business-discovery-head svx-storefront-catalogue-head">
               <div className="svx-business-products-head">
                 <div>
-                  <span>Available now</span>
-                  <h2>
-                    Products from this store
-                  </h2>
+                  <span>THIS STORE’S CATALOGUE</span>
+                  <h2 id="svx-store-products-heading">Products from {storeDetails.name}</h2>
                   <p>
                     {loadingProducts
                       ? "Loading products..."
                       : resultsLabel}
                   </p>
                 </div>
-
+              </div>
+              <div className="svx-business-filter-toolbar" aria-label="Store product search and sorting">
                 <form
                   className="svx-shop-search"
                   onSubmit={submitSearch}
@@ -883,9 +854,6 @@ export default function MarketplaceStorePage() {
                     Search
                   </button>
                 </form>
-              </div>
-
-              <div className="svx-business-filter-toolbar">
                 <button
                   type="button"
                   className="svx-business-filter-trigger"
@@ -976,6 +944,7 @@ export default function MarketplaceStorePage() {
                   ) : null}
                 </div>
               </div>
+              </div>
 
               <div
                 className={
@@ -995,14 +964,14 @@ export default function MarketplaceStorePage() {
                   />
                 ) : null}
 
-                <aside className="svx-business-filters">
-                  <div className="svx-business-filters-head">
+                <aside className="svx-business-filters svx-shop-filters svx-storefront-filters">
+                  <div className="svx-business-filters-head svx-shop-filters-head">
                     <div>
                       <strong>Filters</strong>
-                      <small>
-                        Find the right product
-                      </small>
                     </div>
+                    <button type="button" className="svx-detail-clear-top" onClick={resetFilters} disabled={!activeFilterCount}>
+                      Clear all
+                    </button>
 
                     <button
                       type="button"
@@ -1015,49 +984,21 @@ export default function MarketplaceStorePage() {
                     </button>
                   </div>
 
-                  <section>
-                    <h3>Categories</h3>
-
-                    <button
-                      type="button"
-                      className={
-                        !category
-                          ? "is-active"
-                          : ""
-                      }
-                      onClick={() =>
-                        chooseCategory("")
-                      }
-                    >
+                  <section className="svx-shop-filter-section svx-shop-facet-section svx-store-filter-categories">
+                    <h3>Category</h3>
+                    <label className="svx-shop-facet-option svx-store-filter-option">
+                      <input type="radio" name="store-category" checked={!category} onChange={() => chooseCategory("")} />
                       <span>All products</span>
-                      {!category ? (
-                        <Check size={15} />
-                      ) : null}
-                    </button>
-
+                    </label>
                     {categories.map((item) => (
-                      <button
-                        type="button"
-                        key={item}
-                        className={
-                          category === item
-                            ? "is-active"
-                            : ""
-                        }
-                        onClick={() =>
-                          chooseCategory(item)
-                        }
-                      >
+                      <label className="svx-shop-facet-option svx-store-filter-option" key={item}>
+                        <input type="radio" name="store-category" checked={category === item} onChange={() => chooseCategory(item)} />
                         <span>{item}</span>
-
-                        {category === item ? (
-                          <Check size={15} />
-                        ) : null}
-                      </button>
+                      </label>
                     ))}
                   </section>
 
-                  <section>
+                  <section className="svx-shop-filter-section svx-shop-price-section">
                     <h3>Price</h3>
 
                     <div className="svx-business-price-fields">
@@ -1134,7 +1075,7 @@ export default function MarketplaceStorePage() {
                     </div>
                   </section>
 
-                  <section>
+                  <section className="svx-shop-filter-section svx-shop-facet-section">
                     <h3>Receive your order</h3>
 
                     <label className="svx-shop-choice">
@@ -1195,7 +1136,7 @@ export default function MarketplaceStorePage() {
                     ) : null}
                   </section>
 
-                  <section>
+                  <section className="svx-shop-filter-section svx-shop-facet-section">
                     <h3>Offers</h3>
 
                     <label className="svx-shop-choice">
@@ -1214,16 +1155,6 @@ export default function MarketplaceStorePage() {
                     </label>
                   </section>
 
-                  {activeFilterCount ? (
-                    <button
-                      type="button"
-                      className="svx-business-clear-filters"
-                      onClick={resetFilters}
-                    >
-                      Clear filters
-                    </button>
-                  ) : null}
-
                   <button
                     type="button"
                     className="svx-business-view-results"
@@ -1235,7 +1166,7 @@ export default function MarketplaceStorePage() {
                   </button>
                 </aside>
 
-                <div className="svx-business-product-results">
+                <div className="svx-business-product-results svx-storefront-results">
                   {loadingProducts ? (
                     <LoadingProducts />
                   ) : null}

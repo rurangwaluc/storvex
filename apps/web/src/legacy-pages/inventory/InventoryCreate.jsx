@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+/* STORVEX_P05_IMAGE_READINESS_SIMPLE_20261120 */
+/* STORVEX_P05_THREE_REFINEMENTS_20261120 */
+/* STORVEX_P05_APPROVED_ONLINE_WORKSPACE_20261120 */
+/* STORVEX_P05_ONLINE_PREMIUM_20261120 */
+import {
+  useInventoryCostAccess,
+  validCost,
+  validEvidence,
+} from "./InventoryCostFields";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -18,7 +27,9 @@ import {
 
 import AsyncButton from "../../components/ui/AsyncButton";
 import useTenantMoney from "../../hooks/useTenantMoney";
-import { createProduct } from "../../services/inventoryApi";
+import { createProduct, getProductCategories, uploadProductImage, updateProductListingDraft } from "../../services/inventoryApi";
+import { getMarketplaceCatalogue } from "../../services/marketplaceApi";
+import { useAuthRole } from "../../auth/useAuthRole";
 import { handleSubscriptionBlockedError } from "../../utils/subscriptionError";
 import {
   getBusinessProductConfig,
@@ -27,6 +38,10 @@ import {
   normalizeBusinessCategory,
 } from "../../utils/productFormConfig";
 import "./InventoryCreate.css";
+import "./StorvexOnlineVisualParity.css"; // STORVEX_P05_VISUAL_PARITY_20261120
+import ProductCategoryPicker from "./ProductCategoryPicker";
+import MarketplaceTaxonomyPicker from "./MarketplaceTaxonomyPicker"; // STORVEX_P05_MARKETPLACE_PREMIUM_TAXONOMY_V1
+import ProductImagePicker from "./ProductImagePicker";
 
 const WORKSPACE_CACHE_KEY = "storvex_me_cache_v2";
 
@@ -107,9 +122,11 @@ function businessCategoryFromWorkspace(workspace) {
   const tenant = workspace?.tenant || workspace?.business || workspace?.store || {};
   return normalizeBusinessCategory(
     tenant?.businessCategory ||
+      tenant?.shopType ||
       tenant?.category ||
       tenant?.businessType ||
       workspace?.businessCategory ||
+      workspace?.shopType ||
       workspace?.category,
   );
 }
@@ -155,10 +172,23 @@ function SummaryRow({ label, value, tone }) {
 
 export default function InventoryCreate() {
   const { currencyCode, formatMoney } = useTenantMoney();
+  const isMarketplaceOwner = useAuthRole() === "OWNER"; // STORVEX_P05_ONLINE_DRAFT_V1
   const navigate = useNavigate();
+  const costAccess = useInventoryCostAccess();
+  const [openingEvidence, setOpeningEvidence] = useState("");
   const [workspace, setWorkspace] = useState(() => readCachedWorkspace());
   const [branchLabel] = useState(() => activeBranchNameFromStorage());
   const [saving, setSaving] = useState(false);
+  const [activeProductTab, setActiveProductTab] = useState("inventory"); // STORVEX_P05_TWO_TABS_STEP1
+  const [listing, setListing] = useState({title:"", description:"", price:"", category:"", subcategory:"", leafCategory:""});
+  const [catalogue, setCatalogue] = useState([]);
+  const [catalogueError, setCatalogueError] = useState("");
+  const [catalogueLoading, setCatalogueLoading] = useState(false);
+  // STORVEX_P05_SECTION7_REVIEW_SAVE_V1
+  const submittingRef = useRef(false);
+  // STORVEX_P05_PRODUCT_IMAGES_V1
+  const [productImages, setProductImages] = useState([]);
+  const [savedCategories, setSavedCategories] = useState([]); // STORVEX_P05_TENANT_CATEGORY_REUSE_V1
   const [trackSerial, setTrackSerial] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -166,6 +196,7 @@ export default function InventoryCreate() {
     barcode: "",
     serial: "",
     brand: "",
+    notes: "",
     category: "",
     customCategory: "",
     subcategory: "",
@@ -218,19 +249,71 @@ export default function InventoryCreate() {
     };
   }, []);
 
+  // STORVEX_P05_TENANT_CATEGORY_REUSE_V1
+  useEffect(() => {
+    let current = true;
+    getProductCategories()
+      .then((response) => {
+        if (!current) return;
+        const values = Array.isArray(response?.categories) ? response.categories : [];
+        setSavedCategories(values.filter((value) => typeof value === "string"));
+      })
+      .catch(() => {
+        if (current) setSavedCategories([]);
+      });
+    return () => { current = false; };
+  }, []);
+
+  useEffect(() => {
+    if (activeProductTab !== "online") return;
+    let live = true;
+    setCatalogueLoading(true);
+    getMarketplaceCatalogue().then(data => {
+      if (!live) return;
+      if (!Array.isArray(data?.categories)) throw new Error("Marketplace category list unavailable");
+      setCatalogue(data.categories);
+      setCatalogueError("");
+    }).catch(() => { if (live) setCatalogueError("Could not load Marketplace categories"); })
+      .finally(() => { if (live) setCatalogueLoading(false); });
+    return () => { live = false; };
+  }, [activeProductTab]);
   const businessCategory = businessCategoryFromWorkspace(workspace);
   const meta = getBusinessProductConfig(businessCategory);
+  const listingCategorySlug = ({ELECTRONICS:"electronics",HARDWARE:"hardware",HOME_KITCHEN:"home-and-kitchen",LIGHTING:"lighting",SPARE_PARTS:"spare-parts"})[businessCategory] || "";
+  const nodeId = node => String(node?.slug || node?.key || node?.label || "");
+  const departments = catalogue.filter(node => businessCategory && String(node?.key || "").toUpperCase() === businessCategory); // STORVEX_P05_ONBOARDING_CATEGORY_LOCK_V1
+  const departmentValue = departments.length === 1 ? nodeId(departments[0]) : "";
+  const department = departments.find(node => nodeId(node) === departmentValue);
+  const subs = Array.isArray(department?.children) ? department.children : [];
+  const sub = subs.find(node => nodeId(node) === listing.subcategory);
+  const leaves = Array.isArray(sub?.children) ? sub.children : [];
+  const changeListing = (name,value) => setListing(old => ({...old,[name]:value,
+    ...(name === "category" ? {subcategory:"",leafCategory:""} : {}),
+    ...(name === "subcategory" ? {leafCategory:""} : {})}));
   const trackingCopy = meta.tracking;
-  const productCategoryOptions = meta.categories;
+  const productCategoryOptions = useMemo(() => {
+    const seen = new Set();
+    const values = [];
+    for (const raw of [...meta.categories, ...savedCategories]) {
+      const value = typeof raw === "string" ? raw.trim() : "";
+      const key = value.replace(/\s+/g, " ").toLocaleLowerCase("en");
+      if (!key || key === "other" || seen.has(key)) continue;
+      seen.add(key);
+      values.push(value);
+    }
+    return [...values, "Other"];
+  }, [meta.categories, savedCategories]);
   const selectedCategory = isOtherCategory(form.category)
     ? cleanString(form.customCategory)
     : cleanString(form.category);
   const displayCategory = selectedCategory || form.category || meta.label;
-  const generatedSku = makeSku({
+  // STORVEX_P05_SKU_DESCRIPTION_ACCEPTANCE_V1
+  // Show a suggested SKU only after a product name exists.
+  const generatedSku = cleanString(form.name) ? makeSku({
     brand: form.brand,
     category: selectedCategory || meta.label,
     name: form.name,
-  });
+  }) : "";
   const subcategoryOptions =
     getProductSubcategoryOptions(
       businessCategory,
@@ -298,6 +381,26 @@ export default function InventoryCreate() {
       return false;
     }
 
+    if (isOtherCategory(form.category)) {
+      const normalized = category.trim().replace(/\s+/g, " ").toLowerCase();
+      const existing = productCategoryOptions.find(
+        (item) => item.toLowerCase() !== "other" &&
+          item.trim().replace(/\s+/g, " ").toLowerCase() === normalized
+      );
+
+      if (existing) {
+        toast.error(`"${existing}" already exists. Select it from the list.`);
+        return false;
+      }
+    }
+
+    // STORVEX_P05_IDENTIFICATION_SAFETY_V2
+    // Product.serial represents one physical unit, not a collection.
+    if (trackSerial && stockQty !== 1) {
+      toast.error("To track a serial number or IMEI, set Opening stock to 1. Add other individually identified units separately.");
+      return false;
+    }
+
     if (trackSerial && !cleanString(form.serial)) {
       toast.error(trackingCopy.requiredMessage);
       return false;
@@ -313,12 +416,29 @@ export default function InventoryCreate() {
       return false;
     }
 
-    if (stockQty === null || stockQty < 0) {
+    if (stockQty === null || !Number.isInteger(stockQty) || stockQty < 0) {
       toast.error("Enter valid starting stock");
       return false;
     }
 
-    if (minStockLevel !== null && minStockLevel < 0) {
+    if (!costAccess.ready) {
+      toast.error("Stock cost requirements could not be confirmed.");
+      return false;
+    }
+
+    if (costAccess.active && stockQty > 0) {
+      if (!costAccess.owner) {
+        toast.error("Owner access is required for opening stock.");
+        return false;
+      }
+
+      if (!validCost(form.costPrice) || !validEvidence(openingEvidence)) {
+        toast.error("Enter the opening cost and supporting evidence.");
+        return false;
+      }
+    }
+
+    if (minStockLevel !== null && (!Number.isInteger(minStockLevel) || minStockLevel < 0)) {
       toast.error("Low stock alert cannot be negative");
       return false;
     }
@@ -341,28 +461,35 @@ export default function InventoryCreate() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!validateForm()) return;
+    if (submittingRef.current) return;
+    if (!validateForm()) { setActiveProductTab("inventory"); return; }
+    const withDraft = activeProductTab === "online";
+    if (withDraft && (!isMarketplaceOwner || catalogueLoading || catalogueError || !department)) {
+      toast.error("Only the owner can save a draft. Choose a valid Marketplace category.");
+      return;
+    }
 
-    const saveDestination =
-      event.nativeEvent?.submitter?.value === "photos"
-        ? "photos"
-        : "product";
-
+    submittingRef.current = true;
     setSaving(true);
 
     try {
       const payload = {
         name: cleanString(form.name),
-        sku: generatedSku,
+        sku: cleanString(form.sku) || generatedSku,
         barcode: cleanString(form.barcode),
         serial: trackSerial ? cleanString(form.serial) : "",
         brand: cleanString(form.brand),
+        notes: cleanString(form.notes),
         category: selectedCategory,
         subcategory: cleanString(form.subcategory),
         subcategoryOther: cleanString(form.subcategoryOther),
         costPrice: Number(form.costPrice),
         sellPrice: Number(form.sellPrice),
         stockQty: Number(form.stockQty),
+        ...(costAccess.active && costAccess.owner && stockQty > 0 ? {
+          openingUnitCost: form.costPrice.trim(),
+          openingCostEvidenceReference: openingEvidence.trim(),
+        } : {}),
         minStockLevel: form.minStockLevel === "" ? undefined : Number(form.minStockLevel),
         categoryAttributes: buildAttributes(),
       };
@@ -371,24 +498,49 @@ export default function InventoryCreate() {
       const product = response?.product || response?.data?.product || response;
       const productId = product?.id;
 
-      toast.success("Product saved");
-
       if (!productId) {
+        toast.error("Product saved, but its ID was not returned. Check Products before trying again.");
         navigate("/app/inventory");
         return;
       }
 
-      if (saveDestination === "photos") {
-        navigate(
-          `/app/inventory/${productId}/images?setup=1`,
-        );
-        return;
+      if (withDraft) {
+        try {
+          await updateProductListingDraft(productId, {
+            listingTitle: cleanString(listing.title) || cleanString(form.name),
+            listingDescription: cleanString(listing.description) || cleanString(form.notes),
+            listingPrice: listing.price === "" ? Number(form.sellPrice) : Number(listing.price),
+            listingCategory: departmentValue,
+            listingSubcategory: listing.subcategory,
+            listingLeafCategory: listing.leafCategory,
+          });
+        } catch (error) {
+          toast.error("Inventory saved; online draft failed. Finish the listing from Product Details.");
+          navigate(`/app/inventory/${productId}`);
+          return;
+        }
+      }
+      // Images are uploaded only after the product exists.
+      // Never attempt a second product creation when an image upload fails.
+      for (let index = 0; index < productImages.length; index += 1) {
+        try {
+          await uploadProductImage(productId, productImages[index], {
+            sortOrder: index,
+            isPrimary: index === 0,
+          });
+        } catch (uploadError) {
+          toast.error("Product saved, but an image upload failed. You can finish adding images on the product page.");
+          navigate(`/app/inventory/${productId}/images?setup=1`);
+          return;
+        }
       }
 
+      toast.success(withDraft ? "Product and unpublished draft saved" : (productImages.length ? "Product and images saved" : "Product saved"));
       navigate(`/app/inventory/${productId}`);
     } catch (error) {
       handleSubscriptionBlockedError(error) || toast.error(error?.message || "Failed to save product");
     } finally {
+      submittingRef.current = false;
       setSaving(false);
     }
   }
@@ -396,31 +548,142 @@ export default function InventoryCreate() {
   return (
     <main className="svx-product-page">
       <form className="svx-product-shell" onSubmit={handleSubmit}>
+        {/* STORVEX_P05_APPROVED_HEADER_SECTION */}
         <header className="svx-product-hero">
           <button
             type="button"
             className="svx-product-back"
             onClick={() => navigate("/app/inventory")}
             disabled={saving}
+            aria-label="Back to Products & Stock"
+            title="Back to Products & Stock"
           >
-            <ArrowLeft size={18} strokeWidth={2.4} />
-            <span>Inventory</span>
+            <ArrowLeft size={19} strokeWidth={2.2} />
           </button>
 
           <div className="svx-product-hero-copy">
-            <p className="svx-product-kicker">
-              {meta.eyebrow}
+            <div className="svx-p05-title-row">
+              <h1>Add product</h1>
+              <span className="svx-p05-title-badge">
+                Products &amp; Stock
+              </span>
+            </div>
+            <p>
+              Create a new product and add it to your inventory.
             </p>
-
-            <h1>
-              Add {meta.itemLabelLower}.
-            </h1>
-
-            <p>{meta.pageDescription}</p>
           </div>
         </header>
 
-        <div className="svx-product-layout">
+        {/* STORVEX_P05_TWO_TABS_STEP1: Additive tab navigation; inventory subtree remains mounted. */}
+        <div className="svx-p05-tabs" role="tablist" aria-label="Product setup">
+          <button type="button" role="tab" id="svx-p05-tab-inventory"
+            aria-controls="svx-p05-panel-inventory" aria-selected={activeProductTab === "inventory"}
+            className={activeProductTab === "inventory" ? "is-active" : ""}
+            onClick={() => setActiveProductTab("inventory")} disabled={saving}>
+            Product &amp; Stock
+          </button>
+          <button type="button" role="tab" id="svx-p05-tab-online"
+            aria-controls="svx-p05-panel-online" aria-selected={activeProductTab === "online"}
+            className={activeProductTab === "online" ? "is-active" : ""}
+            onClick={() => setActiveProductTab("online")} disabled={saving}>
+            Online Store
+          </button>
+        </div>
+        {/* STORVEX_P05_ONLINE_UI_REFINED_V1 — UI only; keep existing draft submission and authorization. */}
+        <section id="svx-p05-panel-online" role="tabpanel" aria-labelledby="svx-p05-tab-online"
+          className="svx-p05-online-placeholder" hidden={activeProductTab !== "online"}>
+          <div className="svx-p05-online-heading svx-p05-online-heading-premium">
+            <div>
+              <h2>Marketplace listing</h2>
+              <p>Prepare your Marketplace listing using your existing product details.</p>
+            </div>
+            <span className="svx-p05-draft-badge">Unpublished draft</span>
+          </div>
+          <p className="svx-p05-online-info svx-p05-draft-notice"><strong>Draft only.</strong> Save the product with its Marketplace details now; publication is a separate owner action.</p>
+
+          <div className="svx-p05-approved-grid"><div className="svx-p05-approved-left">
+          <div className="svx-p05-online-group">
+            <div className="svx-p05-online-group-head">
+              <h3>Listing details</h3>
+              <p>Customize how your product appears to shoppers.</p>
+            </div>
+            <div className="svx-p05-listing-grid">
+              <label className="is-full">Online title<input className="svx-product-input" value={listing.title} placeholder="" onChange={e=>changeListing("title",e.target.value)} disabled={saving}/><small className="svx-p05-field-hint">{listing.title.trim() ? "Custom Marketplace title" : "Uses the product name when left blank"}</small></label>
+              <label className="is-full">Online description<textarea className="svx-product-input" rows={4} value={listing.description} placeholder="" onChange={e=>changeListing("description",e.target.value)} disabled={saving}/><small className="svx-p05-field-hint">{listing.description.trim() ? "Custom Marketplace description" : "Uses the product description when left blank"}</small></label>
+              <div className="svx-p05-locked-category"><span className="svx-p05-locked-label">Business category</span><div className="svx-p05-locked-value" aria-label="Business category from onboarding"><strong>{department?.label || (catalogueLoading ? "Loading business category…" : "Business category unavailable")}</strong><span aria-hidden="true">🔒</span></div></div>
+              {subs.length > 0 && (
+                <div className="svx-p05-taxonomy-field">
+                  <label>Subcategory</label>
+                  <MarketplaceTaxonomyPicker
+                    value={listing.subcategory}
+                    options={subs.map(n => ({ value: nodeId(n), label: n.label || nodeId(n) }))}
+                    placeholder="Choose subcategory"
+                    searchLabel="Search subcategories"
+                    onChange={value => changeListing("subcategory", value)}
+                    disabled={saving}
+                  />
+                </div>
+              )}
+              {leaves.length > 0 && (
+                <div className="svx-p05-taxonomy-field">
+                  <label>Product type</label>
+                  <MarketplaceTaxonomyPicker
+                    value={listing.leafCategory}
+                    options={leaves.map(n => ({ value: nodeId(n), label: n.label || nodeId(n) }))}
+                    placeholder="Choose product type"
+                    searchLabel="Search product types"
+                    onChange={value => changeListing("leafCategory", value)}
+                    disabled={saving}
+                  />
+                </div>
+              )}
+            </div>
+            {catalogueLoading && <p className="svx-p05-online-info">Loading official Marketplace categories…</p>}
+            {catalogueError && <p className="svx-p05-online-error" role="alert">{catalogueError}</p>}
+          </div>
+
+
+          <div className="svx-p05-approved-visibility" aria-label="Marketplace visibility">
+              <h3>Visibility &amp; publishing</h3>
+              <p>Manage when this listing becomes visible to shoppers.</p>
+              <div className="svx-p05-approved-visibility-state"><strong>Prepare an unpublished draft</strong><span>The listing is not saved until you select Save product & draft. Unpublished drafts are not visible to Marketplace customers. Publication remains a separate, owner-authorized action with server-side approval checks.</span></div>
+            </div>
+          </div><div className="svx-p05-approved-right">
+          <div className="svx-p05-online-group">
+            <div className="svx-p05-online-group-head">
+              <h3>Marketplace pricing</h3>
+              <p>Set the Marketplace price separately from your retail selling price.</p>
+            </div>
+            <div className="svx-p05-listing-grid">
+              <label>Online selling price (RWF)<input className="svx-product-input" type="number" min="0" step="any" value={listing.price} placeholder="" onChange={e=>changeListing("price",e.target.value)} disabled={saving}/><small className="svx-p05-field-hint">{listing.price.trim() ? "Marketplace-specific price" : "Uses retail selling price when left blank"}</small></label>
+              <div className="svx-p05-retail-comparison"><span>Inventory retail price</span><strong>RWF {Number(form.sellPrice || 0).toLocaleString("en-US")}</strong></div>
+            </div>
+          </div>
+
+          <div className="svx-p05-online-group svx-p05-online-readiness">
+            <div className="svx-p05-online-group-head">
+              <h3>Listing readiness</h3>
+              <p>Check what's required before your product can be published.</p>
+            </div>
+            <div className="svx-p05-checklist" aria-label="Draft details checklist">
+              <div className="svx-p05-check-row"><span className="svx-p05-check-symbol is-complete">✓</span><span><strong>Product information</strong><small>Uses the inventory product information</small></span><b>Available</b></div>
+              <div className="svx-p05-check-row"><span className={`svx-p05-check-symbol ${department ? "is-complete" : ""}`}>{department ? "✓" : "!"}</span><span><strong>Business category</strong><small>{department ? department.label : "Onboarding category unavailable"}</small></span><b>{department ? "Linked" : "Action needed"}</b></div>
+              <div className="svx-p05-check-row"><span className={`svx-p05-check-symbol ${listing.subcategory && (!leaves.length || listing.leafCategory) ? "is-complete" : ""}`}>{listing.subcategory && (!leaves.length || listing.leafCategory) ? "✓" : "!"}</span><span><strong>Marketplace classification</strong><small>{listing.subcategory ? (leaves.length && !listing.leafCategory ? "Choose a product type" : "Subcategory selected") : "Select a subcategory"}</small></span><b>{listing.subcategory && (!leaves.length || listing.leafCategory) ? "Complete" : "Action needed"}</b></div>
+              <div className="svx-p05-check-row"><span className={`svx-p05-check-symbol ${Number(listing.price || form.sellPrice) > 0 ? "is-complete" : ""}`}>{Number(listing.price || form.sellPrice) > 0 ? "✓" : "!"}</span><span><strong>Online price</strong><small>{listing.price.trim() ? "Marketplace price entered" : "Using inventory retail price"}</small></span><b>{Number(listing.price || form.sellPrice) > 0 ? "Available" : "Action needed"}</b></div>
+              <div className="svx-p05-check-row"><span className="svx-p05-check-symbol">i</span><span><strong>Product images</strong><small>Approved images required to publish</small></span><b>Check images</b></div>
+            </div>
+            <button type="button" className="svx-p05-edit-images-link svx-p05-manage-images-button" onClick={() => setActiveProductTab("inventory")} disabled={saving}>Manage images</button>
+          </div>
+
+          </div></div>
+          <div className="svx-p05-listing-actions">
+            <button type="button" className="svx-product-cancel" onClick={()=>navigate("/app/inventory")} disabled={saving}>Cancel</button>
+            <button type="submit" className="svx-p05-back-to-inventory" disabled={saving || !isMarketplaceOwner || catalogueLoading || !!catalogueError || !department}>{saving ? "Saving…" : "Save product & draft"}</button>
+          </div>
+          {!isMarketplaceOwner && <p className="svx-p05-online-error">Owner access is required to save a Marketplace draft.</p>}
+        </section>
+        <div id="svx-p05-panel-inventory" role="tabpanel" aria-labelledby="svx-p05-tab-inventory"
+          hidden={activeProductTab !== "inventory"} className="svx-product-layout">
           <div className="svx-product-main">
             <section className="svx-product-card">
               <SectionHeader
@@ -430,7 +693,7 @@ export default function InventoryCreate() {
               />
 
               <div className="svx-product-grid">
-                <Field label={`${meta.itemLabel} name`} required wide>
+                <Field label={`${meta.itemLabel} name`} required>
                   <input
                     className="svx-product-input"
                     value={form.name}
@@ -440,26 +703,33 @@ export default function InventoryCreate() {
                   />
                 </Field>
 
-                <Field label={`${meta.itemLabel} category`} required>
-                  <select
+                {/* STORVEX_P05_DETAILS_CLEAN_V1 */}
+                {/* STORVEX_P05_EDITABLE_SKU_CATEGORY_V1 */}
+                <Field
+                  label="SKU"
+                >
+                  <input
                     className="svx-product-input"
-                    value={form.category}
-                    onChange={(event) => handleCategoryChange(event.target.value)}
+                    value={form.sku}
+                    onChange={(event) => setField("sku", event.target.value)}
+                    placeholder={generatedSku || "Automatically generated"}
+                    maxLength={48}
                     disabled={saving}
-                  >
-                    <option value="">
-                      {meta.categoryPrompt}
-                    </option>
-                    {productCategoryOptions.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
+                  />
+                </Field>
+
+                <Field label={`${meta.itemLabel} category`} required>
+                  {/* STORVEX_P05_PREMIUM_CATEGORY_SELECTOR */}
+                  <ProductCategoryPicker
+                    value={form.category}
+                    options={productCategoryOptions}
+                    onChange={handleCategoryChange}
+                    disabled={saving}
+                  />
                 </Field>
 
                 {isOtherCategory(form.category) ? (
-                  <Field label="Custom category" required>
+                  <Field label="New category name" required>
                     <input
                       className="svx-product-input"
                       value={form.customCategory}
@@ -510,33 +780,33 @@ export default function InventoryCreate() {
                   </Field>
                 ) : null}
 
-                <Field label="SKU" help="Generated automatically from brand, category, and product name.">
-                  <input
-                    className="svx-product-input"
-                    value={generatedSku || "Auto-generated after product name"}
-                    readOnly
-                    disabled
-                  />
-                </Field>
 
-                <Field label="Barcode">
-                  <input
-                    className="svx-product-input"
-                    value={form.barcode}
-                    onChange={(event) => setField("barcode", event.target.value)}
-                    placeholder="Scan or enter barcode"
+
+                {/* STORVEX_P05_DESCRIPTION_PERSISTENCE */}
+                <Field label="Description (optional)" wide>
+                  <textarea
+                    className="svx-product-input svx-p05-description"
+                    value={form.notes}
+                    onChange={(event) => setField("notes", event.target.value)}
+                    placeholder="Describe your product..."
+                    rows={4}
+                    maxLength={2000}
                     disabled={saving}
                   />
                 </Field>
-              </div>
+
+</div>
             </section>
 
-            <section className="svx-product-card">
+            {/* STORVEX_P05_APPROVED_SECTION_ORDER_V1 */}
+            <section className="svx-product-card svx-p05-category-details">
               <SectionHeader
                 icon={Layers3}
-                title={`${meta.itemLabel} specifications`}
-                text={`Only details relevant to this ${meta.itemLabelLower} category are shown.`}
+                title="Category-specific details"
+                text="Details adapt to the selected product category."
               />
+              {/* STORVEX_P05_CATEGORY_DETAILS_SECTION_V1 */}
+              <span className="svx-p05-category-details-badge">{meta.label}</span>
 
               <div className="svx-product-grid">
                 {attributeFields.map((field) => (
@@ -571,6 +841,8 @@ export default function InventoryCreate() {
               </div>
             </section>
 
+
+
             <section className="svx-product-card">
               <SectionHeader
                 icon={BadgeCheck}
@@ -578,82 +850,122 @@ export default function InventoryCreate() {
                 text={trackingCopy.question}
               />
 
-              <div className="svx-product-choice-grid">
+              {/* STORVEX_P05_IDENTIFICATION_PREMIUM_V1 */}
+              <div className="svx-p05-track-switch" role="group" aria-label="Product tracking method">
                 <button
                   type="button"
-                  className={cx("svx-product-choice", !trackSerial && "is-active")}
+                  aria-pressed={!trackSerial}
+                  className={cx("svx-p05-track-option", !trackSerial && "is-active")}
                   onClick={() => {
                     setTrackSerial(false);
                     setField("serial", "");
                   }}
                   disabled={saving}
                 >
-                  <strong>{trackingCopy.normalTitle}</strong>
-                  <span>{trackingCopy.normalText}</span>
+                  Manage by quantity
                 </button>
-
                 <button
                   type="button"
-                  className={cx("svx-product-choice", trackSerial && "is-active")}
+                  aria-pressed={trackSerial}
+                  className={cx("svx-p05-track-option", trackSerial && "is-active")}
                   onClick={() => setTrackSerial(true)}
                   disabled={saving}
                 >
-                  <strong>{trackingCopy.trackedTitle}</strong>
-                  <span>{trackingCopy.trackedText}</span>
+                  By serial / IMEI
                 </button>
               </div>
 
-              {trackSerial ? (
-                <div className="svx-product-grid is-single">
-                  <Field label={trackingCopy.inputLabel} required>
-                    <input
-                      className="svx-product-input"
-                      value={form.serial}
-                      onChange={(event) => setField("serial", event.target.value)}
-                      placeholder={trackingCopy.inputPlaceholder}
-                      disabled={saving}
-                    />
-                  </Field>
+              {!trackSerial ? (
+                <p className="svx-p05-track-context" role="status">
+                  Quantity tracking is ideal for interchangeable items. Opening stock is managed as a total quantity.
+                </p>
+              ) : (
+                <div className="svx-p05-track-serial">
+                  <p className="svx-p05-track-context">
+                    Identify one physical unit. Set Opening stock to 1; add other serialized units separately.
+                  </p>
+                  <div className="svx-product-grid is-single">
+                    <Field label={trackingCopy.inputLabel} required>
+                      <input
+                        className="svx-product-input"
+                        value={form.serial}
+                        onChange={(event) => setField("serial", event.target.value)}
+                        placeholder={trackingCopy.inputPlaceholder}
+                        autoComplete="off"
+                        disabled={saving}
+                      />
+                    </Field>
+                  </div>
                 </div>
-              ) : null}
+              )}
             </section>
 
             <section className="svx-product-card">
               <SectionHeader
                 icon={Tags}
-                title="Price and stock"
-                text="Set what the product costs, what it sells for, and what is available in this branch."
+                title="Pricing"
+                text="Set the cost and retail selling price for this product."
               />
 
-              <div className="svx-product-grid">
-                <Field label={`Cost price${currencyCode ? ` (${currencyCode})` : ""}`} required>
-                  <input
+              <div className="svx-product-grid svx-p05-price-grid">
+                <Field label="Cost price" required>
+                  <div className="svx-p05-currency-control">
+                    <span className="svx-p05-currency-prefix" aria-hidden="true">{currencyCode || "RWF"}</span>
+                    <input
                     type="number"
                     min="0"
-                    className="svx-product-input"
+                    className="svx-product-input svx-p05-currency-number"
                     value={form.costPrice}
                     onChange={(event) => setField("costPrice", event.target.value)}
                     placeholder="0"
                     disabled={saving}
                   />
+                  </div>
                 </Field>
 
-                <Field label={`Selling price${currencyCode ? ` (${currencyCode})` : ""}`} required>
-                  <input
+                <Field label="Retail selling price" required>
+                  <div className="svx-p05-currency-control">
+                    <span className="svx-p05-currency-prefix" aria-hidden="true">{currencyCode || "RWF"}</span>
+                    <input
                     type="number"
                     min="0"
-                    className="svx-product-input"
+                    className="svx-product-input svx-p05-currency-number"
                     value={form.sellPrice}
                     onChange={(event) => setField("sellPrice", event.target.value)}
                     placeholder="0"
                     disabled={saving}
                   />
+                  </div>
                 </Field>
 
-                <Field label="Starting stock" required>
+                {/* STORVEX_P05_PRICING_MARGIN_V1: display-only gross margin */}
+                <Field label="Profit margin">
+                  <input
+                    className="svx-product-input svx-p05-margin-output"
+                    type="text"
+                    value={costPrice === null || sellPrice === null || sellPrice <= 0
+                      ? "—"
+                      : `${(((sellPrice - costPrice) / sellPrice) * 100).toFixed(1)}%`}
+                    readOnly
+                    aria-label="Calculated gross profit margin"
+                  />
+                </Field>
+              </div>
+            </section>
+
+            {/* STORVEX_P05_PRICING_REFERENCE_V2 */}
+            <section className="svx-product-card svx-p05-stock-section">
+              <SectionHeader
+                icon={Layers3}
+                title="Stock"
+                text="Set the opening quantity and low-stock alert for this branch."
+              />
+              <div className="svx-product-grid svx-p05-stock-grid">
+                <Field label="Opening stock" required>
                   <input
                     type="number"
                     min="0"
+                    step="1" inputMode="numeric"
                     className="svx-product-input"
                     value={form.stockQty}
                     onChange={(event) => setField("stockQty", event.target.value)}
@@ -662,10 +974,24 @@ export default function InventoryCreate() {
                   />
                 </Field>
 
-                <Field label="Low stock alert">
+                {costAccess.active && costAccess.owner && stockQty > 0 && (
+                  <Field label="Opening cost evidence" required>
+                    <input
+                      className="svx-product-input"
+                      value={openingEvidence}
+                      maxLength={250}
+                      onChange={e => setOpeningEvidence(e.target.value)}
+                      placeholder="Invoice or opening valuation reference"
+                      disabled={saving}
+                    />
+                  </Field>
+                )}
+
+                <Field label="Reorder level">
                   <input
                     type="number"
                     min="0"
+                    step="1" inputMode="numeric"
                     className="svx-product-input"
                     value={form.minStockLevel}
                     onChange={(event) => setField("minStockLevel", event.target.value)}
@@ -675,9 +1001,16 @@ export default function InventoryCreate() {
                 </Field>
               </div>
             </section>
+
+
           </div>
 
           <aside className="svx-product-side">
+            <ProductImagePicker
+              files={productImages}
+              onChange={setProductImages}
+              disabled={saving}
+            />
             <section className="svx-product-card svx-product-side-card">
               <SectionHeader
                 icon={ClipboardList}
@@ -685,22 +1018,34 @@ export default function InventoryCreate() {
                 text="Confirm the essential details before saving."
               />
 
-              <div className="svx-product-summary">
+              <div className="svx-product-summary" aria-live="polite" aria-relevant="text">
                 <SummaryRow
                   label={meta.itemLabel}
                   value={form.name || `New ${meta.itemLabelLower}`}
+                />
+                <SummaryRow
+                  label="SKU"
+                  value={cleanString(form.sku) || generatedSku || "Generated on save"}
                 />
                 <SummaryRow
                   label="Category"
                   value={displayCategory}
                 />
                 <SummaryRow
-                  label="Selling price"
+                  label="Retail selling price"
                   value={formatMoney(sellPrice || 0)}
                 />
                 <SummaryRow
-                  label="Starting stock"
+                  label="Opening stock"
                   value={stockQty === null ? "0" : formatPlain(stockQty)}
+                />
+                <SummaryRow
+                  label="Identification"
+                  value={trackSerial ? "By serial / IMEI" : "By quantity"}
+                />
+                <SummaryRow
+                  label="Images selected"
+                  value={String(productImages.length)}
                 />
                 <SummaryRow
                   label="Branch"
@@ -717,24 +1062,13 @@ export default function InventoryCreate() {
             <section className="svx-product-save-card">
               <AsyncButton
                 type="submit"
-                value="photos"
                 loading={saving}
                 loadingText="Saving product..."
                 className="svx-product-primary"
               >
-                <ImagePlus size={17} strokeWidth={2.4} />
-                <span>Save and add photos</span>
-              </AsyncButton>
-
-              <button
-                type="submit"
-                value="product"
-                className="svx-product-secondary"
-                disabled={saving}
-              >
                 <Save size={17} strokeWidth={2.4} />
-                <span>Save product only</span>
-              </button>
+                <span>Save product</span>
+              </AsyncButton>
 
               <button
                 type="button"

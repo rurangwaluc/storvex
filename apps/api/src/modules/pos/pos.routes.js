@@ -112,7 +112,7 @@ router.post(
 router.post(
   "/sales/:id/refunds",
   ...writeBase,
-  requireDbPermission(PERMISSIONS.POS_VIEW_SALES),
+  requireDbPermission(PERMISSIONS.SALE_REFUND),
   posController.createSaleRefund
 );
 

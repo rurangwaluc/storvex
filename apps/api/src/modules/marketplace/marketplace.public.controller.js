@@ -236,7 +236,11 @@ function getCatalogue(req, res) {
 }
 
 async function recordAnalyticsEvent(req, res) {
+  res.set("Cache-Control","private, no-store");
   try {
+    if (/bot|crawler|spider|slurp|headlesschrome|preview/i.test(String(req.get("user-agent") || ""))) {
+      return res.status(200).json({recorded:false, skipped:true});
+    }
     const result =
       await recordMarketplaceAnalyticsEvent(
         req.body || {},

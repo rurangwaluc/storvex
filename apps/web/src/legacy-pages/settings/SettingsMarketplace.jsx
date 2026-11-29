@@ -1,814 +1,114 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
-import {
-  AlertCircle,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  PackageCheck,
-  RefreshCw,
-  Save,
-  Store,
-  Truck,
-} from "lucide-react";
+import { useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { Store, Clock, Truck, Wallet, Bell, FileText, Camera, Image as ImageIcon, Copy, Trash2, Link2, Phone, MapPin, Mail, AlertCircle, RefreshCw } from 'lucide-react';
+import { getMarketplaceProfile, updateMarketplaceProfile } from '../../services/storeApi';
+import { getTenantSettings, uploadTenantLogoViaApi } from '../../services/tenantsApi';
+import { apiFetch } from '../../services/apiClient';
+import { marketplaceQueryKeys } from '../../lib/marketplaceQueryKeys';
+import MarketplaceOwnerHeader from '../marketplace-owner/MarketplaceOwnerHeader';
+import PageSkeleton from '../../components/ui/PageSkeleton';
+import '../marketplace-owner/MarketplaceOwner.css';
+import './SettingsMarketplace.css';
+import './MarketplaceSettingsMP07.css';
 
-import AsyncButton from "../../components/ui/AsyncButton";
-import PageSkeleton from "../../components/ui/PageSkeleton";
-import {
-  getMarketplaceProfile,
-  updateMarketplaceProfile,
-} from "../../services/storeApi";
-import {
-  marketplaceQueryKeys,
-} from "../../lib/marketplaceQueryKeys";
-import "./SettingsMarketplace.css";
-import "./Settings.css";
-
-const CHECK_DETAILS = {
-  public_identity: {
-    title: "Add store description",
-    action: "Add description",
-    section: "profile",
-  },
-  customer_contact: {
-    title: "Add customer contact",
-    action: "Add contact",
-    section: "profile",
-  },
-  public_link: {
-    title: "Choose store link",
-    action: "Choose link",
-    section: "profile",
-  },
-  fulfilment: {
-    title: "Choose pickup or delivery",
-    action: "Choose options",
-    section: "delivery",
-  },
-  published_products: {
-    title: "Publish one product",
-    action: "Open Stock",
-    section: "products",
-  },
-  available_stock: {
-    title: "Confirm product stock",
-    action: "Check Stock",
-    section: "products",
-  },
-  approved_images: {
-    title: "Approve a product photo",
-    action: "Open photos",
-    section: "products",
-  },
-};
-
-function cleanString(value) {
-  return String(value || "").trim();
-}
-
-function normalizeStringList(value) {
-  if (!Array.isArray(value)) return [];
-
-  return value
-    .map((item) => cleanString(item))
-    .filter(Boolean)
-    .filter((item, index, items) => items.indexOf(item) === index);
-}
-
-function profileSnapshot(profile) {
-  return {
-    displayName: profile?.displayName || "",
-    description: profile?.description || "",
-    publicSlug: profile?.publicSlug || "",
-    customerPhone: profile?.customerPhone || "",
-    whatsappPhone: profile?.whatsappPhone || "",
-    pickupEnabled: Boolean(profile?.pickupEnabled),
-    deliveryEnabled: Boolean(profile?.deliveryEnabled),
-    temporarilyClosed: Boolean(profile?.temporarilyClosed),
-  };
-}
-
-function cx(...classes) {
-  return classes.filter(Boolean).join(" ");
-}
-
-function getErrorCode(error) {
-  return (
-    error?.code ||
-    error?.data?.code ||
-    error?.response?.data?.code ||
-    ""
-  );
-}
-
-function getErrorDetails(error) {
-  return (
-    error?.details ||
-    error?.data?.details ||
-    error?.response?.data?.details ||
-    null
-  );
-}
-
-function getErrorMessage(error, fallback) {
-  return (
-    error?.message ||
-    error?.data?.message ||
-    error?.response?.data?.message ||
-    fallback
-  );
-}
-
-function ToggleRow({
-  title,
-  detail,
-  checked,
-  onChange,
-  icon: Icon,
-}) {
-  return (
-    <label className="svx-marketplace-toggle-row">
-      <span className="svx-marketplace-toggle-copy">
-        <span className="svx-marketplace-toggle-icon">
-          <Icon size={18} strokeWidth={2.2} />
-        </span>
-
-        <span>
-          <strong>{title}</strong>
-          <small>{detail}</small>
-        </span>
-      </span>
-
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-
-      <span className="svx-marketplace-switch" aria-hidden="true">
-        <span />
-      </span>
-    </label>
-  );
-}
-
-function SectionCard({
-  id,
-  section,
-  activeSection,
-  onOpen,
-  eyebrow,
-  title,
-  summary,
-  icon: Icon,
-  children,
-}) {
-  const open = activeSection === section;
-
-  return (
-    <section
-      id={id}
-      className={cx(
-        "svx-marketplace-section-card",
-        open && "is-open",
-      )}
-    >
-      <button
-        type="button"
-        className="svx-marketplace-section-toggle"
-        onClick={() => onOpen(open ? "" : section)}
-        aria-expanded={open}
-      >
-        <span className="svx-marketplace-section-icon">
-          <Icon size={20} strokeWidth={2.2} />
-        </span>
-
-        <span className="svx-marketplace-section-copy">
-          <small>{eyebrow}</small>
-          <strong>{title}</strong>
-          <span>{summary}</span>
-        </span>
-
-        <span className="svx-marketplace-section-action">
-          {open ? "Close" : "Edit"}
-          <ChevronDown size={17} />
-        </span>
-      </button>
-
-      {open ? (
-        <div className="svx-marketplace-section-content">
-          {children}
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const POLICY_LABELS={returns:'Returns',exchanges:'Exchanges',cancellations:'Cancellations',warranty:'Warranty and product support'};
+const METHODS={CASH_ON_DELIVERY:'Cash on delivery',MOMO_ON_DELIVERY:'Mobile Money on delivery',PAY_ON_PICKUP:'Pay on pickup',SELLER_APPROVED_OTHER:'Other agreed payment'};
+const BASE='/store/marketplace-store-settings';
+const emptyHours=()=>({enabled:false,days:DAYS.map((_,day)=>({day,enabled:false,open:'08:00',close:'18:00'}))});
+const emptyPolicies=()=>Object.fromEntries(Object.keys(POLICY_LABELS).map(k=>[k,'']));
+const inputClass='svx-marketplace-field';
+const errorText=e=>e?.data?.message||e?.message||'Could not save store settings.';
+function Section({icon:Icon,title,subtitle,action,children,wide=false,profile=false}){return <section className={'mp07-panel'+(wide?' mp07-wide':'')+(profile?' mp07-profile-panel':'')}><header className="mp07-heading"><span className="mp07-icon"><Icon size={21}/></span><div><h2>{title}</h2><p>{subtitle}</p></div>{action&&<div className="mp07-actions">{action}</div>}</header>{children}</section>;}
+function Row({label,children}){return <div className="mp07-row"><strong>{label}</strong><div className="mp07-value">{children}</div></div>;}
+function Toggle({label,checked,disabled,onChange}){return <button type="button" role="switch" aria-label={label} aria-checked={Boolean(checked)} disabled={disabled} className={'mp07-switch '+(checked?'is-on':'')} onClick={()=>onChange(!checked)}><span/></button>;}
+function Edit({active,disabled,onClick}){return <button className="mp07-secondary" type="button" disabled={disabled} aria-expanded={active} onClick={onClick}>{active?'Close':'Edit'}</button>;}
+function Save({busy,disabled,onSave,onCancel}){return <div className="mp07-edit-actions"><button className="mp07-secondary" type="button" disabled={busy} onClick={onCancel}>Cancel</button><button className="mp07-save" type="button" disabled={busy||disabled} onClick={onSave}>{busy?'Saving…':'Save changes'}</button></div>;}
+function money(value,currency){return `${currency||''} ${Number(value||0).toLocaleString('en-RW')}`.trim();}
+function hoursSummary(hours){if(!hours?.enabled)return 'Not scheduled';const active=hours.days.filter(d=>d.enabled);if(!active.length)return 'Closed every day';const same=active.every(d=>d.open===active[0].open&&d.close===active[0].close);return same?`${active.map(d=>DAYS[d.day].slice(0,3)).join(', ')} / ${active[0].open} – ${active[0].close}`:'Custom weekly schedule';}
+function short(value){return value?value.length>75?value.slice(0,72)+'…':value:'Not set';}
+function input(label,value,onChange,props={}){return <label className={inputClass}><span>{label}</span><input value={value??''} onChange={e=>onChange(e.target.value)} {...props}/></label>;}
+function textArea(label,value,onChange,props={}){return <label className={inputClass}><span>{label}</span><textarea value={value??''} onChange={e=>onChange(e.target.value)} {...props}/></label>;}
+export default function SettingsMarketplace(){
+  const client=useQueryClient();const [busy,setBusy]=useState('');const [identity,setIdentity]=useState({});const [opened,setOpened]=useState({});const [drafts,setDrafts]=useState({});const [confirmLogo,setConfirmLogo]=useState(false);
+  const logoInput=useRef(null),coverInput=useRef(null);
+  const profileKey=marketplaceQueryKeys.ownerSettings(),extraKey=[...profileKey,'advanced-mp07'],logoKey=[...profileKey,'business-logo'];
+  const q=useQuery({queryKey:profileKey,queryFn:getMarketplaceProfile,retry:1,refetchOnWindowFocus:false});
+  const extra=useQuery({queryKey:extraKey,queryFn:()=>apiFetch(BASE),retry:1,refetchOnWindowFocus:false,refetchInterval:query=>query.state.data?.settings?.businessHours?.enabled?60000:false});
+  const logoQ=useQuery({queryKey:logoKey,queryFn:getTenantSettings,retry:false,refetchOnWindowFocus:false});
+  const profile=q.data?.profile||{},store=q.data?.store||{},readiness=q.data?.readiness,settings=extra.data?.settings||{};
+  const disabled=Boolean(busy);const extrasReady=extra.isSuccess;
+  const get=(k,base)=>Object.hasOwn(identity,k)?identity[k]:base;
+  const change=(k,v)=>setIdentity(prev=>({...prev,[k]:v}));
+  const identityBase={displayName:profile.displayName||'',description:profile.description||'',publicSlug:profile.publicSlug||'',customerPhone:profile.customerPhone||'',whatsappPhone:profile.whatsappPhone||'',publicEmail:settings.publicEmail||''};
+  const profileDirty=Object.entries(identity).some(([k,v])=>v!==identityBase[k]);
+  const savedLink=profile.publicSlug?`/marketplace/stores/${encodeURIComponent(profile.publicSlug)}`:'';
+  const logo=logoQ.data?.tenant?.logoSignedUrl||logoQ.data?.tenant?.logoUrl||store.logoUrl||'';
+  const cover=extra.data?.coverUrl||'';
+  function syncProfile(data){client.setQueryData(profileKey,old=>({...old,...data,store:data?.store||old?.store}));}
+  function syncExtra(data){client.setQueryData(extraKey,data);}
+  function invalidate(){void client.invalidateQueries({queryKey:marketplaceQueryKeys.all});}
+  async function run(name,action){if(busy)return;setBusy(name);try{await action();}catch(e){toast.error(errorText(e));}finally{setBusy('');}}
+  async function saveProfile(){await run('profile',async()=>{
+    const updates=Object.fromEntries(Object.entries(identity).filter(([k,v])=>k!=='publicEmail'&&v!==identityBase[k]));
+    if(Object.keys(updates).length){const data=await updateMarketplaceProfile(updates);syncProfile(data);setIdentity(prev=>Object.fromEntries(Object.entries(prev).filter(([k])=>k==='publicEmail')));}
+    if(Object.hasOwn(identity,'publicEmail')&&identity.publicEmail!==identityBase.publicEmail){if(!extrasReady)throw Error('Public email settings are not available.');syncExtra(await apiFetch(BASE,{method:'PATCH',body:{publicEmail:identity.publicEmail}}));}
+    setIdentity({});invalidate();toast.success('Store profile saved');
+  });}
+  async function toggleProfile(key,value){await run(key,async()=>{syncProfile(await updateMarketplaceProfile({[key]:value}));invalidate();toast.success(key==='marketplaceEnabled'?(value?'Store is visible':'Store is private'):(value?'Order requests paused':'Order requests enabled'));});}
+  async function copyLink(){if(!savedLink)return;try{await navigator.clipboard.writeText(new URL(savedLink,window.location.origin).href);toast.success('Store link copied');}catch(_){toast.error('Could not copy store link');}}
+  async function upload(kind,file){if(!file)return;const picker=kind==='logo'?logoInput:coverInput;if(picker.current)picker.current.value='';if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>4*1024*1024){toast.error('Choose a PNG, JPEG or WebP image up to 4 MB');return;}await run(kind,async()=>{if(kind==='logo'){await uploadTenantLogoViaApi(file);await logoQ.refetch();}else{const body=new FormData();body.append('file',file);syncExtra(await apiFetch(`${BASE}/cover`,{method:'POST',body}));}invalidate();toast.success(kind==='logo'?'Business logo updated':'Cover photo updated');});if(kind==='logo'&&logoInput.current)logoInput.current.value='';if(kind==='cover'&&coverInput.current)coverInput.current.value='';}
+  async function remove(kind){await run(kind,async()=>{if(kind==='logo'){await apiFetch('/tenants/logo/remove',{method:'POST'});await logoQ.refetch();setConfirmLogo(false);}else syncExtra(await apiFetch(`${BASE}/cover`,{method:'DELETE'}));invalidate();toast.success(kind==='logo'?'Business logo removed':'Cover photo removed');});}
+  function editSection(key,initial){if(opened[key]){setOpened(p=>({...p,[key]:false}));setDrafts(p=>({...p,[key]:undefined}));}else{setDrafts(p=>({...p,[key]:initial}));setOpened(p=>({...p,[key]:true}));}}
+  function draft(key,value){setDrafts(p=>({...p,[key]:value}));}
+  function close(key){setOpened(p=>({...p,[key]:false}));setDrafts(p=>({...p,[key]:undefined}));}
+  async function saveSection(key,path,body,advanced){await run(key,async()=>{const data=await apiFetch(path,{method:'PATCH',body});advanced?syncExtra(data):syncProfile(data);close(key);invalidate();toast.success('Settings saved');});}
+  const deliveryBase={pickupEnabled:Boolean(profile.pickupEnabled),deliveryEnabled:Boolean(profile.deliveryEnabled),defaultDeliveryFee:Number(profile.defaultDeliveryFee||0),deliveryAreas:Array.isArray(profile.deliveryAreas)?profile.deliveryAreas:[]};
+  const delivery=drafts.delivery||deliveryBase;
+  const methods=Array.isArray(profile.paymentMethods)?profile.paymentMethods:[];
+  const payment=drafts.payments||methods;
+  const hours=drafts.hours||settings.businessHours||emptyHours();
+  const notifications=drafts.notifications||{ownerOrderEmail:Boolean(settings.ownerOrderEmail),customerOrderEmail:Boolean(settings.customerOrderEmail)};
+  const policies=drafts.policies||settings.policies||emptyPolicies();
+  const visible=profile.marketplaceEnabled===true,accepting=profile.temporarilyClosed!==true;
+  const requiredChecks=(readiness?.checks||[]).filter(x=>x.required!==false&&!x.done);
+  return <div className="svx-market-owner-page mp07"><div className="svx-market-owner-shell"><MarketplaceOwnerHeader description="Manage your online store, product visibility and performance."/>
+    {q.isPending?<PageSkeleton titleWidth="220px" subtitleWidth="460px" cardCount={4}/>:q.isError?<section className="mp07-panel"><AlertCircle size={20}/><p>{errorText(q.error)}</p><button className="mp07-secondary" onClick={()=>q.refetch()}><RefreshCw size={14}/> Try again</button></section>:
+    <div className="svx-marketplace-page mp07-content">
+      {extra.isError&&<div className="mp07-notice" role="alert"><AlertCircle size={17}/><span>Advanced store settings could not be loaded. Existing store controls remain available.</span><button className="mp07-secondary" onClick={()=>extra.refetch()}>Try again</button></div>}
+      <Section icon={Store} title="Store profile" subtitle="Your store identity on the Marketplace." wide profile action={<><button type="button" className="mp07-secondary" disabled={!profileDirty||disabled} onClick={()=>setIdentity({})}>Cancel</button><button type="button" className="mp07-save" disabled={!profileDirty||disabled} onClick={saveProfile}>{busy==='profile'?'Saving…':'Save changes'}</button></>}>
+        <div className="mp07-profile-grid mp07-profile-complete">
+          <div className="mp07-brand"><div className="mp07-logo">{logo?<img src={logo} alt="Business logo"/>:<ImageIcon size={32}/>}<button className="mp07-image-button" type="button" aria-label="Upload business logo" disabled={disabled} onClick={()=>logoInput.current?.click()}><Camera size={17}/></button></div><input hidden type="file" ref={logoInput} accept="image/png,image/jpeg,image/webp" onChange={e=>upload('logo',e.target.files?.[0])}/><small><span className="mp07-desktop-label">Business logo / 4 MB max</span><span className="mp07-mobile-label">Business logo</span></small>{logo&&<button type="button" className="mp07-text-button" disabled={disabled} onClick={()=>confirmLogo?remove('logo'):setConfirmLogo(true)}>{confirmLogo?'Confirm removal':'Remove logo'}</button>}{confirmLogo&&<small><button type="button" className="mp07-text-button" onClick={()=>setConfirmLogo(false)}>Keep logo</button> / also changes the business logo.</small>}</div>
+          <div className="mp07-fields">{input('Store name',get('displayName',identityBase.displayName),v=>change('displayName',v),{maxLength:180,disabled})}{textArea('Store description',get('description',identityBase.description),v=>change('description',v),{rows:3,maxLength:1200,disabled})}<small className="mp07-count">{get('description',identityBase.description).length} / 1200</small></div>
+          <div className="mp07-cover"><div className="mp07-cover-preview">{cover?<img src={cover} alt="Store cover photo"/>:<div className="mp07-cover-empty"><ImageIcon size={30}/><strong>Store cover photo</strong><span>Wide landscape image / Optional</span></div>}<button type="button" className="mp07-cover-change" disabled={disabled||!extrasReady} onClick={()=>coverInput.current?.click()}><Camera size={16}/>{busy==='cover'?'Saving…':cover?'Change cover':'Upload cover'}</button>{extra.data?.coverConfigured&&<button className="mp07-cover-remove" type="button" aria-label="Remove cover photo" disabled={disabled} onClick={()=>remove('cover')}><Trash2 size={17}/></button>}</div><input hidden type="file" ref={coverInput} accept="image/png,image/jpeg,image/webp" onChange={e=>upload('cover',e.target.files?.[0])}/><small>PNG, JPEG or WebP / 4 MB max</small></div>
         </div>
-      ) : null}
-    </section>
-  );
-}
-
-function LoadingView() {
-  return (
-    <div className="svx-marketplace-page">
-      <PageSkeleton
-        titleWidth="220px"
-        subtitleWidth="460px"
-        cardCount={4}
-      />
-    </div>
-  );
-}
-
-export default function SettingsMarketplace() {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-
-  const [profile, setProfile] = useState(null);
-  const [store, setStore] = useState(null);
-  const [readiness, setReadiness] = useState(null);
-  const [form, setForm] = useState(profileSnapshot(null));
-  const [activeSection, setActiveSection] = useState("");
-  const autoOpenedSection = useRef(false);
-
-  const [saving, setSaving] = useState(false);
-  const [activationBusy, setActivationBusy] = useState(false);
-
-  const marketplaceQuery = useQuery({
-    queryKey:
-      marketplaceQueryKeys.ownerSettings(),
-    queryFn: getMarketplaceProfile,
-    staleTime: 60_000,
-    gcTime: 15 * 60_000,
-    retry: 1,
-    refetchOnWindowFocus: false,
-  });
-
-  useEffect(() => {
-    if (!marketplaceQuery.data) {
-      return;
-    }
-
-    const nextProfile =
-      marketplaceQuery.data?.profile || null;
-
-    setProfile(nextProfile);
-    setStore(
-      marketplaceQuery.data?.store || null,
-    );
-    setReadiness(
-      marketplaceQuery.data?.readiness || null,
-    );
-    setForm(
-      profileSnapshot(nextProfile),
-    );
-  }, [marketplaceQuery.data]);
-
-  const loading =
-    marketplaceQuery.isPending;
-
-  const loadError =
-    marketplaceQuery.isError
-      ? getErrorMessage(
-          marketplaceQuery.error,
-          "Marketplace settings could not be loaded. Check your connection and try again.",
-        )
-      : "";
-
-  const dirty = useMemo(() => {
-    if (!profile) return false;
-
-    return (
-      JSON.stringify(form) !==
-      JSON.stringify(profileSnapshot(profile))
-    );
-  }, [form, profile]);
-
-  const checks = Array.isArray(readiness?.checks)
-    ? readiness.checks
-    : [];
-
-  const missingChecks = checks.filter((check) => !check?.done);
-
-  const marketplaceEnabled = Boolean(profile?.marketplaceEnabled);
-  const marketplaceReady = Boolean(readiness?.ready);
-
-  const publicUrl = form.publicSlug
-    ? `/marketplace/${encodeURIComponent(form.publicSlug)}`
-    : "";
-
-  const publishedProducts = Number(
-    readiness?.counts?.publishedProducts || 0,
-  );
-
-  const firstMissing = missingChecks[0] || null;
-  const firstMissingDetails = firstMissing
-    ? CHECK_DETAILS[firstMissing.key] || null
-    : null;
-
-  const storeNeedsAttention =
-    marketplaceEnabled && !marketplaceReady;
-
-  const statusTitle = storeNeedsAttention
-    ? "Your store needs attention"
-    : marketplaceEnabled
-      ? "Your store is visible"
-      : marketplaceReady
-        ? "Your store is ready to open"
-        : "Finish setting up your store";
-
-  const statusMessage = storeNeedsAttention
-    ? "Complete the missing setup before accepting new order requests."
-    : marketplaceEnabled
-      ? "Customers can discover the products you publish."
-      : marketplaceReady
-        ? "Everything is ready. Open the store when you are ready for customers."
-        : "Complete the missing setting below before opening your store.";
-
-  useEffect(() => {
-    if (
-      autoOpenedSection.current ||
-      !firstMissingDetails?.section
-    ) {
-      return;
-    }
-
-    autoOpenedSection.current = true;
-
-    if (firstMissingDetails.section !== "products") {
-      setActiveSection(firstMissingDetails.section);
-    }
-  }, [firstMissingDetails?.section]);
-
-  const profileSummary = form.description
-    ? `${form.displayName || store?.name || "Store"} · Contact details saved`
-    : "Add a short description customers can understand";
-
-  const deliverySummary = [
-    form.pickupEnabled ? "Pickup" : "",
-    form.deliveryEnabled ? "Delivery" : "",
-  ]
-    .filter(Boolean)
-    .join(" and ") || "Choose pickup, delivery, or both";
-
-  function updateField(key, value) {
-    setForm((current) => ({
-      ...current,
-      [key]: value,
-    }));
-  }
-
-  function openSection(section) {
-    if (!section) {
-      setActiveSection("");
-      return;
-    }
-
-    if (section === "products") {
-      navigate("/app/inventory");
-      return;
-    }
-
-    setActiveSection(section);
-
-    requestAnimationFrame(() => {
-      document
-        .getElementById(`marketplace-${section}`)
-        ?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-    });
-  }
-
-  function continueSetup() {
-    if (!firstMissing) return;
-
-    const details = CHECK_DETAILS[firstMissing.key];
-    openSection(details?.section || "profile");
-  }
-
-  function synchronizeMarketplaceSettings(
-    data,
-  ) {
-    const nextProfile =
-      data?.profile || null;
-
-    const nextStore =
-      data?.store || store || null;
-
-    const nextReadiness =
-      data?.readiness || null;
-
-    setProfile(nextProfile);
-    setStore(nextStore);
-    setReadiness(nextReadiness);
-    setForm(
-      profileSnapshot(nextProfile),
-    );
-
-    queryClient.setQueryData(
-      marketplaceQueryKeys.ownerSettings(),
-      (current) => ({
-        ...(current || {}),
-        ...(data || {}),
-        profile: nextProfile,
-        store: nextStore,
-        readiness: nextReadiness,
-      }),
-    );
-  }
-
-  function buildPayload() {
-    return {
-      displayName: cleanString(form.displayName),
-      description: cleanString(form.description),
-      publicSlug: cleanString(form.publicSlug),
-      customerPhone: cleanString(form.customerPhone),
-      whatsappPhone: cleanString(form.whatsappPhone),
-      pickupEnabled: Boolean(form.pickupEnabled),
-      deliveryEnabled: Boolean(form.deliveryEnabled),
-      temporarilyClosed: Boolean(form.temporarilyClosed),
-    };
-  }
-
-  async function saveSettings() {
-    setSaving(true);
-
-    try {
-      const data = await updateMarketplaceProfile(buildPayload());
-      synchronizeMarketplaceSettings(
-        data,
-      );
-      setActiveSection("");
-
-      void queryClient.invalidateQueries({
-        queryKey: marketplaceQueryKeys.all,
-      });
-
-      toast.success("Marketplace store settings saved");
-    } catch (error) {
-      toast.error(
-        getErrorMessage(
-          error,
-          "Marketplace settings could not be saved.",
-        ),
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function changeMarketplaceVisibility(enable) {
-    if (dirty) {
-      toast.error("Save your changes first");
-      return;
-    }
-
-    setActivationBusy(true);
-
-    try {
-      const data = await updateMarketplaceProfile({
-        marketplaceEnabled: enable,
-      });
-
-      synchronizeMarketplaceSettings(
-        data,
-      );
-
-      void queryClient.invalidateQueries({
-        queryKey: marketplaceQueryKeys.all,
-      });
-
-      toast.success(
-        enable
-          ? "Your store is now visible"
-          : "Your store is now private",
-      );
-    } catch (error) {
-      const details = getErrorDetails(error);
-
-      if (
-        getErrorCode(error) === "MARKETPLACE_NOT_READY" &&
-        details
-      ) {
-        setReadiness(details);
-      }
-
-      toast.error(
-        getErrorMessage(
-          error,
-          "Complete the missing setup before making the store visible.",
-        ),
-      );
-    } finally {
-      setActivationBusy(false);
-    }
-  }
-
-  if (loading) {
-    return <LoadingView />;
-  }
-
-  if (loadError) {
-    return (
-      <section className="svx-marketplace-load-error">
-        <AlertCircle size={22} />
-        <div>
-          <h2>Marketplace is unavailable</h2>
-          <p>{loadError}</p>
-
-          <button
-            type="button"
-            onClick={() =>
-              void marketplaceQuery.refetch()
-            }
-          >
-            <RefreshCw size={16} />
-            Try again
-          </button>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <div className="svx-marketplace-page">
-      <div className="svx-marketplace-intro">
-        <div>
-          <h2>Marketplace store</h2>
-          <p>Manage your public store and selling preferences.</p>
-        </div>
+        <div className="mp07-meta mp07-meta-complete"><div><div className="mp07-meta-title"><Link2 size={15}/> Public store link</div>{input('Store address',get('publicSlug',identityBase.publicSlug),v=>change('publicSlug',v),{maxLength:72,disabled,'aria-label':'Public store slug'})}{savedLink&&<button type="button" className="mp07-copy" onClick={copyLink}><Copy size={14}/><span>Copy store link</span></button>}{savedLink&&<a className="mp07-public-url" href={savedLink} target="_blank" rel="noopener noreferrer"><span className="mp07-desktop-label">{new URL(savedLink,window.location.origin).href}</span><span className="mp07-mobile-label">Open store</span></a>}</div><div><div className="mp07-meta-title"><Phone size={15}/> Contact</div>{input('Public phone',get('customerPhone',identityBase.customerPhone),v=>change('customerPhone',v),{type:'tel',disabled})}{input('Public WhatsApp',get('whatsappPhone',identityBase.whatsappPhone),v=>change('whatsappPhone',v),{type:'tel',disabled})}</div><div><div className="mp07-meta-title"><MapPin size={15}/> Location</div><span>{[store.district,store.sector,store.address].filter(Boolean).join(' / ')||'Not set'}</span><Link to="/app/settings" className="mp07-text-button">Business information</Link></div><div><div className="mp07-meta-title"><Mail size={15}/> Public email</div>{input('Email address',get('publicEmail',identityBase.publicEmail),v=>change('publicEmail',v),{type:'email',maxLength:254,disabled:disabled||!extrasReady,placeholder:'Optional','aria-label':'Public email'})}<small>Only this email is public.</small></div></div>
+      </Section>
+      <div className="mp07-grid mp07-grid-complete">
+        <Section icon={Clock} title="Store operations" subtitle="Visibility, business hours and order handling." action={<Edit active={opened.hours} disabled={disabled||!extrasReady} onClick={()=>editSection('hours',settings.businessHours||emptyHours())}/> }>
+          <div className="mp07-rows"><Row label="Store visibility"><Toggle label="Store visibility" checked={visible} disabled={disabled||(!visible&&readiness?.ready!==true)} onChange={v=>toggleProfile('marketplaceEnabled',v)}/><span>{visible?'Visible to customers':'Private'}</span></Row><Row label="Accepting orders"><Toggle label="Accepting orders" checked={accepting} disabled={disabled} onChange={v=>toggleProfile('temporarilyClosed',!v)}/><span>{!visible?'Store is private':!accepting?'Paused':extra.data?.scheduleOpen===false?'Paused by business hours':'Order requests enabled'}</span></Row><Row label="Business hours"><span>{hoursSummary(settings.businessHours)}</span></Row></div>
+          {!visible&&requiredChecks.length>0&&<div className="mp07-notice"><AlertCircle size={16}/><span>{requiredChecks.map(x=>x.label||x.detail||x.key).join(' / ')}</span><Link to="/app/marketplace/products">Manage products</Link></div>}
+          {opened.hours&&<div className="mp07-editor"><Row label="Use automatic order schedule"><Toggle label="Use business hours" checked={hours.enabled} disabled={disabled} onChange={enabled=>draft('hours',{...hours,enabled})}/></Row><small>{extra.data?.timezone||'Business timezone'} / Orders are paused outside the configured schedule when enabled.</small>{hours.days.map((day,i)=><div key={i} className="mp07-day"><label><input type="checkbox" checked={day.enabled} onChange={e=>draft('hours',{...hours,days:hours.days.map((d,j)=>j===i?{...d,enabled:e.target.checked}:d)})}/>{DAYS[i]}</label><input aria-label={`${DAYS[i]} opening time`} type="time" value={day.open} disabled={!day.enabled||disabled} onChange={e=>draft('hours',{...hours,days:hours.days.map((d,j)=>j===i?{...d,open:e.target.value}:d)})}/><input aria-label={`${DAYS[i]} closing time`} type="time" value={day.close} disabled={!day.enabled||disabled} onChange={e=>draft('hours',{...hours,days:hours.days.map((d,j)=>j===i?{...d,close:e.target.value}:d)})}/></div>)}<Save busy={disabled} onCancel={()=>close('hours')} onSave={()=>saveSection('hours',BASE,{businessHours:hours},true)}/></div>}
+        </Section>
+        <Section icon={Truck} title="Delivery & pickup" subtitle="Fulfilment options, coverage, charges and timing." action={<Edit active={opened.delivery} disabled={disabled} onClick={()=>editSection('delivery',deliveryBase)}/> }>
+          <div className="mp07-rows"><Row label="Pickup"><span>{profile.pickupEnabled?'Enabled':'Disabled'}</span></Row><Row label="Delivery"><span>{profile.deliveryEnabled?'Enabled':'Disabled'}{profile.deliveryEnabled&&deliveryBase.deliveryAreas.length?` / ${deliveryBase.deliveryAreas.join(', ')}`:''}</span></Row><Row label="Delivery charge"><span>{profile.deliveryEnabled?money(profile.defaultDeliveryFee,extra.data?.currency):'Not applicable'}</span></Row></div>
+          {opened.delivery&&<div className="mp07-editor"><Row label="Pickup"><Toggle label="Pickup" checked={delivery.pickupEnabled} disabled={disabled} onChange={v=>draft('delivery',{...delivery,pickupEnabled:v})}/></Row><Row label="Delivery"><Toggle label="Delivery" checked={delivery.deliveryEnabled} disabled={disabled} onChange={v=>draft('delivery',{...delivery,deliveryEnabled:v})}/></Row>{input(`Standard delivery charge (${extra.data?.currency||'currency'})`,delivery.defaultDeliveryFee,v=>draft('delivery',{...delivery,defaultDeliveryFee:v}),{type:'number',min:0,max:1000000000,step:1,disabled})}{textArea('Delivery areas (one per line)',delivery.deliveryAreas.join('\n'),v=>draft('delivery',{...delivery,deliveryAreas:v.split('\n')}),{rows:3,disabled})}<small>Customers confirm coverage and delivery timing with the store. The current standard charge is used by order review.</small><Save busy={disabled} onCancel={()=>close('delivery')} onSave={()=>saveSection('delivery',`${BASE}/delivery`,{...delivery,defaultDeliveryFee:Number(delivery.defaultDeliveryFee)},false)}/></div>}
+        </Section>
+        <Section icon={Wallet} title="Payments & payouts" subtitle="Customer payment methods and your payout account." action={<Edit active={opened.payments} disabled={disabled} onClick={()=>editSection('payments',methods)}/> }>
+          <div className="mp07-rows"><Row label="Payment methods"><span>{methods.map(x=>METHODS[x]||'Unrecognized method').join(' / ')||'Not configured'}</span></Row><Row label="Payout account"><span>Verification not confirmed</span></Row><Row label="Platform commission"><span>3% of product subtotal, excluding delivery</span></Row></div>
+          {opened.payments&&<div className="mp07-editor">{Object.entries(METHODS).map(([k,label])=><label className="mp07-check" key={k}><input type="checkbox" checked={payment.includes(k)} disabled={disabled} onChange={e=>draft('payments',e.target.checked?[...payment,k]:payment.filter(v=>v!==k))}/>{label}</label>)}<small>Online payment activation and payout verification remain controlled by the existing financial authorization service.</small><Save busy={disabled} disabled={!payment.length} onCancel={()=>close('payments')} onSave={()=>saveSection('payments',`${BASE}/payments`,{paymentMethods:payment},false)}/></div>}
+        </Section>
+        <Section icon={Bell} title="Order notifications" subtitle="Automated updates for you and your customers." action={<Edit active={opened.notifications} disabled={disabled||!extrasReady} onClick={()=>editSection('notifications',{ownerOrderEmail:Boolean(settings.ownerOrderEmail),customerOrderEmail:Boolean(settings.customerOrderEmail)})}/> }>
+          <div className="mp07-rows"><Row label="New order alerts"><span>{settings.ownerOrderEmail?(extra.data?.emailMode==='UNAVAILABLE'?'In-app / Email unavailable':extra.data?.emailMode==='TEST_ECHO'?'In-app / Test email':'In-app / Email requested'):'In-app'}</span></Row><Row label="Customer updates"><span>{settings.customerOrderEmail?(extra.data?.emailMode==='UNAVAILABLE'?'Email unavailable':'Email for supported order events'):'Order tracking'}</span></Row><Row label="Channels"><span>In-app / {settings.ownerOrderEmail||settings.customerOrderEmail?'Email':'Email optional'}</span></Row></div>
+          {opened.notifications&&<div className="mp07-editor"><Row label="Email owner on new requests"><Toggle label="Owner email alerts" checked={notifications.ownerOrderEmail} disabled={disabled} onChange={v=>draft('notifications',{...notifications,ownerOrderEmail:v})}/></Row><Row label="Email verified buyers on order updates"><Toggle label="Customer email updates" checked={notifications.customerOrderEmail} disabled={disabled} onChange={v=>draft('notifications',{...notifications,customerOrderEmail:v})}/></Row><small>In-app alerts remain available. {extra.data?.emailMode==='TEST_ECHO'?'Email is in development test mode.':extra.data?.emailMode==='CONFIGURED'?'Email provider configured; delivery is not guaranteed.':'Email provider is not configured.'} SMS order messaging is not available.</small><Save busy={disabled} onCancel={()=>close('notifications')} onSave={()=>saveSection('notifications',BASE,notifications,true)}/></div>}
+        </Section>
       </div>
-
-      <section className="svx-marketplace-status-card">
-        <div>
-          <h1>{statusTitle}</h1>
-          <span>
-            {!marketplaceReady && firstMissingDetails
-              ? firstMissingDetails.title
-              : statusMessage}
-          </span>
-        </div>
-
-        <div className="svx-marketplace-status-actions">
-          {marketplaceEnabled &&
-          marketplaceReady &&
-          publicUrl ? (
-            <Link to={publicUrl}>
-              View store
-              <ExternalLink size={15} />
-            </Link>
-          ) : null}
-
-          {!marketplaceReady ? (
-            <button
-              type="button"
-              className="svx-marketplace-primary-button"
-              onClick={continueSetup}
-            >
-              {firstMissingDetails?.action ||
-                "Continue setup"}
-              <ChevronRight size={17} />
-            </button>
-          ) : (
-            <AsyncButton
-              loading={activationBusy}
-              loadingText="Updating..."
-              disabled={activationBusy || dirty}
-              className="svx-marketplace-primary-button"
-              onClick={() =>
-                changeMarketplaceVisibility(
-                  !marketplaceEnabled,
-                )
-              }
-            >
-              {marketplaceEnabled
-                ? "Make store private"
-                : "Open Marketplace store"}
-            </AsyncButton>
-          )}
-        </div>
-      </section>
-
-      <div className="svx-marketplace-settings-panel">
-      <SectionCard
-        id="marketplace-profile"
-        section="profile"
-        activeSection={activeSection}
-        onOpen={setActiveSection}
-        eyebrow="Public store profile"
-        title="Store information"
-        summary={profileSummary}
-        icon={Store}
-      >
-        <div className="svx-marketplace-form-grid">
-          <label className="svx-marketplace-field">
-            <span>Store name</span>
-            <input
-              value={form.displayName}
-              onChange={(event) =>
-                updateField("displayName", event.target.value)
-              }
-              placeholder={store?.name || "Store name"}
-              maxLength={180}
-            />
-          </label>
-
-          <label className="svx-marketplace-field">
-            <span>Store link</span>
-            <div className="svx-marketplace-slug-input">
-              <small>/marketplace/</small>
-              <input
-                value={form.publicSlug}
-                onChange={(event) =>
-                  updateField("publicSlug", event.target.value)
-                }
-                placeholder="your-store"
-                maxLength={72}
-              />
-            </div>
-          </label>
-
-          <label className="svx-marketplace-field is-wide">
-            <span>Store description</span>
-            <textarea
-              value={form.description}
-              onChange={(event) =>
-                updateField("description", event.target.value)
-              }
-              placeholder="Tell customers what your store sells."
-              maxLength={1200}
-              rows={4}
-            />
-          </label>
-
-          <label className="svx-marketplace-field">
-            <span>Public customer phone</span>
-            <input
-              type="tel"
-              value={form.customerPhone}
-              onChange={(event) =>
-                updateField("customerPhone", event.target.value)
-              }
-              placeholder="Phone shown to Marketplace customers"
-            />
-            <small>
-              If saved, this number is visible to Marketplace customers.
-              Leave it empty to use order requests only.
-            </small>
-          </label>
-
-          <label className="svx-marketplace-field">
-            <span>Public WhatsApp number</span>
-            <input
-              type="tel"
-              value={form.whatsappPhone}
-              onChange={(event) =>
-                updateField("whatsappPhone", event.target.value)
-              }
-              placeholder="WhatsApp number shown publicly"
-            />
-            <small>
-              If saved, this number is visible and may be used for a
-              WhatsApp contact action.
-            </small>
-          </label>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        id="marketplace-delivery"
-        section="delivery"
-        activeSection={activeSection}
-        onOpen={setActiveSection}
-        eyebrow="Pickup and delivery"
-        title="Pickup and delivery"
-        summary={deliverySummary}
-        icon={Truck}
-      >
-        <div className="svx-marketplace-toggle-stack">
-          <ToggleRow
-            title="Pickup from store"
-            detail="Customers collect confirmed products from your store."
-            checked={form.pickupEnabled}
-            onChange={(value) =>
-              updateField("pickupEnabled", value)
-            }
-            icon={Store}
-          />
-
-          <ToggleRow
-            title="Delivery from store"
-            detail="Free within Kigali. Outside Kigali, agree the delivery cost with the customer."
-            checked={form.deliveryEnabled}
-            onChange={(value) =>
-              updateField("deliveryEnabled", value)
-            }
-            icon={Truck}
-          />
-
-        </div>
-
-        {form.deliveryEnabled ? (
-          <div className="svx-marketplace-delivery-panel">
-            <div className="svx-marketplace-field">
-              <span>Delivery within Kigali</span>
-              <strong>Free delivery</strong>
-              <small>
-                The delivery cost should already be included
-                in the product price.
-              </small>
-            </div>
-
-            <div className="svx-marketplace-field">
-              <span>Delivery outside Kigali</span>
-              <strong>Cost agreed with the customer</strong>
-              <small>
-                Confirm the delivery cost before accepting
-                the customer order.
-              </small>
-            </div>
-          </div>
-        ) : null}
-      </SectionCard>
-
-      <section className="svx-marketplace-products-card">
-        <span className="svx-marketplace-products-icon">
-          <PackageCheck size={22} />
-        </span>
-
-        <div>
-          <p>Products</p>
-          <h2>
-            {publishedProducts
-              ? `${publishedProducts} ${
-                  publishedProducts === 1 ? "product" : "products"
-                } visible`
-              : "No products visible yet"}
-          </h2>
-          <span>
-            Choose which products customers can see from Stock.
-          </span>
-        </div>
-
-        <Link to="/app/inventory">
-          Choose products
-          <ChevronRight size={17} />
-        </Link>
-      </section>
-
-      {marketplaceEnabled ? (
-      <SectionCard
-          id="marketplace-availability"
-          section="availability"
-          activeSection={activeSection}
-          onOpen={setActiveSection}
-          eyebrow="Store availability"
-          title="Accepting order requests"
-          summary={
-            form.temporarilyClosed
-              ? "New order requests are paused"
-              : "Customers can send new order requests"
-          }
-          icon={AlertCircle}
-        >
-          <div className="svx-marketplace-toggle-stack">
-            <ToggleRow
-              title="Pause new order requests"
-              detail="Keep products visible while temporarily stopping new order requests."
-              checked={form.temporarilyClosed}
-              onChange={(value) =>
-                updateField("temporarilyClosed", value)
-              }
-              icon={AlertCircle}
-            />
-          </div>
-        </SectionCard>
-      ) : null}
-
-      </div>
-
-      {dirty ? (
-        <div className="svx-marketplace-save-bar">
-          <span>Unsaved changes</span>
-
-          <AsyncButton
-            loading={saving}
-            loadingText="Saving..."
-            onClick={saveSettings}
-          >
-            <Save size={16} />
-            Save changes
-          </AsyncButton>
-        </div>
-      ) : null}
-    </div>
-  );
+      <Section icon={FileText} title="Store policies" subtitle="Returns, exchanges, cancellations and other policies." wide action={<Edit active={opened.policies} disabled={disabled||!extrasReady} onClick={()=>editSection('policies',settings.policies||emptyPolicies())}/> }>
+        <div className="mp07-policy-summary">{Object.entries(POLICY_LABELS).map(([k,label])=><div key={k}><strong>{label}</strong><span>{short(settings.policies?.[k])}</span></div>)}</div>
+        {opened.policies&&<div className="mp07-editor mp07-policy-fields">{Object.entries(POLICY_LABELS).map(([k,label])=><div key={k}>{textArea(label,policies[k]||'',v=>draft('policies',{...policies,[k]:v}),{maxLength:1200,rows:3,disabled})}</div>)}<Save busy={disabled} onCancel={()=>close('policies')} onSave={()=>saveSection('policies',BASE,{policies},true)}/></div>}
+      </Section>
+    </div>}
+  </div></div>;
 }

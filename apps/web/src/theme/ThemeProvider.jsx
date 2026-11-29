@@ -5,9 +5,18 @@ const STORAGE_KEY = "storvex_theme_mode";
 
 function getStoredTheme() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === "light" || raw === "dark" || raw === "system") return raw;
+    // Shared Marketplace theme preference takes precedence.
+    const marketplace = localStorage.getItem("storvex-theme");
+    if (marketplace === "light" || marketplace === "dark") {
+      return marketplace;
+    }
+
+    const legacy = localStorage.getItem(STORAGE_KEY);
+    if (legacy === "light" || legacy === "dark" || legacy === "system") {
+      return legacy;
+    }
   } catch {}
+
   return "system";
 }
 
@@ -33,8 +42,13 @@ export function ThemeProvider({ children }) {
       setResolvedTheme(nextResolved);
 
       const root = document.documentElement;
-      if (nextResolved === "dark") root.classList.add("dark");
-      else root.classList.remove("dark");
+      root.setAttribute("data-theme", nextResolved);
+      root.classList.toggle("dark", nextResolved === "dark");
+      root.style.colorScheme = nextResolved;
+
+      try {
+        localStorage.setItem("storvex-theme", nextResolved);
+      } catch {}
     }
 
     applyTheme(mode);

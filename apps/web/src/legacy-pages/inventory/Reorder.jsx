@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useInventoryCostAccess,
+  AcquisitionCostFields,
+  acquisitionError,
+} from "./InventoryCostFields";
+import PremiumFilterSelect from "./PremiumFilterSelect";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -209,7 +215,83 @@ function EmptyState({ title, text }) {
   );
 }
 
+// STORVEX_DIRECT_RESTOCK_20261125 — existing product API; no new mutation path.
+// STORVEX_RESTOCK_PREMIUM_20261125
+function RestockProductPicker({ open, product, saving, onSelect, branch }) {
+  const [query, setQuery] = useState("");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const searchRef = useRef(null);
+  const previousProduct = useRef(product);
+  useEffect(() => {
+    const returning = open && previousProduct.current && !product;
+    previousProduct.current = product;
+    if (!returning) return;
+    const frame = requestAnimationFrame(() => searchRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [open, product]);
+  useEffect(() => { if (open) { setLoading(true); setQuery(""); setProducts([]); setError(""); } }, [open]);
+  useEffect(() => {
+    if (!open || product) return undefined;
+    let cancelled = false;
+    setLoading(true); setError(""); setProducts([]);
+    const timer = window.setTimeout(async () => {
+      try {
+        const term = query.trim();
+        const requests = term ? [getProducts({ active: true, limit: 50, sort: "name", q: term })] : [getProducts({ active: true, limit: 5, outOfStock: true, sort: "name" }), getProducts({ active: true, limit: 5, lowStock: true, threshold: 5, sort: "stock_low" }), getProducts({ active: true, limit: 5, sort: "name" })];
+        const results = await Promise.all(requests);
+        const unique = [...new Map(results.flatMap(r => Array.isArray(r?.products) ? r.products : []).map(item => [item.id, item])).values()];
+        if (!cancelled) setProducts(
+          term
+            ? unique
+            : [...unique]
+                .sort((a, b) =>
+                  productStock(a) - productStock(b) ||
+                  productName(a).localeCompare(productName(b))
+                )
+                .slice(0, 5)
+        );
+      } catch (err) {
+        if (!cancelled) { setError("Could not load products. Please try again."); handleSubscriptionBlockedError(err, { toastId: "restock-product-picker-blocked" }); }
+      } finally { if (!cancelled) setLoading(false); }
+    }, 250);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [open, product, query, branch, retry]);
+  function thumb(item) {
+    const url = [item?.imageUrl, item?.thumbnailUrl, item?.image?.url, item?.images?.[0]?.url, typeof item?.images?.[0] === "string" ? item.images[0] : null].find(v => typeof v === "string" && v.trim());
+    return <span className="svx-premium-thumb"><Boxes size={19} aria-hidden="true" />{url && <img src={url} alt="" onError={e => { e.currentTarget.style.display = "none"; }} />}</span>;
+  }
+  function meta(item) { return [...new Set([cleanString(item?.brand), cleanString(item?.category)].filter(Boolean))].join(" / "); }
+  const branchName = cleanString(localStorage.getItem("activeBranchName")) || "Current branch";
+  return <section className="svx-direct-restock-picker" aria-label={product ? "Selected product" : "Product selection"}>
+    <div className="svx-premium-branch"><span><Warehouse size={20} aria-hidden="true" /></span><div><small>Receiving branch</small><strong>{branchName}</strong></div></div>
+    {product ? <div className="svx-direct-restock-selected" key="selected">
+      {thumb(product)}<div className="svx-premium-product-copy"><strong>{productName(product)}</strong><small>{meta(product)}</small></div>
+      <button type="button" disabled={saving || !open} onClick={() => { setLoading(true); setError(""); onSelect(null); requestAnimationFrame(() => searchRef.current?.focus()); }}>Change</button>
+    </div> : <div className="svx-premium-selection" key="selection">
+      <div className="svx-direct-restock-label">Select product <span aria-hidden="true">*</span></div>
+      <label className="svx-direct-restock-search"><Search size={17} aria-hidden="true" /><input ref={searchRef} aria-label="Search products" type="search" placeholder="Search products" value={query} disabled={!open || saving} onChange={e => { setLoading(true); setError(""); setQuery(e.target.value); }} onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }} /></label>
+      <div className="svx-premium-list-heading"><strong>{query.trim() ? "Search results" : "Products"}{!loading && !error ? ` (${products.length})` : ""}</strong>{!query.trim() && <small>Lowest stock first</small>}</div>
+      <div className="svx-direct-restock-results" aria-busy={loading}>
+        {loading ? <div className="svx-restock-picker-skeleton" role="status" aria-label="Loading products">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div className="svx-restock-picker-skeleton-row" key={index} aria-hidden="true">
+              <span className="svx-restock-picker-skeleton-photo" />
+              <span className="svx-restock-picker-skeleton-copy"><span /><span /></span>
+              <span className="svx-restock-picker-skeleton-stock" />
+            </div>
+          ))}
+        </div> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={() => setRetry(n => n + 1)}>Try again</button></div> : products.length ? products.map(item => <button type="button" key={item.id} disabled={!open || saving} onClick={() => onSelect(item)}>{thumb(item)}<span className="svx-premium-product-copy"><strong>{productName(item)}</strong><small>{meta(item)}</small></span><span className={cx("svx-direct-restock-available", productStock(item) <= 0 && "is-out")}>{formatNumber(productStock(item))} in stock</span></button>) : <p role="status">No matching products.</p>}
+      </div>
+      {!loading && !error && query.trim() && products.length >= 50 && <small className="svx-direct-restock-hint">Refine your search to see more specific results.</small>}
+    </div>}
+  </section>;
+}
+
 function StockDrawer({
+  costAccess,
   open,
   product,
   form,
@@ -217,8 +299,39 @@ function StockDrawer({
   onClose,
   onChange,
   onSubmit,
+  picker = null,
+  onBack,
 }) {
-  if (!open || !product || typeof document === "undefined") return null;
+  // STORVEX_RESTOCK_POLISH_20261125
+  const [mounted, setMounted] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const retained = useRef(null);
+  const drawerRef = useRef(null);
+  const triggerRef = useRef(null);
+  if (open && (product || picker)) retained.current = { product, form, picker };
+  useEffect(() => {
+    if (open) {
+      triggerRef.current = document.activeElement;
+      setMounted(true);
+      let next;
+      const frame = requestAnimationFrame(() => { next = requestAnimationFrame(() => setEntered(true)); });
+      return () => { cancelAnimationFrame(frame); if (next) cancelAnimationFrame(next); };
+    }
+    setEntered(false);
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300;
+    const timer = setTimeout(() => {
+      setMounted(false);
+      triggerRef.current?.focus?.();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [open]);
+  useEffect(() => {
+    if (entered && open) drawerRef.current?.querySelector(".svx-restock-stock-close")?.focus();
+  }, [entered, open]);
+  if ((!open && !mounted) || !retained.current || typeof document === "undefined") return null;
+  product = open ? product : retained.current.product;
+  picker = open ? picker : retained.current.picker;
+  form = open ? form : retained.current.form;
 
   const currentQty = productStock(product);
   const type = cleanString(form.type).toUpperCase();
@@ -226,21 +339,31 @@ function StockDrawer({
   const previewQty = stockPreview(currentQty, form);
 
   return createPortal(
-    <div className="svx-restock-stock-layer" role="dialog" aria-modal="true" aria-label="Update stock">
+    <div className={cx("svx-restock-stock-layer", entered && open && "is-entered")} role="dialog" aria-modal="true" aria-label={picker ? "Restock" : "Update stock"}>
       <button
         type="button"
         className="svx-restock-stock-backdrop"
         aria-label="Close update stock"
+        tabIndex={-1}
         onClick={onClose}
         disabled={saving}
       />
 
-      <form className="svx-restock-stock-drawer" onSubmit={onSubmit}>
+      <form ref={drawerRef} className={cx("svx-restock-stock-drawer", picker && "svx-premium-restock", picker && product && "has-product")} onSubmit={open ? onSubmit : (event) => event.preventDefault()} onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const nodes = [...event.currentTarget.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')].filter(node => node.getClientRects().length);
+        const first = nodes[0], last = nodes[nodes.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }}>
         <header className="svx-restock-stock-head">
           <div>
             <span>Stock movement</span>
-            <h2>Update stock</h2>
-            <p>{productName(product)}</p>
+            <div className="svx-restock-heading-row">
+              {picker && product && <button type="button" className="svx-restock-back-icon" aria-label="Back to product search" title="Back to product search" disabled={saving || !open} onClick={onBack}><ArrowLeft size={20} aria-hidden="true" /></button>}
+              <h2>{picker ? "Restock" : "Update stock"}</h2>
+            </div>
+            <p>{picker ? "Add received stock to your inventory." : productName(product)}</p>
           </div>
 
           <button type="button" onClick={onClose} className="svx-restock-stock-close" disabled={saving}>
@@ -248,6 +371,8 @@ function StockDrawer({
           </button>
         </header>
 
+        {picker}
+        {product && <>
         <section className="svx-restock-stock-current">
           <div>
             <span>Current stock</span>
@@ -257,16 +382,16 @@ function StockDrawer({
           <div className="svx-restock-stock-arrow">›</div>
 
           <div>
-            <span>After update</span>
+            <span>{picker ? "Stock after restock" : "After update"}</span>
             <strong>{formatNumber(previewQty)}</strong>
           </div>
         </section>
 
-        <section className="svx-restock-mode-grid" aria-label="Stock movement type">
+        {!picker && <section className="svx-restock-mode-grid" aria-label="Stock movement type">
           {[
             { value: "RESTOCK", label: "Restock", text: "New stock arrived" },
             { value: "LOSS", label: "Loss", text: "Stock left without sale" },
-            { value: "CORRECTION", label: "Correction", text: "Fix counted stock" },
+
           ].map((item) => (
             <button
               key={item.value}
@@ -279,9 +404,9 @@ function StockDrawer({
               <span>{item.text}</span>
             </button>
           ))}
-        </section>
+        </section>}
 
-        <div className="svx-restock-stock-note">
+        <div hidden={!!picker} className="svx-restock-stock-note">
           <AlertTriangle size={17} strokeWidth={2.35} />
           <span>{copy.note}</span>
         </div>
@@ -301,7 +426,9 @@ function StockDrawer({
             </label>
           ) : (
             <label>
-              <span>{copy.quantityLabel}</span>
+              <span>{picker ? "Quantity received *" : copy.quantityLabel}</span>
+              <div className={picker ? "svx-premium-stepper" : undefined}>
+              {picker && <button type="button" aria-label="Decrease quantity" disabled={saving || !open || Number(form.quantity) <= 1} onClick={() => onChange("quantity", Math.max(1, Number(form.quantity || 1) - 1))}>−</button>}
               <input
                 type="number"
                 min="1"
@@ -310,39 +437,30 @@ function StockDrawer({
                 placeholder={copy.quantityPlaceholder}
                 disabled={saving}
               />
+              {picker && <button type="button" aria-label="Increase quantity" disabled={saving || !open} onClick={() => onChange("quantity", Number(form.quantity || 0) + 1)}>+</button>}
+              </div>
             </label>
           )}
 
-          <label>
-            <span>
-              Reason <b aria-hidden="true">*</b>
-            </span>
-            <select
-              value={form.reason}
-              onChange={(event) =>
-                onChange(
-                  "reason",
-                  event.target.value,
-                )
-              }
-              disabled={saving}
-              required
-            >
-              {stockAdjustmentReasons(
-                type,
-              ).map((reason) => (
-                <option
-                  key={reason.value}
-                  value={reason.value}
-                >
-                  {reason.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <PremiumFilterSelect
+            label="Reason"
+            value={form.reason}
+            options={stockAdjustmentReasons(type)}
+            onChange={(value) => onChange("reason", value)}
+            disabled={saving || !open}
+            required
+            drawer
+          />
 
-          <label>
-            <span>Additional details</span>
+          <AcquisitionCostFields
+              form={form}
+              currentQty={productStock(product)}
+              access={costAccess}
+              onChange={onChange}
+              saving={saving}
+            />
+<label>
+            <span>Additional details {form.reason === "OTHER" ? "(required)" : "(optional)"}</span>
             <textarea
               value={form.note}
               onChange={(event) => onChange("note", event.target.value)}
@@ -352,18 +470,22 @@ function StockDrawer({
           </label>
         </div>
 
+        </>}
         <footer className="svx-restock-stock-actions">
           <button type="button" onClick={onClose} disabled={saving} className="svx-restock-cancel-button">
             Cancel
           </button>
 
-          <AsyncButton
+
+
+<AsyncButton
             type="submit"
             loading={saving}
+            disabled={!product || !open}
             loadingText="Saving..."
             className="svx-restock-save-button"
           >
-            Save stock update
+            {picker ? "Save restock" : "Save stock update"}
           </AsyncButton>
         </footer>
       </form>
@@ -388,7 +510,7 @@ function PageSkeleton() {
   );
 }
 
-export default function Reorder() {
+function Reorder({ drawerOnly = false, requestedOpen = false, onRequestClose, onSaved } = {}) {
   const navigate = useNavigate();
 
   const [threshold, setThreshold] = useState(5);
@@ -403,6 +525,7 @@ export default function Reorder() {
   const [stockOpen, setStockOpen] = useState(false);
   const [stockProduct, setStockProduct] = useState(null);
   const [stockSaving, setStockSaving] = useState(false);
+  const costAccess = useInventoryCostAccess(stockOpen);
   const [stockForm, setStockForm] = useState({
     type: "RESTOCK",
     quantity: 1,
@@ -411,6 +534,31 @@ export default function Reorder() {
       defaultStockAdjustmentReason("RESTOCK"),
     note: "",
   });
+
+  useEffect(() => {
+    if (drawerOnly && requestedOpen) {
+      setStockProduct(null);
+      setStockForm({ type: "RESTOCK", quantity: "", newStockQty: 0, reason: defaultStockAdjustmentReason("RESTOCK"), note: "" });
+      setActiveBranchLabel(branchLabelFromStorage());
+      setStockOpen(true);
+    }
+  }, [drawerOnly, requestedOpen]);
+
+  useEffect(() => {
+    if (!drawerOnly || !stockOpen) return undefined;
+    function onBranchChanged() {
+      if (stockSaving) return;
+      toast.error("Branch changed. Reopen Restock to continue.");
+      closeStockDrawer();
+    }
+    window.addEventListener("storvex:branch-changed", onBranchChanged);
+    return () => window.removeEventListener("storvex:branch-changed", onBranchChanged);
+  }, [drawerOnly, stockOpen, stockSaving]);
+
+  function selectRestockProduct(product) {
+    setStockProduct(product);
+    setStockForm({ type: "RESTOCK", quantity: "", newStockQty: productStock(product), reason: defaultStockAdjustmentReason("RESTOCK"), note: "" });
+  }
 
   async function load() {
     setLoading(true);
@@ -453,16 +601,18 @@ export default function Reorder() {
   }
 
   useEffect(() => {
+    if (drawerOnly) return undefined;
     const timer = window.setTimeout(load, 250);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [threshold]);
+  }, [threshold, drawerOnly]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [tab, threshold, outRows.length, lowRows.length]);
 
   useEffect(() => {
+    if (drawerOnly) return undefined;
     function onBranchChanged() {
       setActiveBranchLabel(branchLabelFromStorage());
       setVisibleCount(PAGE_SIZE);
@@ -477,13 +627,13 @@ export default function Reorder() {
       window.removeEventListener("storvex:workspace-refreshed", onBranchChanged);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [drawerOnly]);
 
   useEffect(() => {
     if (!stockOpen) return undefined;
 
     function onEscape(event) {
-      if (event.key === "Escape") setStockOpen(false);
+      if (event.key === "Escape" && !event.defaultPrevented && !stockSaving) closeStockDrawer();
     }
 
     const previousOverflow = document.body.style.overflow;
@@ -494,7 +644,7 @@ export default function Reorder() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onEscape);
     };
-  }, [stockOpen]);
+  }, [stockOpen, stockSaving]);
 
   async function handleDownloadPdf() {
     if (downloading) return;
@@ -530,19 +680,26 @@ export default function Reorder() {
 
   function closeStockDrawer() {
     if (stockSaving) return;
-
     setStockOpen(false);
     setStockProduct(null);
+    if (drawerOnly) onRequestClose?.();
   }
 
   function updateStockForm(key, value) {
+    if (
+      key === "type" &&
+      !["RESTOCK", "LOSS"].includes(value)
+    ) return;
+
     setStockForm((current) => ({
       ...current,
       [key]: value,
       ...(key === "type"
         ? {
-            quantity: value === "CORRECTION" ? current.quantity : current.quantity || 1,
-            newStockQty: value === "CORRECTION" && stockProduct ? productStock(stockProduct) : current.newStockQty,
+            acquisitionUnitCost: "",
+            acquisitionEvidenceReference: "",
+
+            quantity: current.quantity || 1,
             reason:
               defaultStockAdjustmentReason(
                 value,
@@ -559,6 +716,15 @@ export default function Reorder() {
     const quantity = Number(stockForm.quantity);
     const newStockQty = Number(stockForm.newStockQty);
     const currentQty = productStock(stockProduct);
+
+    const costError = acquisitionError(
+      stockForm, currentQty, costAccess
+    );
+
+    if (costError) {
+      toast.error(costError);
+      return false;
+    }
 
     const reason = cleanString(
       stockForm.reason,
@@ -581,7 +747,7 @@ export default function Reorder() {
       return false;
     }
 
-    if (!["RESTOCK", "LOSS", "CORRECTION"].includes(type)) {
+    if (!["RESTOCK", "LOSS"].includes(type)) {
       toast.error("Choose a stock movement type");
       return false;
     }
@@ -611,7 +777,12 @@ export default function Reorder() {
   async function submitStockChange(event) {
     event.preventDefault();
 
-    if (!stockProduct || !validateStockForm()) return;
+    if (stockSaving || !stockOpen || !stockProduct || !validateStockForm()) return;
+    if (drawerOnly && branchLabelFromStorage() !== activeBranchLabel) {
+      toast.error("The active branch changed. Reopen Restock before saving.");
+      closeStockDrawer();
+      return;
+    }
 
     const type = cleanString(stockForm.type).toUpperCase();
 
@@ -633,12 +804,23 @@ export default function Reorder() {
               note: cleanString(stockForm.note),
             };
 
-      await adjustStock(stockProduct.id, payload);
+      await adjustStock(stockProduct.id, {
+        ...payload,
+        ...(costAccess.active && costAccess.owner ? {
+          acquisitionUnitCost: stockForm.acquisitionUnitCost,
+          acquisitionEvidenceReference: stockForm.acquisitionEvidenceReference,
+        } : {}),
+      });
 
       toast.success("Stock updated");
       setStockOpen(false);
       setStockProduct(null);
-      await load();
+      if (drawerOnly) {
+        onRequestClose?.();
+        onSaved?.();
+      } else {
+        await load();
+      }
     } catch (error) {
       if (handleSubscriptionBlockedError(error, { toastId: "reorder-stock-change-blocked" })) {
         return;
@@ -687,6 +869,13 @@ export default function Reorder() {
     [activeBranchLabel, loading, lowRows.length, outRows.length, urgentCount],
   );
 
+  if (drawerOnly) return <StockDrawer costAccess={costAccess}
+    open={stockOpen} product={stockProduct} form={stockForm} saving={stockSaving}
+    onClose={closeStockDrawer} onChange={updateStockForm} onSubmit={submitStockChange}
+    onBack={() => selectRestockProduct(null)}
+    picker={<RestockProductPicker open={stockOpen} product={stockProduct} saving={stockSaving} onSelect={selectRestockProduct} branch={activeBranchLabel} />}
+  />;
+
   if (loading && outRows.length === 0 && lowRows.length === 0) {
     return <PageSkeleton />;
   }
@@ -694,7 +883,7 @@ export default function Reorder() {
   return (
     <main className="svx-restock-page">
       <div className="svx-restock-shell">
-        <StockDrawer
+        <StockDrawer costAccess={costAccess}
           open={stockOpen}
           product={stockProduct}
           form={stockForm}
@@ -711,8 +900,7 @@ export default function Reorder() {
               <span>Inventory</span>
             </button>
 
-            <p className="svx-restock-kicker">Restock list</p>
-            <h1>Products that need stock.</h1>
+            <h1>Restock</h1>
             <p className="svx-restock-hero-text">
               Only products that are out of stock or close to running out in{" "}
               <strong>{activeBranchLabel}</strong>.
@@ -755,7 +943,7 @@ export default function Reorder() {
         <section className="svx-restock-board">
           <div className="svx-restock-board-head">
             <div>
-              <h2>Action list</h2>
+              <h2>Products needing restock</h2>
               <p>Review what needs attention first, then add stock from the same screen.</p>
             </div>
 
@@ -794,7 +982,7 @@ export default function Reorder() {
             <Search size={16} strokeWidth={2.35} />
             <span>
               Showing {formatNumber(visibleRows.length)} of {formatNumber(rows.length)} item
-              {rows.length === 1 ? "" : "s"}. The list is limited to meaningful stock actions only.
+              {rows.length === 1 ? "" : "s"}.
             </span>
           </div>
 
@@ -806,6 +994,7 @@ export default function Reorder() {
           ) : (
             <>
               <div className="svx-restock-list">
+                <div className="svx-restock-table-head" aria-hidden="true"><span>Product</span><span>Available</span><span>Alert level</span><span>Selling price</span><span>Suggested add</span><span>Status / Actions</span></div>
                 {visibleRows.map((product) => (
                   <RestockCard
                     key={product.id}
@@ -837,3 +1026,13 @@ export default function Reorder() {
     </main>
   );
 }
+
+// Preserve the former route as a compatibility redirect, not a separate screen.
+export default function ReorderRoute() {
+  const navigate = useNavigate();
+  useEffect(() => { navigate("/app/products?restock=1", { replace: true }); }, [navigate]);
+  return null;
+}
+export function WorkspaceRestockDrawer(props) { return <Reorder drawerOnly {...props} />; }
+
+// STORVEX_RESTOCK_LOWEST_FIVE

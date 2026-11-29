@@ -1,0 +1,238 @@
+/* STORVEX P05 / approved Online Store visual parity, 2026-11-20.
+ * Presentation only. No changes to Marketplace state, provider custody or save behavior.
+ * Shared by Add Product and Edit Product; Product & Stock is not targeted. */
+.svx-product-page .svx-p05-online-placeholder:not([hidden]),
+.svx-edit-page .svx-p05-online-placeholder:not([hidden]) {
+  --svx-online-lime:#e4f449;
+  --svx-online-coral:#ff5961;
+  --svx-online-round:16px;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  max-width:none!important;
+  margin-inline:0!important;
+  box-shadow:none!important;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+/* Full-width store heading: a clear status panel, not another nested card. */
+.svx-p05-online-placeholder .svx-p05-online-heading-premium {
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:22px 24px 22px 82px!important;
+  margin:0 0 18px!important;
+  min-height:94px;position:relative;
+  border:1px solid var(--product-border)!important;
+  background:var(--product-card-soft)!important;
+  border-radius:var(--svx-online-round)!important;
+}
+.svx-p05-online-placeholder .svx-p05-online-heading-premium::before {
+  content:"";position:absolute;left:22px;top:50%;transform:translateY(-50%);
+  width:43px;height:43px;border-radius:12px;background-color:var(--svx-online-lime);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222922' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10h16l-1 11H5L4 10Z'/%3E%3Cpath d='M3 10 5 3h14l2 7'/%3E%3Cpath d='M9 21v-8h6v8'/%3E%3Cpath d='M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0'/%3E%3C/svg%3E");
+  background-position:center;background-size:24px;background-repeat:no-repeat;
+}
+.svx-p05-online-placeholder .svx-p05-online-heading-premium h2 {
+ font-size:22px!important;font-weight:800!important;line-height:1.25!important;letter-spacing:-.045em!important;margin:0 0 5px!important;
+}
+.svx-p05-online-placeholder .svx-p05-online-heading-premium p {
+ margin:0!important;font-size:12px!important;line-height:1.55!important;max-width:560px;
+}
+.svx-p05-online-placeholder .svx-p05-draft-badge {
+ font-size:11px!important;font-weight:750!important;border:1px solid var(--product-border)!important;
+ padding:9px 13px!important;min-width:max-content;border-radius:999px!important;
+}
+.svx-p05-online-placeholder .svx-p05-draft-badge::before {
+ content:"";display:inline-block;vertical-align:middle;margin-right:8px;width:8px;height:8px;border-radius:50%;background:#c5d941;
+}
+/* Replace repetitive warning block with a discreet operational note. */
+.svx-p05-online-placeholder .svx-p05-draft-notice {
+ display:none!important;
+}
+.svx-p05-online-placeholder .svx-p05-approved-grid {
+ display:grid!important;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)!important;
+ gap:18px!important;align-items:start!important;margin:0!important;
+}
+.svx-p05-online-placeholder .svx-p05-approved-left,
+.svx-p05-online-placeholder .svx-p05-approved-right {display:grid!important;gap:18px!important;min-width:0;align-content:start!important;}
+.svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-online-group,
+.svx-p05-online-placeholder .svx-p05-approved-visibility {
+ position:relative;border:1px solid var(--product-border)!important;
+ background:var(--product-card)!important;
+ border-radius:var(--svx-online-round)!important;
+ padding:22px!important;box-shadow:none!important;margin:0!important;
+}
+/* Icon-led headings, without injecting nonfunctional fields or controls. */
+.svx-p05-online-placeholder .svx-p05-online-group-head {
+ min-height:44px;padding:0 0 0 52px!important;position:relative;margin-bottom:22px!important;
+}
+.svx-p05-online-placeholder .svx-p05-online-group-head::before,
+.svx-p05-online-placeholder .svx-p05-approved-visibility::before {
+ content:"";position:absolute;width:38px;height:38px;border-radius:11px;
+ background-color:var(--svx-online-lime);
+ background-repeat:no-repeat;background-position:center;background-size:21px;
+ left:0;top:0;
+}
+.svx-p05-online-placeholder .svx-p05-online-group-head::before {
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b3020' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 3.5h6M9 9h6M9 13h6M9 17h4'/%3E%3C/svg%3E");
+}
+.svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-online-group:first-child .svx-p05-online-group-head::before {
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b3020' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h10l8 8-10 10L3 13V3Z'/%3E%3Ccircle cx='8' cy='8' r='1.3'/%3E%3C/svg%3E");
+}
+.svx-p05-online-placeholder .svx-p05-online-readiness .svx-p05-online-group-head::before {
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b3020' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='m8 13 3 3 5-6M9 3h6'/%3E%3C/svg%3E");
+}
+.svx-p05-online-placeholder .svx-p05-online-group-head h3,
+.svx-p05-online-placeholder .svx-p05-approved-visibility h3 {
+ margin:0 0 4px!important;font-size:16px!important;font-weight:800!important;letter-spacing:-.025em!important;line-height:1.25!important;
+}
+.svx-p05-online-placeholder .svx-p05-online-group-head p,
+.svx-p05-online-placeholder .svx-p05-approved-visibility >p {
+ margin:0!important;font-size:11px!important;line-height:1.5!important;
+}
+.svx-p05-online-placeholder .svx-p05-listing-grid {gap:15px!important;}
+.svx-p05-online-placeholder .svx-p05-listing-grid label,
+.svx-p05-online-placeholder .svx-p05-taxonomy-field label,
+.svx-p05-online-placeholder .svx-p05-locked-label {font-size:12px!important;font-weight:700!important;}
+.svx-p05-online-placeholder .svx-p05-listing-grid input,
+.svx-p05-online-placeholder .svx-p05-listing-grid textarea,
+.svx-p05-online-placeholder .svx-p05-locked-value {
+ min-height:42px;border-radius:9px!important;
+}
+.svx-p05-online-placeholder .svx-p05-listing-grid textarea {min-height:104px!important;resize:vertical;}
+.svx-p05-online-placeholder .svx-p05-field-hint {font-size:10px!important;line-height:1.5!important;}
+.svx-p05-online-placeholder .svx-p05-locked-category small {font-size:10px!important;line-height:1.45!important;}
+.svx-p05-online-placeholder .svx-p05-locked-value {background:var(--product-card-soft)!important;}
+/* Pricing: make the actual selling price visually prominent; retail remains contextual. */
+.svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-online-group:not(.svx-p05-online-readiness) .svx-p05-listing-grid {
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important;
+}
+.svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-online-group:not(.svx-p05-online-readiness) .svx-p05-listing-grid >label {
+ grid-column:2;grid-row:1;border:1px solid #c6d945!important;border-radius:11px!important;
+ background:rgba(228,244,73,.10)!important;padding:15px!important;margin:0!important;
+}
+.svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-online-group:not(.svx-p05-online-readiness) .svx-p05-listing-grid >label input {
+ font-weight:800!important;font-size:18px!important;border-color:rgba(131,145,38,.3)!important;background:var(--product-card)!important;
+}
+.svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-retail-comparison {
+ grid-column:1;grid-row:1;padding:15px!important;border-radius:11px!important;
+ background:var(--product-card-soft)!important;justify-content:center!important;
+}
+.svx-p05-online-placeholder .svx-p05-retail-comparison strong {font-size:20px!important;letter-spacing:-.035em!important;}
+/* Readiness: strong yet neutral statuses; actual values still supplied by existing form state. */
+.svx-p05-online-placeholder .svx-p05-checklist {margin-top:4px!important;}
+.svx-p05-online-placeholder .svx-p05-check-row {
+ display:grid!important;grid-template-columns:28px minmax(0,1fr) auto!important;
+ align-items:center!important;gap:10px!important;padding:13px 0!important;
+ border-bottom:1px solid var(--product-border)!important;
+}
+.svx-p05-online-placeholder .svx-p05-check-row:last-child {border-bottom:0!important;}
+.svx-p05-online-placeholder .svx-p05-check-row strong {font-size:12px!important;font-weight:750!important;}
+.svx-p05-online-placeholder .svx-p05-check-row small {font-size:10px!important;line-height:1.6!important;}
+.svx-p05-online-placeholder .svx-p05-check-row b {font-size:10px!important;font-weight:650!important;white-space:nowrap;}
+.svx-p05-online-placeholder .svx-p05-check-symbol.is-complete {background:#d3f5d8!important;color:#16733d!important;border-color:transparent!important;}
+.svx-p05-online-placeholder .svx-p05-readiness-note {margin-top:15px!important;font-size:10px!important;line-height:1.65!important;}
+.svx-p05-online-placeholder .svx-p05-approved-visibility {padding-top:66px!important;}
+.svx-p05-online-placeholder .svx-p05-approved-visibility::before {left:22px;top:20px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b3020' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 8-5v12l-8-5v-2ZM11 9l8-5v16l-8-5M5 15l2 5h3'/%3E%3C/svg%3E");
+}
+.svx-p05-online-placeholder .svx-p05-approved-visibility h3 {margin-bottom:5px!important;}
+.svx-p05-online-placeholder .svx-p05-approved-visibility >p {margin-bottom:16px!important;}
+.svx-p05-online-placeholder .svx-p05-approved-visibility-state {
+ border:1px solid #a0b53a!important;background:rgba(228,244,73,.07)!important;
+ border-radius:11px!important;padding:15px!important;gap:5px!important;
+}
+.svx-p05-online-placeholder .svx-p05-approved-visibility-state strong {font-size:12px!important;}
+.svx-p05-online-placeholder .svx-p05-approved-visibility-state span {font-size:11px!important;}
+.svx-p05-online-placeholder .svx-p05-listing-actions {
+ display:flex!important;gap:12px!important;padding:14px 0 0!important;margin-top:18px!important;
+ border-top:1px solid var(--product-border)!important;
+}
+.svx-p05-online-placeholder .svx-p05-listing-actions button {
+ min-height:44px!important;border-radius:9px!important;font-weight:750!important;font-size:12px!important;
+}
+.svx-p05-online-placeholder .svx-p05-listing-actions .svx-product-cancel {flex:1 1 34%!important;}
+.svx-p05-online-placeholder .svx-p05-listing-actions .svx-p05-back-to-inventory {
+ flex:2 1 66%!important;background:var(--svx-online-coral)!important;color:white!important;
+}
+/* Neutral charcoal dark mode, no navy and no gradients. */
+:root[data-theme="dark"] .svx-p05-online-placeholder .svx-p05-online-heading-premium,
+[data-theme="dark"] .svx-p05-online-placeholder .svx-p05-online-heading-premium {
+ background:#292b24!important;border-color:#3a3c33!important;
+}
+@media(max-width:1100px){
+ .svx-p05-online-placeholder .svx-p05-approved-grid {grid-template-columns:1fr!important;}
+}
+@media(max-width:680px){
+ .svx-p05-online-placeholder .svx-p05-online-heading-premium {padding:16px 16px 16px 67px!important;min-height:84px;}
+ .svx-p05-online-placeholder .svx-p05-online-heading-premium::before {left:13px;width:40px;height:40px;}
+ .svx-p05-online-placeholder .svx-p05-online-heading-premium h2 {font-size:18px!important;}
+ .svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-online-group,
+ .svx-p05-online-placeholder .svx-p05-approved-visibility {padding:16px!important;}
+ .svx-p05-online-placeholder .svx-p05-approved-visibility {padding-top:63px!important;}
+ .svx-p05-online-placeholder .svx-p05-approved-visibility::before {left:16px;top:15px;}
+ .svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-online-group:not(.svx-p05-online-readiness) .svx-p05-listing-grid {grid-template-columns:1fr!important;}
+ .svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-online-group:not(.svx-p05-online-readiness) .svx-p05-listing-grid >label {grid-column:1;grid-row:2;}
+ .svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-retail-comparison {grid-column:1;grid-row:1;}
+ .svx-p05-online-placeholder .svx-p05-check-row {grid-template-columns:25px minmax(0,1fr)!important;}
+ .svx-p05-online-placeholder .svx-p05-check-row b {grid-column:2!important;justify-self:start!important;}
+ .svx-p05-online-placeholder .svx-p05-listing-actions {flex-direction:column!important;}
+ .svx-p05-online-placeholder .svx-p05-listing-actions button {width:100%!important;flex:none!important;}
+}
+
+/* STORVEX_P05_THREE_REFINEMENTS_20261120
+   Shared presentation corrections for Add and Edit Online Store only. */
+.svx-p05-online-placeholder .svx-p05-listing-actions {
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  padding:16px 0 0!important;
+  margin-top:18px!important;
+}
+.svx-p05-online-placeholder .svx-p05-listing-actions button,
+.svx-p05-online-placeholder .svx-p05-listing-actions .svx-product-cancel,
+.svx-p05-online-placeholder .svx-p05-listing-actions .svx-p05-back-to-inventory {
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:118px!important;
+  max-width:100%!important;
+  min-height:42px!important;
+  padding:10px 21px!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  border-radius:9px!important;
+}
+.svx-p05-online-placeholder .svx-p05-listing-actions .svx-p05-back-to-inventory {
+  min-width:190px!important;
+}
+.svx-p05-online-placeholder .svx-p05-locked-category {
+  align-self:start!important;
+}
+@media(max-width:420px) {
+  .svx-p05-online-placeholder .svx-p05-listing-actions {
+    justify-content:stretch!important;
+  }
+  .svx-p05-online-placeholder .svx-p05-listing-actions button,
+  .svx-p05-online-placeholder .svx-p05-listing-actions .svx-product-cancel,
+  .svx-p05-online-placeholder .svx-p05-listing-actions .svx-p05-back-to-inventory {
+    flex:1 1 0!important;
+    min-width:0!important;
+    padding-inline:10px!important;
+  }
+}
+
+/* STORVEX_P05_DRAFT_SAVE_STATUS_MINIMAL_20261120 */
+.svx-p05-online-placeholder .svx-p05-inline-save-status {
+  display:inline-flex;
+  align-items:center;
+  margin-inline-start:10px;
+  font-size:12px;
+  font-weight:600;
+  line-height:1.4;
+  color:var(--svx-text-muted, #858991);
+  white-space:nowrap;
+}
+@media(max-width:600px){
+  .svx-p05-online-placeholder .svx-p05-inline-save-status {white-space:normal;margin-inline-start:4px;}
+}

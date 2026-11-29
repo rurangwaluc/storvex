@@ -116,6 +116,14 @@ export async function loginPlatform(input: {
   });
 }
 
+export async function requestPlatformOtp(email: string) {
+  return fetchPlatform<{message:string}>("/auth/otp/request", {method:"POST", body:{email:email.trim().toLowerCase()}});
+}
+
+export async function verifyPlatformOtp(email: string, code: string) {
+  return fetchPlatform<PlatformLoginResponse>("/auth/otp/verify", {method:"POST", body:{email:email.trim().toLowerCase(),code}});
+}
+
 export async function getPlatformMe(token: string) {
   return fetchPlatform<PlatformMeResponse>("/auth/me", { token });
 }
@@ -384,4 +392,58 @@ export async function uploadFileToSignedUrl(uploadUrl: string, file: File) {
   if (!response.ok) {
     throw new Error("Failed to upload attachment.");
   }
+}
+export type PlatformCommissionApprovalResponse = {
+  policyId: string;
+  scope: "PLATFORM";
+  countryCode: "RW";
+  currency: "RWF";
+  rateBps: number;
+  status: "APPROVED";
+};
+
+export async function approvePlatformStandardCommission(token: string) {
+  return fetchPlatform<PlatformCommissionApprovalResponse>(
+    "/marketplace/commission-policies/svx_rw_platform_3pct_v1/approve-platform-default-3-percent",
+    {
+      method: "POST",
+      token,
+      body: {
+        policyId: "svx_rw_platform_3pct_v1",
+        confirmation: "APPROVE_STORVEX_RW_RWF_3_PERCENT",
+      },
+    }
+  );
+}
+
+
+export type PlatformRecordedCommission = {
+  orderId: string;
+  tenantId: string;
+  gross: string;
+  commission: string;
+  settlementStatus: "PENDING";
+};
+
+export type PlatformRecordedCommissionSummary = {
+  environment: "TEST";
+  currency: "RWF";
+  commissionRateBps: 300;
+  recordedCommission: string;
+  recordedCustomerPayments: string;
+  recordedTransactions: number;
+  truncated: boolean;
+  settlementStatus: "PENDING";
+  financialReleaseAuthorized: false;
+  payoutAuthorized: false;
+  records: PlatformRecordedCommission[];
+};
+
+export async function getPlatformRecordedCommissions(
+  token: string
+) {
+  return fetchPlatform<PlatformRecordedCommissionSummary>(
+    "/marketplace/commission-policies/recorded-summary",
+    { token }
+  );
 }

@@ -1,6 +1,9 @@
 const crypto = require("crypto");
 
 const prisma = require("../../config/database");
+const mp07Settings = require('../store/marketplaceStoreSettings.service');
+const {scheduleAllows:mp07ScheduleAllows} = require('../store/marketplaceStoreSettings.contract');
+const {notifyCommittedRequest:mp07Notify} = require('../store/marketplaceStoreSettings.notifications');
 const { requireMarket } = require("../../config/markets");
 const {
   normalizePhone: normalizeMarketPhone,
@@ -346,7 +349,7 @@ function formatMoney(value, currency) {
     .replace(/\u00a0/g, " ");
 }
 
-function validateRequestInput(body = {}) {
+function validateRequestInput(body = {}, online = false) {
   const storeSlug = cleanString(
     body.storeSlug,
     72,
@@ -461,7 +464,7 @@ function validateRequestInput(body = {}) {
   }
 
   if (
-    !PAYMENT_METHODS.has(paymentMethod)
+    !(online ? paymentMethod === "FLUTTERWAVE_ONLINE" : PAYMENT_METHODS.has(paymentMethod))
   ) {
     throw appError(
       400,
@@ -1402,7 +1405,7 @@ async function sendMarketplaceRequestEmails(
 
 // Shared read-only calculation. Both review and submission use the same
 // tenant-scoped product lookup, stock checks and authoritative prices.
-async function resolveMarketplaceRequestTerms(input, seller) {
+async function resolveMarketplaceRequestTerms(input, seller, database = prisma, online = false) {
   const sellerMarket = requireMarket(
     seller.tenant.countryCode,
   );
@@ -1460,7 +1463,8 @@ async function resolveMarketplaceRequestTerms(input, seller) {
     sellerMarket,
   );
 
-  if (seller.temporarilyClosed) {
+  const mp07 = await mp07Settings.read(seller.tenantId,database);
+  if (seller.temporarilyClosed || !mp07ScheduleAllows(mp07.configuration,sellerTimezone)) {
     throw appError(
       409,
       "MARKETPLACE_STORE_CLOSED",
@@ -1491,7 +1495,7 @@ async function resolveMarketplaceRequestTerms(input, seller) {
   }
 
   if (
-    input.preferredContact === "WHATSAPP" &&
+    !online && input.preferredContact === "WHATSAPP" &&
     !normalizePhone(
       seller.whatsappPhone,
       sellerMarket,
@@ -1504,7 +1508,7 @@ async function resolveMarketplaceRequestTerms(input, seller) {
     );
   }
 
-  if (input.preferredContact === "EMAIL") {
+  if (!online && input.preferredContact === "EMAIL") {
     throw appError(
       409,
       "SELLER_EMAIL_NOT_AVAILABLE",
@@ -1517,7 +1521,7 @@ async function resolveMarketplaceRequestTerms(input, seller) {
   );
 
   if (
-    input.paymentMethod !== "SELLER_APPROVED_OTHER" &&
+    !online && input.paymentMethod !== "SELLER_APPROVED_OTHER" &&
     allowedPayments.length &&
     !allowedPayments.includes(
       input.paymentMethod,
@@ -1535,7 +1539,7 @@ async function resolveMarketplaceRequestTerms(input, seller) {
   );
 
   const products =
-    await prisma.product.findMany({
+    await database.product.findMany({
       where: {
         tenantId: seller.tenantId,
         isActive: true,
@@ -1969,6 +1973,8 @@ async function submitMarketplaceRequest(
 
   const ownerNotificationSent =
     await notifyMarketplaceOwner(created);
+  // Optional messages are sent only after the existing order transaction has committed.
+  await mp07Notify(created.tenantId,created.id,'REQUESTED',{newOrder:true});
 
   const communication = {
     ownerNotificationSent,
@@ -2008,7 +2014,85 @@ async function submitMarketplaceRequest(
   };
 }
 
+// Isolated TEST-only buyer preparation. No provider or financial authority.
+async function prepareOnlinePickup(raw, context, reviewOnly, rollbackOnly = false) {
+  const boundary = require("./marketplaceM6PurchaseBoundary");
+  boundary.assertEnabled(process.env);
+  const { Prisma } = require("@prisma/client");
+  const stock = require("../store/marketplaceStockReservation.service");
+  const helpers = require("../store/marketplaceRequests.controller").__private;
+  const { eligible } = require("./marketplaceM6OnlineOrderEligibility");
+  const buyerId = context?.customer?.id;
+  const sessionId = context?.session?.id;
+  if (!buyerId || !sessionId) boundary.deny("M6_PURCHASE_SESSION_REQUIRED",401);
+  if (raw.fulfilmentMethod !== "PICKUP") boundary.deny("M6_PURCHASE_PICKUP_ONLY");
+  if (!/^[a-zA-Z0-9-]{16,80}$/.test(raw.clientRequestId || "")) boundary.deny("M6_PURCHASE_KEY_INVALID",400);
+  if (rollbackOnly && reviewOnly) boundary.deny("M6_PURCHASE_MODE_INVALID",400);
+  const execute = finish => prisma.$transaction(async tx => {
+    const db = await tx.$queryRaw`SELECT current_database() AS name`;
+    if(db[0]?.name !== boundary.DB) boundary.deny("M6_PURCHASE_DATABASE_DENIED",403);
+    const buyer = await tx.marketplaceCustomer.findUnique({where:{id:buyerId}});
+    const session = await tx.marketplaceCustomerSession.findFirst({where:{id:sessionId,customerId:buyerId,isRevoked:false,expiresAt:{gt:new Date()}}});
+    if(!buyer || buyer.status!=="ACTIVE" || !session || !buyer.emailVerifiedAt) boundary.deny("M6_PURCHASE_SESSION_REQUIRED",401);
+    const input = validateRequestInput({storeSlug:raw.storeSlug,clientRequestId:raw.clientRequestId,items:raw.items,fulfilmentMethod:"PICKUP",paymentMethod:"FLUTTERWAVE_ONLINE",preferredContact:"EMAIL",customerName:buyer.name,customerEmail:buyer.email,customerPhone:buyer.phone},true);
+    const seller = await tx.marketplaceSellerProfile.findFirst({where:{publicSlug:input.storeSlug,marketplaceEnabled:true,tenant:{status:"ACTIVE"}},include:{tenant:{select:{id:true,name:true,countryCode:true,currencyCode:true,timezone:true,status:true}}}});
+    if(!seller) boundary.deny("M6_PURCHASE_SELLER_UNAVAILABLE");
+    // A main pickup location is explicitly presented in the review; no silent branch fallback.
+    const branches = await tx.branch.findMany({where:{tenantId:seller.tenantId,status:"ACTIVE",isMain:true},select:{id:true,name:true,address:true},take:2});
+    if(branches.length!==1) boundary.deny("M6_PURCHASE_PICKUP_LOCATION_UNAVAILABLE");
+    const branch=branches[0];
+    const key="m6-pickup-"+crypto.createHash("sha256").update(JSON.stringify([buyerId,seller.tenantId,input.clientRequestId])).digest("hex");
+    const existing=await tx.marketplaceRequest.findUnique({where:{clientRequestId:key},include:{items:{include:{product:{select:{tenantId:true}}}}}});
+    const fingerprintFor=(terms)=>crypto.createHash("sha256").update(JSON.stringify([buyerId,branch.id,marketplaceReviewFingerprint(seller,input,terms)])).digest("hex");
+    async function checked(order){
+      const reservations=await tx.marketplaceRequestReservation.findMany({where:{tenantId:seller.tenantId,requestId:order.id}});
+      const accepted=eligible({buyerId,order:{...order,items:order.items.map(i=>({...i,productTenantId:i.product?.tenantId})),reservations}});
+      return {orderId:accepted.orderId,currency:accepted.currency,total:order.total,providerCheckoutAuthorized:false,payoutAuthorized:false,financialReleaseAuthorized:false};
+    }
+    if(existing){
+      if(rollbackOnly) boundary.deny("M6_PURCHASE_EXISTING_ORDER");
+      assertSameSellerRequestRetry(existing,input,seller,buyerId);
+      if(reviewOnly || existing.fulfilmentBranchId!==branch.id || raw.reviewFingerprint!==fingerprintFor({sellerCurrency:existing.currency,subtotal:existing.subtotal,deliveryFee:existing.deliveryFee,total:existing.total,requestItems:existing.items})) boundary.deny("M6_PURCHASE_RETRY_CONFLICT");
+      return checked(existing);
+    }
+    const terms=await resolveMarketplaceRequestTerms(input,seller,tx,true);
+    boundary.assertExactTerms(terms);
+    const fingerprint=fingerprintFor(terms);
+    if(reviewOnly)return {currency:terms.sellerCurrency,subtotal:terms.subtotal,deliveryFee:0,total:terms.total,branch,items:terms.requestItems.map(i=>({productSlug:i.productSlugSnapshot,quantity:i.quantity,unitPrice:i.unitPrice,lineTotal:i.lineTotal})),reviewFingerprint:fingerprint,providerCheckoutAuthorized:false};
+    if(raw.reviewFingerprint!==fingerprint)boundary.deny("MARKETPLACE_REVIEW_CHANGED");
+    // One outstanding online preparation per buyer in this isolated pilot.
+    const pending=await tx.marketplaceRequest.findFirst({where:{marketplaceCustomerId:buyerId,paymentMethod:"FLUTTERWAVE_ONLINE",status:"CONFIRMED"},select:{id:true}});
+    if(pending)boundary.deny("M6_PURCHASE_EXISTING_ORDER");
+    const created=await tx.marketplaceRequest.create({data:{tenantId:seller.tenantId,marketplaceCustomerId:buyerId,requestNumber:await nextMarketplaceRequestNumber(seller.tenantId,seller.marketplaceCode,terms.sellerTimezone,new Date(),tx),trackingToken:trackingToken(),clientRequestId:key,status:"CONFIRMED",confirmedAt:new Date(),fulfilmentBranchId:branch.id,preferredContact:"EMAIL",fulfilmentMethod:"PICKUP",paymentMethod:"FLUTTERWAVE_ONLINE",customerName:input.customerName,customerEmail:input.customerEmail,customerPhone:terms.normalizedCustomerPhone,customerCountryCode:buyer.countryCode,sellerCountryCode:"RW",sellerTimezone:terms.sellerTimezone,currency:"RWF",subtotal:terms.subtotal,deliveryFee:0,total:terms.total,sellerNameSnapshot:seller.displayName||seller.tenant.name,items:{create:terms.requestItems}},include:{items:{include:{product:{select:{tenantId:true}}}}}});
+    const inventoryWhere={tenantId:seller.tenantId,branchId:branch.id,productId:{in:created.items.map(i=>i.productId)}};
+    const snapshotArgs={where:inventoryWhere,select:{id:true,qtyOnHand:true,qtyReserved:true},orderBy:{id:"asc"}};
+    const before=rollbackOnly?await tx.branchInventory.findMany(snapshotArgs):null;
+    const allocations=await stock.reserveMarketplaceStockInTransaction({tx,tenantId:seller.tenantId,requestId:created.id,current:created,fulfilmentBranch:branch,lockProductInventory:helpers.lockProductInventory,buildInventoryAllocations:helpers.buildInventoryAllocations,createBusinessError:helpers.createBusinessError,Prisma});
+    const result=await checked(created);
+    if(rollbackOnly){
+      const after=await tx.branchInventory.findMany(snapshotArgs);
+      boundary.assertInventoryDelta(before,after,allocations);
+      // Exercise the existing release operation before the rollback sentinel.
+      const {provePreProviderRelease}=require("./marketplaceM6PreProviderRelease");
+      const releaseVerified=await provePreProviderRelease({tx,order:created,buyerId,tenantId:seller.tenantId,before,snapshotArgs,release:helpers.releaseMarketplaceReservations,deny:boundary.deny});
+      return finish({result,before,snapshotArgs,releaseVerified});
+    }
+    return result;
+  },{isolationLevel:"Serializable",maxWait:3000,timeout:10000});
+  if(!rollbackOnly) return execute();
+  return boundary.runRollbackAcceptance(execute,async proof=>{
+    const [db,order,reservations,inventory]=await prisma.$transaction([
+      prisma.$queryRaw`SELECT current_database() AS name`,
+      prisma.marketplaceRequest.count({where:{id:proof.result.orderId}}),
+      prisma.marketplaceRequestReservation.count({where:{requestId:proof.result.orderId}}),
+      prisma.branchInventory.findMany(proof.snapshotArgs)
+    ],{isolationLevel:"RepeatableRead"});
+    if(proof.releaseVerified!==true||db[0]?.name!==boundary.DB||order!==0||reservations!==0||JSON.stringify(inventory)!==JSON.stringify(proof.before)) boundary.deny("M6_ROLLBACK_NOT_VERIFIED",500);
+    return {mode:"ROLLBACK_ONLY",rollbackVerified:true,preProviderReleaseVerified:true,orderAbsent:true,reservationsAbsent:true,inventoryRestored:true,currency:proof.result.currency,total:proof.result.total,providerCheckoutAuthorized:false,payoutAuthorized:false,financialReleaseAuthorized:false};
+  });
+}
 module.exports = {
+  prepareOnlinePickup,
   submitMarketplaceRequest,
   previewMarketplaceRequest,
 };

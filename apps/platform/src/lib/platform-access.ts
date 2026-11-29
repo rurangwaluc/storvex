@@ -9,6 +9,7 @@ export type PlatformPermission =
   | "viewSupport"
   | "viewAudit"
   | "viewBilling"
+  | "viewCommissions"
   | "viewPlatformUsers"
   | "managePlatformUsers"
   | "manageTenants"
@@ -29,6 +30,7 @@ export type PlatformNavKey =
   | "support"
   | "activity"
   | "billing"
+  | "commission"
   | "users";
 
 export type PlatformNavItem = {
@@ -52,6 +54,7 @@ const ROLE_PERMISSIONS: Record<PlatformRole, PlatformPermission[]> = {
     "viewSupport",
     "viewAudit",
     "viewBilling",
+    "viewCommissions",
     "viewPlatformUsers",
     "managePlatformUsers",
     "manageTenants",
@@ -108,6 +111,13 @@ const PLATFORM_NAV_ITEMS: PlatformNavItem[] = [
     href: "/billing",
     description: "Subscriptions and payments.",
     permission: "viewBilling",
+  },
+  {
+    key: "commission",
+    label: "Commissions",
+    href: "/commission",
+    description: "Marketplace earnings and settlements.",
+    permission: "viewCommissions",
   },
   {
     key: "users",

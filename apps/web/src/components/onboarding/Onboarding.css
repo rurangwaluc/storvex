@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 .storvex-onboarding {
   --onboard-bg: #ffffff;
@@ -26,8 +26,8 @@
 
   --onboard-danger: #ef4444;
   --onboard-danger-soft: #fff0f0;
-  --onboard-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --onboard-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --onboard-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --onboard-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --onboard-shadow: 0 14px 34px rgba(15, 45, 90, 0.045);
   --onboard-shadow-strong: 0 24px 70px rgba(15, 45, 90, 0.07);
 
@@ -38,10 +38,10 @@
 }
 
 :root[data-theme="dark"] .storvex-onboarding {
-  --onboard-bg: #06111f;
+  --onboard-bg: #161616;
   --onboard-page: #06111f;
   --onboard-card: #1f1f20;
-  --onboard-card-soft: #101923;
+  --onboard-card-soft: #222222;
   --onboard-text: #ffffff;
   --onboard-muted: rgba(226, 237, 249, 0.72);
   --onboard-border: rgba(126, 166, 207, 0.16);
@@ -78,7 +78,7 @@
 }
 
 :root[data-theme="dark"] body {
-  background: #06111f;
+  background: #161616;
 }
 
 .storvex-onboarding *,
@@ -110,7 +110,7 @@
 }
 
 :root[data-theme="dark"] .svx-launch-plan-option {
-  background: #101923;
+  background: #161616;
 }
 
 :root[data-theme="dark"] .svx-launch-plan-option.is-active {
@@ -144,7 +144,7 @@
 }
 
 :root[data-theme="dark"] .svx-launch-plan-detail {
-  background: #101923;
+  background: #161616;
   border-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -1596,14 +1596,14 @@ select.svx-onboard-input {
 
 .storvex-onboarding:has(.svx-onboard-form-grid)
 .svx-onboard-form-heading h2 {
-  font-family: "Archivo", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: -.045em;
 }
 
 .storvex-onboarding:has(.svx-onboard-form-grid)
 .svx-onboard-title-wrap h1 {
-  font-family: "Archivo", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: -.045em;
 }
@@ -1706,7 +1706,7 @@ select.svx-onboard-input {
 }
 
 :root[data-theme="dark"] .storvex-onboarding {
-  --onboard-card-soft: #0d1d32;
+  --onboard-card-soft: #222222;
   --onboard-muted: rgba(255, 255, 255, 0.72);
   --onboard-border: rgba(255, 255, 255, 0.12);
   --onboard-shadow: none;

@@ -1,0 +1,296 @@
+/* STORVEX Stores — dedicated, page-scoped design; no shared Marketplace overrides. */
+.storvex-marketplace.svx-stores-page {
+  /* Explicit Marketplace neutrals: no inherited navy backgrounds. */
+  --stores-bg: #f7f7f7;
+  --stores-border: #e2e5e8;
+  --stores-surface: #ffffff;
+  --stores-text: #17191c;
+  --stores-muted: #606871;
+  --stores-accent: #ff5263;
+  --stores-blue: #1687f5;
+  --stores-soft: #f3f4f5;
+  background: var(--stores-bg);
+  color: var(--stores-text);
+}
+:root[data-theme="dark"] .storvex-marketplace.svx-stores-page {
+  --stores-bg: #141414;
+  --stores-border: #343434;
+  --stores-surface: #202020;
+  --stores-text: #f6f6f6;
+  --stores-muted: #b4b4b4;
+  --stores-soft: #2b2b2b;
+}
+/* Neutralize legacy landing background without changing any shared styles. */
+.storvex-marketplace.svx-stores-page,
+.storvex-marketplace.svx-stores-page > main,
+.storvex-marketplace.svx-stores-page .svx-stores-intro,
+.storvex-marketplace.svx-stores-page .svx-stores-directory {
+  background-color: var(--stores-bg) !important;
+  color: var(--stores-text);
+}
+.storvex-marketplace.svx-stores-page { --landing-bg: var(--stores-bg); }
+.storvex-marketplace.svx-stores-page > main { min-height: 0 !important; }
+.svx-stores-page *, .svx-stores-page *::before, .svx-stores-page *::after { box-sizing: border-box; }
+.svx-stores-page button, .svx-stores-page select, .svx-stores-page input { font: inherit; }
+.svx-stores-page button, .svx-stores-page a { -webkit-tap-highlight-color: transparent; }
+.svx-stores-page button:focus-visible, .svx-stores-page a:focus-visible,
+.svx-stores-page input:focus-visible, .svx-stores-page select:focus-visible {
+  outline: 2px solid var(--stores-blue); outline-offset: 3px;
+}
+.svx-stores-intro { padding-top: 24px; background: var(--stores-bg); }
+.svx-stores-intro-inner, .svx-stores-directory { width: min(100% - 48px, 1320px); margin-inline: auto; }
+.svx-stores-intro-inner {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(305px, 420px);
+  gap: clamp(20px, 3vw, 48px); align-items: center;
+  padding: clamp(26px, 3.2vw, 42px);
+  background: var(--stores-surface);
+  border: 1px solid var(--stores-border);
+  border-radius: 18px;
+}
+.svx-stores-eyebrow { color: var(--stores-blue); font-size: 10px; letter-spacing: .12em; font-weight: 850; text-transform: uppercase; }
+.svx-stores-intro-copy { max-width: 760px; }
+.svx-stores-intro h1 { margin: 10px 0 0; max-width: 680px; font-size: clamp(34px, 3.5vw, 49px); letter-spacing: -.045em; line-height: 1.09; font-weight: 850; text-wrap: balance; }
+.svx-stores-intro p { max-width: 600px; margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: var(--stores-muted); }
+.svx-stores-search {
+  display: flex; align-items: center; gap: 12px; min-height: 60px;
+  border: 1px solid var(--stores-border); border-radius: 12px;
+  background: var(--stores-surface); padding: 7px 7px 7px 17px;
+}
+.svx-stores-search > svg { flex: none; color: var(--stores-muted); }
+.svx-stores-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--stores-text); background: transparent; font-size: 14px; }
+.svx-stores-search input:focus-visible { outline: none; }
+.svx-stores-search button, .svx-stores-view-results {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; border: 0; border-radius: 8px; padding: 0 20px;
+  background: var(--stores-accent); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.svx-stores-search button:hover, .svx-stores-view-results:hover { background: #eb4154; }
+.svx-stores-directory { padding-block: 32px 36px; scroll-margin-top: 90px; }
+.svx-stores-toolbar { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-bottom: 20px; }
+.svx-stores-results-heading h2 { margin: 9px 0 0; font-size: clamp(25px, 3vw, 36px); letter-spacing: -.04em; line-height: 1.15; }
+.svx-stores-results-heading p { margin: 8px 0 0; color: var(--stores-muted); font-size: 13px; }
+.svx-stores-tools { display: flex; align-items: end; gap: 12px; }
+.svx-stores-sort { display: grid; gap: 5px; min-width: 160px; }
+.svx-stores-sort span { font-size: 11px; color: var(--stores-muted); font-weight: 800; }
+.svx-stores-sort select {
+  appearance: auto; min-height: 42px; width: 100%; padding: 0 12px; border: 1px solid var(--stores-border);
+  border-radius: 8px; color: var(--stores-text); background: var(--stores-surface); font-size: 13px; font-weight: 750;
+}
+.svx-stores-open-filters {
+  display: none; align-items: center; justify-content: center; gap: 9px;
+  min-height: 42px; padding: 0 13px; border: 1px solid var(--stores-border);
+  border-radius: 8px; color: var(--stores-text); background: var(--stores-surface); font-weight: 750; cursor: pointer;
+}
+.svx-stores-open-filters b { min-width: 21px; background: var(--stores-soft); border-radius: 6px; font-size: 11px; }
+.svx-stores-applied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 22px; }
+.svx-stores-applied button { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 10px; color: var(--stores-text); background: var(--stores-soft); border: 1px solid var(--stores-border); border-radius: 7px; font-size: 12px; cursor: pointer; }
+.svx-stores-applied .svx-stores-applied-clear { color: var(--stores-accent); background: transparent; border-color: transparent; font-weight: 800; }
+.svx-stores-layout { position: relative; display: grid; grid-template-columns: 224px minmax(0, 1fr); align-items: start; gap: 22px; }
+.svx-stores-filters {
+  position: sticky; top: 95px; overflow: hidden; border: 1px solid var(--stores-border);
+  border-radius: 12px; background: var(--stores-surface); min-width: 0;
+}
+.svx-stores-filter-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 58px; padding: 13px 15px; border-bottom: 1px solid var(--stores-border); }
+.svx-stores-filter-head strong { font-size: 14px; }
+.svx-stores-filter-clear { color: var(--stores-accent); background: none; border: 0; font-size: 11px; font-weight: 800; cursor: pointer; }
+.svx-stores-filter-clear:disabled { opacity: .45; cursor: default; }
+.svx-stores-filter-close { display: none; background: none; border: 0; color: var(--stores-text); cursor: pointer; }
+.svx-stores-filter-group { padding: 16px 15px; border-bottom: 1px solid var(--stores-border); }
+.svx-stores-filter-group:last-of-type { border-bottom: 0; }
+.svx-stores-filter-group h3, .svx-stores-group-toggle { margin: 0 0 12px; color: var(--stores-text); font-size: 12px; font-weight: 850; }
+.svx-stores-group-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.svx-stores-group-toggle span { color: var(--stores-muted); font-size: 20px; line-height: 1; font-weight: 400; }
+.svx-stores-options { display: grid; gap: 3px; max-height: 280px; overflow-y: auto; }
+.svx-stores-options label { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 4px 7px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.svx-stores-options label:has(input:checked) { background: color-mix(in srgb, var(--stores-accent) 8%, transparent); font-weight: 750; }
+.svx-stores-options label:hover { background: var(--stores-soft); }
+.svx-stores-options input { width: 14px; height: 14px; flex: none; margin: 0; accent-color: var(--stores-accent); }
+.svx-stores-options span { min-width: 0; }
+.svx-stores-filter-note { font-size: 12px; line-height: 1.5; color: var(--stores-muted); }
+.svx-stores-view-results { display: none; }
+.svx-stores-results { min-width: 0; }
+.svx-stores-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 18px; }
+.svx-stores-card {
+  display: flex; flex-direction: column; min-width: 0; min-height: 266px;
+  padding: 22px; background: var(--stores-surface); border: 1px solid var(--stores-border);
+  border-radius: 14px; transition: border-color .15s ease, transform .15s ease;
+}
+@media (hover:hover) and (pointer:fine) { .svx-stores-card:hover { border-color: color-mix(in srgb, var(--stores-accent) 42%, var(--stores-border)); transform: translateY(-2px); } }
+/* Status gets its own row so store names have full card width. */
+.svx-stores-card-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+}
+
+.svx-stores-card-top > .svx-stores-status {
+  grid-row: 1;
+  justify-self: end;
+}
+
+.svx-stores-card-top > .svx-stores-card-identity {
+  grid-row: 2;
+  width: 100%;
+}
+
+.svx-stores-card-identity-text {
+  flex: 1;
+  min-width: 0;
+}
+.svx-stores-card-logo { display: grid; place-items: center; flex: none; width: 72px; height: 72px; border: 1px solid var(--stores-border); border-radius: 10px; color: var(--stores-blue); background: var(--stores-surface); padding: 7px; }
+.svx-stores-card-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.svx-stores-status { display: inline-flex; align-items: center; gap: 6px; color: #247b57; font-size: 10px; font-weight: 850; text-align: right; line-height: 1.4; }
+.svx-stores-status i { display: block; width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+.svx-stores-status.is-paused { color: var(--stores-muted); }
+:root[data-theme="dark"] .svx-stores-status:not(.is-paused) { color: #7ddcb1; }
+.svx-stores-card-identity { display: flex; align-items: center; min-width: 0; gap: 14px; flex: 1; }
+.svx-stores-card-identity-text { min-width: 0; }
+.svx-stores-card-body { flex: 1; min-height: 28px; padding-top: 16px; }
+.svx-stores-card-identity-text h3 { margin: 0; font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.025em; line-height: 1.25; }
+.svx-stores-card-identity-text h3 a { color: var(--stores-text); text-decoration: none; }
+.svx-stores-card-identity-text h3 a:hover { color: var(--stores-accent); }
+.svx-stores-card-location { display: flex; align-items: flex-start; gap: 7px; margin: 10px 0 0; color: var(--stores-muted); font-size: 12px; line-height: 1.45; }
+.svx-stores-card-location svg { flex: none; margin-top: 1px; }
+.svx-stores-card-description { display: -webkit-box; margin: 0; color: var(--stores-muted); font-size: 12px; line-height: 1.55; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.svx-stores-card-details { display: flex; flex-wrap: wrap; gap: 10px 15px; margin-top: 18px; padding: 15px 0; border-top: 1px solid var(--stores-border); color: var(--stores-muted); font-size: 11px; font-weight: 700; }
+.svx-stores-card-details span { display: inline-flex; align-items: center; gap: 5px; }
+.svx-stores-card-action { display: inline-flex; justify-content: space-between; align-items: center; min-height: 43px; padding: 0 15px; border-radius: 8px; background: var(--stores-soft); color: var(--stores-text); text-decoration: none; font-size: 12px; font-weight: 850; }
+/* One accessible link covers the full store card. */
+.svx-stores-page .svx-stores-card:not(.svx-stores-skeleton) {
+  position: relative;
+}
+
+.svx-stores-page .svx-stores-card-action::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.svx-stores-page .svx-stores-card:focus-within {
+  outline: 2px solid var(--stores-accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .svx-stores-page .svx-stores-card:hover .svx-stores-card-action {
+    background: var(--stores-accent);
+    color: #fff;
+  }
+}
+
+.svx-stores-card-action:hover { background: var(--stores-accent); color: #fff; }
+.svx-stores-state { display: flex; min-height: 320px; align-items: center; justify-content: center; flex-direction: column; padding: 42px 24px; border: 1px solid var(--stores-border); border-radius: 13px; background: var(--stores-surface); text-align: center; }
+.svx-stores-state > svg { color: var(--stores-muted); }
+.svx-stores-state h3 { margin: 16px 0 0; font-size: 20px; letter-spacing: -.025em; }
+.svx-stores-state p { max-width: 400px; margin: 10px 0 18px; color: var(--stores-muted); line-height: 1.55; font-size: 13px; }
+.svx-stores-state button { display: inline-flex; gap: 8px; align-items: center; min-height: 39px; padding: 0 18px; background: var(--stores-accent); color: white; border: 0; border-radius: 7px; cursor: pointer; font-weight: 800; }
+.svx-stores-skeleton { gap: 14px; }
+.svx-stores-skeleton span { display: block; height: 22px; border-radius: 5px; background: var(--stores-soft); }
+.svx-stores-skeleton span:first-child { height: 66px; width: 66px; }
+.svx-stores-skeleton span:last-child { margin-top: auto; height: 39px; }
+.svx-stores-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+.svx-stores-pagination > div, .svx-stores-pagination > div > span { display: inline-flex; align-items: center; gap: 6px; }
+.svx-stores-pagination button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 37px; height: 37px; padding: 0 10px; background: var(--stores-surface); color: var(--stores-text); border: 1px solid var(--stores-border); border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 800; }
+.svx-stores-pagination button.is-current { background: var(--stores-text); color: var(--stores-surface); }
+.svx-stores-pagination button:disabled { opacity: .4; cursor: default; }
+.svx-stores-page-ellipsis { color: var(--stores-muted); padding: 0 5px; }
+.svx-stores-backdrop { display: none; }
+@media (max-width: 1000px) {
+  .svx-stores-intro-inner { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .svx-stores-search { max-width: 610px; }
+  .svx-stores-layout { grid-template-columns: 215px minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 800px) {
+  .svx-stores-intro-inner, .svx-stores-directory { width: calc(100% - 28px); }
+  .svx-stores-intro-inner { padding: 26px; }
+  .svx-stores-intro h1 { max-width: 560px; font-size: clamp(32px, 6vw, 46px); }
+  .svx-stores-open-filters { display: inline-flex; }
+  .svx-stores-layout { display: block; }
+  .svx-stores-backdrop { display: block; position: fixed; z-index: 3998; inset: 0; width: 100%; height: 100%; border: 0; background: rgb(0 0 0 / 58%); cursor: pointer; }
+  .svx-stores-filters { position: fixed; z-index: 3999; top: auto; left: 0; right: 0; bottom: 0; max-height: 87dvh; overflow-y: auto; border-radius: 18px 18px 0 0; transform: translateY(105%); visibility: hidden; pointer-events: none; transition: transform .22s ease, visibility .22s; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .svx-stores-layout.filters-open .svx-stores-filters { transform: none; visibility: visible; pointer-events: auto; }
+  .svx-stores-filter-close { display: inline-flex; padding: 5px; }
+  .svx-stores-filter-head { position: sticky; top: 0; z-index: 2; background: var(--stores-surface); }
+  .svx-stores-view-results { display: flex; margin: 16px; width: calc(100% - 32px); }
+  .svx-stores-options { max-height: none; }
+}
+@media (max-width: 600px) {
+  .svx-stores-intro-inner, .svx-stores-directory { width: calc(100% - 24px); }
+  .svx-stores-intro { padding-top: 12px; }
+  .svx-stores-intro-inner { padding: 22px 18px; }
+  .svx-stores-intro h1 { font-size: clamp(28px, 7vw, 34px); }
+  .svx-stores-intro p { font-size: 13px; }
+  .svx-stores-search { min-height: 54px; gap: 9px; padding-left: 12px; }
+  .svx-stores-search button { min-height: 40px; padding-inline: 13px; }
+  .svx-stores-search button svg { display: none; }
+  .svx-stores-directory { padding: 25px 0 35px; }
+  .svx-stores-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 16px;
+  }
+  .svx-stores-results-heading h2 { font-size: 23px; }
+  .svx-stores-results-heading .svx-stores-eyebrow { display: none; }
+  .svx-stores-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+  .svx-stores-sort {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+  }
+  .svx-stores-sort span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .svx-stores-sort select {
+    min-height: 46px;
+    width: 100%;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .svx-stores-open-filters {
+    display: inline-flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .svx-stores-open-filters b { font-size: 11px; }
+  .svx-stores-grid { grid-template-columns: 1fr; gap: 12px; }
+  .svx-stores-card { padding: 17px; min-height: 255px; }
+  .svx-stores-pagination { gap: 8px; }
+  .svx-stores-pagination button { min-width: 32px; padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svx-stores-card, .svx-stores-filters { transition: none; }
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .svx-stores-card-top { flex-wrap: wrap; }
+}
+@media (max-width: 420px) {
+  .svx-stores-card-top { flex-wrap: wrap; }
+  .svx-stores-card-identity { width: 100%; }
+}
+
+/* STORES RESPONSIVE PAGING GRID — matches API page sizes. */
+@media (min-width: 621px) and (max-width: 1199px) {
+  .svx-stores-page .svx-stores-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .svx-stores-page .svx-stores-grid { grid-template-columns: minmax(0, 1fr); }
+}

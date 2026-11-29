@@ -79,7 +79,7 @@ export async function generateMetadata({ params, searchParams }) {
   };
 }
 
-function CuratedIntro({ page }) {
+function CuratedIntro({ page, title }) {
   return (
     <div className="svx-category-page__intro svx-category-seo-intro">
       <div className="svx-category-page__hero-media">
@@ -87,7 +87,7 @@ function CuratedIntro({ page }) {
       </div>
       <div className="svx-category-page__intro-copy">
         <span>Storvex Marketplace</span>
-        <h1>{page.h1}</h1>
+        <h1>{title}</h1>
         <p>{page.introduction}</p>
         <ul aria-label="Product groups">
           {page.groups.map((group) => <li key={group}>{group}</li>)}
@@ -122,7 +122,7 @@ export default async function MarketplaceCategoryPage({ params, searchParams }) 
       initialStores={initialStores}
       initialRouteSearch={marketplaceCategoryQueryString(normalizedQuery)}
     >
-      {curated ? <CuratedIntro page={curated} /> : null}
+      {curated ? <CuratedIntro page={curated} title={selectedNode(path).label} /> : null}
     </MarketplaceCategoryClient>
   );
 }

@@ -1,4 +1,8 @@
 const prisma = require("../../config/database");
+
+const { visibleAuditMetadata } = require(
+  "../audit/auditMetadataVisibility.cjs"
+);
 const { AuditAction, AuditEntity } = require("@prisma/client");
 
 function cleanString(value) {
@@ -121,7 +125,10 @@ function publicAuditLog(row) {
     entityId: row.entityId || null,
     action: row.action,
     entity: row.entity,
-    metadata: row.metadata || null,
+    metadata: visibleAuditMetadata(
+      row.metadata,
+      false
+    ),
     createdAt: row.createdAt,
 
     business: row.tenant

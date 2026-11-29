@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 .svx-edit-page {
   --edit-page: #ffffff;
@@ -13,8 +13,8 @@
   --edit-success: #10b981;
   --edit-warning: #f59e0b;
   --edit-danger: #ef4444;
-  --edit-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --edit-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --edit-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --edit-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --edit-shadow: 0 24px 70px rgba(15, 45, 90, 0.07);
 
   width: 100%;
@@ -1344,3 +1344,53 @@
     max-width: 52%;
   }
 }
+
+
+/* STORVEX_P05_MANAGE_IMAGES_PREMIUM_20261120 */
+.svx-p05-manage-images-button,
+.svx-p05-manage-images-button:link,
+.svx-p05-manage-images-button:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid var(--product-border, #dfe3ea);
+  border-radius: 9px;
+  background: var(--product-panel, #fff);
+  color: var(--product-text, #172033);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.svx-p05-manage-images-button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.svx-p05-manage-images-button::after { content: "↗"; font-size: 14px; line-height: 1; opacity: .8; }
+.svx-p05-manage-images-button:hover:not(:disabled) { border-color: #ff5961; background: rgba(255,89,97,.055); }
+.svx-p05-manage-images-button:focus-visible { outline: 2px solid #ff5961; outline-offset: 3px; }
+.svx-p05-manage-images-button:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .svx-p05-manage-images-button { transition: none; } }
+/* Neutral charcoal dark theme, without navy or blue cast */
+[data-theme="dark"] .svx-p05-manage-images-button,
+.dark .svx-p05-manage-images-button {
+  background: #252525;
+  border-color: #454545;
+  color: #f4f4f4;
+}
+[data-theme="dark"] .svx-p05-manage-images-button:hover:not(:disabled),
+.dark .svx-p05-manage-images-button:hover:not(:disabled) { background: #303030; border-color: #ff5961; }

@@ -80,7 +80,7 @@ test("Platform login and me routes retain authentication contract", () => {
 
   assert.match(
     routes,
-    /router\.post\("\/login",\s*controller\.platformLogin\)/
+    /router\.post\("\/login",[\s\S]*?controller\.platformLogin/
   );
 
   assert.match(
@@ -110,11 +110,11 @@ test("owner-only administration remains protected", () => {
   );
 });
 
-test("commission approval is not mounted in API application", () => {
+test("commission approval is mounted only on the protected Platform surface", () => {
   const app = source("app.js");
 
-  assert.doesNotMatch(
+  assert.match(
     app,
-    /app\.use\([^;]*marketplaceCommissionApproval/s
+    /app\.use\("\/api\/platform\/marketplace\/commission-policies", marketplaceCommissionApprovalRoutes\)/
   );
 });

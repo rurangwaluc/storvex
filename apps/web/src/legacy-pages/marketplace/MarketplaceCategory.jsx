@@ -57,13 +57,7 @@ import "./MarketplaceCategoryReference.css";
 import "./MarketplaceProductCard.css";
 import "./MarketplaceCategoryResponsive.css";
 
-const DEFAULT_CATEGORY_PAGE_SIZE = 24;
-
-const categoryPageSizes = [
-  12,
-  24,
-  48,
-];
+const DEFAULT_CATEGORY_PAGE_SIZE = 9;
 
 const categoryHeroImages = {
   electronics:
@@ -233,11 +227,11 @@ export default function MarketplaceCategory({
   const initialMaximumPrice = initialQuery.maxPrice;
   const initialOnSale = initialQuery.onSale;
   const initialStore = initialQuery.store;
+  const initialBrands = initialQuery.brands;
+  const initialAvailability = initialQuery.availability;
+  const initialSubcategories = initialQuery.subcategories;
   const initialPageSize = initialQuery.limit;
   const initialPage = initialQuery.page;
-
-  const [subcategoryOpen, setSubcategoryOpen] =
-    useState(false);
 
   const [searchInput, setSearchInput] =
     useState(initialSearch);
@@ -255,10 +249,37 @@ export default function MarketplaceCategory({
     useState(initialOnSale);
   const [storeSlug, setStoreSlug] =
     useState(initialStore);
+  const [brands, setBrands] = useState(initialBrands);
+  const [availability, setAvailability] = useState(initialAvailability);
+  const [brandSearch, setBrandSearch] = useState("");
+  const [subcategories, setSubcategories] = useState(initialSubcategories);
+  const [expandedCategory, setExpandedCategory] = useState(true);
   const [pageSize, setPageSize] =
     useState(initialPageSize);
   const [page, setPage] =
     useState(initialPage);
+
+  // Responsive server pagination is authoritative on every viewport.
+  // A saved URL limit must not force desktop-sized pages on mobile.
+  useEffect(() => {
+    function syncResponsivePageSize() {
+      const width = window.innerWidth;
+      const ideal = width <= 700 ? 6 : width <= 1180 ? 8 : 9;
+
+      setPageSize((previous) => {
+        if (previous === ideal) return previous;
+        setPage(1);
+        return ideal;
+      });
+    }
+
+    syncResponsivePageSize();
+    window.addEventListener("resize", syncResponsivePageSize);
+
+    return () => {
+      window.removeEventListener("resize", syncResponsivePageSize);
+    };
+  }, []);
 
   const [filtersOpen, setFiltersOpen] =
     useState(false);
@@ -321,6 +342,7 @@ export default function MarketplaceCategory({
 
   const leafCategoryQuery =
     categoryPath?.leafCategory?.slug || "";
+  const hasSubcategorySelection = Boolean(subcategories);
 
   const selectedSort =
     sortOptions.find(
@@ -340,6 +362,9 @@ export default function MarketplaceCategory({
     maximumPrice,
     onSaleOnly,
     storeSlug,
+    brands,
+    availability,
+    subcategories,
   ].filter(Boolean).length;
 
   const priceSummary =
@@ -396,9 +421,10 @@ export default function MarketplaceCategory({
       search,
       category: categoryQuery,
       subcategory:
-        subcategoryQuery || undefined,
+        hasSubcategorySelection ? undefined : subcategoryQuery || undefined,
       leafCategory:
-        leafCategoryQuery || undefined,
+        hasSubcategorySelection ? undefined : leafCategoryQuery || undefined,
+      subcategories: subcategories || undefined,
       sort,
       fulfilment,
       minPrice: minimumPrice,
@@ -407,6 +433,8 @@ export default function MarketplaceCategory({
         onSaleOnly || undefined,
       store:
         storeSlug || undefined,
+      brands: brands || undefined,
+      availability: availability || undefined,
       page,
       limit: pageSize,
     }),
@@ -415,12 +443,16 @@ export default function MarketplaceCategory({
       categoryQuery,
       subcategoryQuery,
       leafCategoryQuery,
+      hasSubcategorySelection,
+      subcategories,
       sort,
       fulfilment,
       minimumPrice,
       maximumPrice,
       onSaleOnly,
       storeSlug,
+      brands,
+      availability,
       page,
       pageSize,
     ],
@@ -435,7 +467,11 @@ export default function MarketplaceCategory({
       listMarketplaceProducts(
         productParams,
       ),
-    initialData: initialProductData,
+    initialData:
+      Number(initialProductData?.pagination?.limit) === pageSize &&
+      Number(initialProductData?.pagination?.page) === page
+        ? initialProductData
+        : undefined,
     enabled:
       !catalogueLoading &&
       Boolean(categoryPath),
@@ -452,6 +488,43 @@ export default function MarketplaceCategory({
     Array.isArray(productData?.products)
       ? productData.products
       : [];
+
+  // Facets are computed by the public API across eligible category products,
+  // not from the current nine product cards.
+  const brandFacets = Array.isArray(productData?.facets?.brands)
+    ? productData.facets.brands : [];
+  const stockFacets = Array.isArray(productData?.facets?.availability)
+    ? productData.facets.availability : [];
+  const priceFacet = productData?.facets?.price || null;
+  const priceMin = priceFacet ? Math.max(0, Math.floor(priceFacet.min)) : 0;
+  const priceMax = priceFacet ? Math.max(priceMin + 1, Math.ceil(priceFacet.max)) : 1;
+  const sliderMin = Math.min(priceMax, Math.max(priceMin, Number(minimumPrice || priceMin)));
+  const sliderMax = Math.max(sliderMin, Math.min(priceMax, Number(maximumPrice || priceMax)));
+  const selectedSubcategories = subcategories.split(",").filter(Boolean);
+  const selectedBrands = brands.split(",").filter(Boolean);
+  const selectedAvailability = availability.split(",").filter(Boolean);
+  const availabilityOptions = [
+    ["in_stock", "In stock"], ["low_stock", "Low stock"], ["out_of_stock", "Out of stock"],
+  ];
+
+  function toggleSubcategory(childLabel) {
+    const parent = categoryPath?.category?.label;
+    if (!parent) return;
+    const key = `${parent}::${childLabel}`;
+    const next = new Set(selectedSubcategories);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setSubcategories([...next].sort().join(","));
+    setPage(1);
+  }
+
+  function toggleFacet(value, selected, setter) {
+    const next = selected.includes(value)
+      ? selected.filter((entry) => entry !== value)
+      : [...selected, value];
+    setter(next.join(","));
+    setPage(1);
+  }
 
   const pagination = {
     page: Number(
@@ -546,6 +619,9 @@ export default function MarketplaceCategory({
     if (storeSlug) {
       next.store = storeSlug;
     }
+    if (brands) next.brands = brands;
+    if (availability) next.availability = availability;
+    if (subcategories) next.subcategories = subcategories;
 
     if (
       pageSize !== DEFAULT_CATEGORY_PAGE_SIZE
@@ -568,43 +644,13 @@ export default function MarketplaceCategory({
     maximumPrice,
     onSaleOnly,
     storeSlug,
+    brands,
+    availability,
+    subcategories,
     pageSize,
     page,
     setSearchParams,
   ]);
-
-  useEffect(() => {
-    setSubcategoryOpen(false);
-  }, [categorySlug]);
-
-  useEffect(() => {
-    if (!subcategoryOpen) return undefined;
-
-    const previousOverflow =
-      document.body.style.overflow;
-
-    function closeOnEscape(event) {
-      if (event.key === "Escape") {
-        setSubcategoryOpen(false);
-      }
-    }
-
-    document.body.style.overflow = "hidden";
-    document.addEventListener(
-      "keydown",
-      closeOnEscape,
-    );
-
-    return () => {
-      document.body.style.overflow =
-        previousOverflow;
-
-      document.removeEventListener(
-        "keydown",
-        closeOnEscape,
-      );
-    };
-  }, [subcategoryOpen]);
 
   useEffect(() => {
     if (!sortOpen) return undefined;
@@ -678,6 +724,8 @@ export default function MarketplaceCategory({
 
   useEffect(() => {
     setPage(1);
+    setSubcategories("");
+    setExpandedCategory(true);
   }, [categorySlug]);
 
   function scrollToProducts() {
@@ -732,8 +780,14 @@ export default function MarketplaceCategory({
     setMaximumPrice("");
     setOnSaleOnly(false);
     setStoreSlug("");
+    setBrands("");
+    setAvailability("");
+    setSubcategories("");
+    setBrandSearch("");
     setPageSize(
-      DEFAULT_CATEGORY_PAGE_SIZE,
+      typeof window === "undefined" ? DEFAULT_CATEGORY_PAGE_SIZE :
+        window.innerWidth <= 700 ? 6 :
+        window.innerWidth <= 1180 ? 8 : DEFAULT_CATEGORY_PAGE_SIZE,
     );
     setPage(1);
     setFiltersOpen(false);
@@ -912,192 +966,6 @@ export default function MarketplaceCategory({
               </form>
             ) : null}
 
-            {categoryPath.category.children
-              ?.length ? (
-              <>
-                <nav
-                  className="svx-category-page__quick-links"
-                  aria-label={`${categoryPath.category.label} categories`}
-                >
-                  <Link
-                    to={`/marketplace/category/${categoryPath.category.slug}`}
-                    className={
-                      !categoryPath.subcategory
-                        ? "is-active"
-                        : ""
-                    }
-                  >
-                    All
-                  </Link>
-
-                  {categoryPath.category.children.map(
-                    (item) => (
-                      <Link
-                        key={item.key}
-                        to={`/marketplace/category/${item.slug}`}
-                        className={
-                          categoryPath.subcategory
-                            ?.slug === item.slug
-                            ? "is-active"
-                            : ""
-                        }
-                      >
-                        {item.label}
-                      </Link>
-                    ),
-                  )}
-                </nav>
-
-                <div className="svx-mobile-category-selector">
-                  <button
-                    type="button"
-                    className={cx(
-                      "svx-mobile-category-selector__trigger",
-                      subcategoryOpen && "is-open",
-                    )}
-                    onClick={() =>
-                      setSubcategoryOpen(
-                        (current) => !current,
-                      )
-                    }
-                    aria-haspopup="dialog"
-                    aria-expanded={subcategoryOpen}
-                  >
-                    <Tags
-                      size={19}
-                      strokeWidth={1.9}
-                    />
-
-                    <span>
-                      <small>Shop section</small>
-                      <strong>
-                        {categoryPath.subcategory
-                          ?.label || "All products"}
-                      </strong>
-                    </span>
-
-                    <ChevronDown
-                      size={18}
-                      strokeWidth={1.9}
-                    />
-                  </button>
-
-                  <div
-                    className={cx(
-                      "svx-mobile-category-selector__overlay",
-                      subcategoryOpen && "is-open",
-                    )}
-                    aria-hidden={!subcategoryOpen}
-                  >
-                      <button
-                        type="button"
-                        className="svx-mobile-category-selector__backdrop"
-                        onClick={() =>
-                          setSubcategoryOpen(false)
-                        }
-                        aria-label="Close shop sections"
-                      />
-
-                      <section
-                        className="svx-mobile-category-selector__sheet"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="Choose a shop section"
-                      >
-                        <header>
-                          <div>
-                            <small>
-                              {categoryPath.category.label}
-                            </small>
-
-                            <h2>Choose a shop section</h2>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setSubcategoryOpen(false)
-                            }
-                            aria-label="Close shop sections"
-                          >
-                            <X
-                              size={21}
-                              strokeWidth={1.9}
-                            />
-                          </button>
-                        </header>
-
-                        <nav
-                          aria-label={`${categoryPath.category.label} shop sections`}
-                        >
-                          <Link
-                            to={`/marketplace/category/${categoryPath.category.slug}`}
-                            className={
-                              !categoryPath.subcategory
-                                ? "is-active"
-                                : ""
-                            }
-                            onClick={() =>
-                              setSubcategoryOpen(false)
-                            }
-                          >
-                            <span>All products</span>
-
-                            {!categoryPath.subcategory ? (
-                              <Check
-                                size={18}
-                                strokeWidth={2}
-                              />
-                            ) : (
-                              <ChevronRight
-                                size={18}
-                                strokeWidth={1.8}
-                              />
-                            )}
-                          </Link>
-
-                          {categoryPath.category.children.map(
-                            (item) => {
-                              const isSelected =
-                                categoryPath.subcategory
-                                  ?.slug === item.slug;
-
-                              return (
-                                <Link
-                                  key={item.key}
-                                  to={`/marketplace/category/${item.slug}`}
-                                  className={
-                                    isSelected
-                                      ? "is-active"
-                                      : ""
-                                  }
-                                  onClick={() =>
-                                    setSubcategoryOpen(false)
-                                  }
-                                >
-                                  <span>{item.label}</span>
-
-                                  {isSelected ? (
-                                    <Check
-                                      size={18}
-                                      strokeWidth={2}
-                                    />
-                                  ) : (
-                                    <ChevronRight
-                                      size={18}
-                                      strokeWidth={1.8}
-                                    />
-                                  )}
-                                </Link>
-                              );
-                            },
-                          )}
-                        </nav>
-                      </section>
-                  </div>
-                </div>
-              </>
-            ) : null}
           </div>
         </header>
 
@@ -1232,24 +1100,75 @@ export default function MarketplaceCategory({
               aria-label="Product filters"
               aria-hidden={!filtersOpen && undefined}
             >
-              <div className="svx-shop-filters-head">
-                <div>
-                  <strong>Filters</strong>
-                  <small>
-                    Refine these results
-                  </small>
+              <div className="svx-shop-filters-head svx-shop-filters-head--reference">
+                <strong>Filters</strong>
+                <div className="svx-shop-filters-head-actions">
+                  <button type="button" className="svx-shop-clear-top" onClick={clearFilters}>Clear all</button>
+                  <button type="button" className="svx-shop-close-mobile" onClick={() => setFiltersOpen(false)} aria-label="Close filters"><X size={18}/></button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFiltersOpen(false)
-                  }
-                  aria-label="Close filters"
-                >
-                  <X size={18} />
-                </button>
               </div>
+
+              <section className="svx-shop-filter-section svx-shop-facet-section svx-category-filter-navigation">
+                <h3>Category</h3>
+                <label className="svx-shop-facet-option">
+                  <input type="checkbox" checked={selectedSubcategories.length === 0 && !categoryPath.subcategory} onChange={() => { setSubcategories(""); setPage(1); if (categoryPath.subcategory) window.location.assign(`/marketplace/category/${categoryPath.category.slug}`); }} />
+                  <span>All {categoryPath.category.label}</span>
+                  <b>{pagination.total.toLocaleString()}</b>
+                </label>
+                <div className="svx-shop-facet-category-group">
+                  <div className="svx-shop-facet-category-line">
+                    <span className="svx-category-facet-label">{categoryPath.category.label} sections</span>
+                    <button type="button" className="svx-shop-facet-expand" aria-label={`${expandedCategory ? "Collapse" : "Expand"} subcategories`} aria-expanded={expandedCategory} onClick={() => setExpandedCategory((open) => !open)}><ChevronDown size={14}/></button>
+                  </div>
+                  {expandedCategory ? (
+                    <div className="svx-shop-facet-subcategories" aria-label="Subcategories">
+                      {(categoryPath.category.children || []).map((item) => {
+                        const key = `${categoryPath.category.label}::${item.label}`;
+                        return (
+                          <label className="svx-shop-facet-option svx-shop-facet-subcategory-option" key={item.key}>
+                            <input type="checkbox" checked={selectedSubcategories.includes(key) || (!selectedSubcategories.length && categoryPath.subcategory?.slug === item.slug)} onChange={() => toggleSubcategory(item.label)} />
+                            <span>{item.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+              </section>
+
+              <section className="svx-shop-filter-section svx-shop-facet-section svx-category-filter-facets">
+                <h3>Availability</h3>
+                {availabilityOptions.map(([value, label]) => (
+                  <label key={value} className="svx-shop-facet-option">
+                    <input type="checkbox" checked={selectedAvailability.includes(value)} onChange={() => toggleFacet(value, selectedAvailability, setAvailability)}/>
+                    <span>{label}</span>
+                    <b>{(stockFacets.find((item) => item.value === value)?.count ?? 0).toLocaleString()}</b>
+                  </label>
+                ))}
+              </section>
+
+              {brandFacets.length > 0 ? (
+                <section className="svx-shop-filter-section svx-category-filter-facets">
+                  <h3>Brand</h3>
+                  <div className="svx-category-brand-search">
+                    <Search size={16} aria-hidden="true" />
+                    <input type="search" value={brandSearch}
+                      onChange={(event) => setBrandSearch(event.target.value)}
+                      placeholder="Search brands" aria-label="Search brands" />
+                  </div>
+                  {brandFacets
+                    .filter((item) => item.label.toLowerCase().includes(brandSearch.trim().toLowerCase()))
+                    .map((item) => (
+                      <label key={item.value} className="svx-shop-facet-option">
+                        <input type="checkbox"
+                          checked={selectedBrands.includes(item.value)}
+                          onChange={() => toggleFacet(item.value, selectedBrands, setBrands)} />
+                        <span>{item.label}</span>
+                        <b>{item.count.toLocaleString()}</b>
+                      </label>
+                    ))}
+                </section>
+              ) : null}
 
               <section className="svx-shop-filter-section svx-shop-price-section">
                 <div className="svx-shop-filter-title">
@@ -1257,12 +1176,29 @@ export default function MarketplaceCategory({
                   <span>{priceSummary}</span>
                 </div>
 
+                {priceFacet ? (
+                  <div className="svx-shop-range" aria-label="Price range slider">
+                    <input type="range" min={priceMin} max={priceMax} step="1" value={sliderMin} aria-label="Minimum price slider" onChange={(event) => {
+                      setPage(1);
+                      const value = Number(event.target.value);
+                      setMinimumPrice(value === priceMin ? "" : String(value));
+                      if (value > sliderMax) setMaximumPrice(String(value));
+                    }}/>
+                    <input type="range" min={priceMin} max={priceMax} step="1" value={sliderMax} aria-label="Maximum price slider" onChange={(event) => {
+                      setPage(1);
+                      const value = Number(event.target.value);
+                      setMaximumPrice(value === priceMax ? "" : String(value));
+                      if (value < sliderMin) setMinimumPrice(String(value));
+                    }}/>
+                  </div>
+                ) : <p className="svx-shop-facet-note">Price slider is available when products use one currency.</p>}
+
                 <div className="svx-shop-price-control">
                   <label>
                     <span>Minimum</span>
 
                     <div className="svx-shop-money-input">
-                      <b>Rwf</b>
+                      <b>{priceFacet?.currency || "Price"}</b>
 
                       <input
                         type="number"
@@ -1290,7 +1226,7 @@ export default function MarketplaceCategory({
                     <span>Maximum</span>
 
                     <div className="svx-shop-money-input">
-                      <b>Rwf</b>
+                      <b>{priceFacet?.currency || "Price"}</b>
 
                       <input
                         type="number"
@@ -1311,7 +1247,7 @@ export default function MarketplaceCategory({
                   </label>
                 </div>
 
-                <div className="svx-shop-price-presets">
+                {priceFacet?.currency === "RWF" ? <div className="svx-shop-price-presets">
                   {priceRanges.map((range) => (
                     <button
                       type="button"
@@ -1329,7 +1265,7 @@ export default function MarketplaceCategory({
                       {range.label}
                     </button>
                   ))}
-                </div>
+                </div> : null}
               </section>
 
               <section className="svx-shop-filter-section">
@@ -1628,33 +1564,6 @@ export default function MarketplaceCategory({
                         Next
                       </button>
 
-                      <label className="svx-category-page-size">
-                        <select
-                          value={pageSize}
-                          onChange={(event) => {
-                            setPage(1);
-                            setPageSize(
-                              Number(
-                                event.target.value,
-                              ),
-                            );
-                          }}
-                          aria-label="Products per page"
-                        >
-                          {categoryPageSizes.map(
-                            (size) => (
-                              <option
-                                key={size}
-                                value={size}
-                              >
-                                {size} per page
-                              </option>
-                            ),
-                          )}
-                        </select>
-
-                        <ChevronDown size={15} />
-                      </label>
                     </nav>
                   ) : null}
                 </>

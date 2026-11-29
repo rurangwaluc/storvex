@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Mail, ShoppingBag, Heart, PackageCheck } from "l
 import MarketplaceHeader from "./MarketplaceHeader";
 import { requestMarketplaceCustomerOtp, verifyMarketplaceCustomerOtp } from "../../services/marketplaceCustomerAuth";
 import { useMarketplaceCustomerSession } from "./MarketplaceCustomerSession";
+import { pendingGuestJourneyTokens, currentGuestJourneyGeneration } from "../../services/marketplaceGuestJourney";
 import "../auth/AccountSignup.css";
 import "./MarketplaceCustomerOtpAuth.css";
 
@@ -82,7 +83,30 @@ export default function MarketplaceCustomerOtpAuth({ mode = "login" }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [resendWait, setResendWait] = useState(0);
+  const [hasGuestJourney,setHasGuestJourney]=useState(false);
+  const [includeGuestJourney,setIncludeGuestJourney]=useState(false);
+  const journeyReceipt=useRef(null);
+  const journeyGeneration=useRef(-1);
+  useEffect(()=>{const refresh=()=>setHasGuestJourney(pendingGuestJourneyTokens().length>0);refresh();window.addEventListener("storvex:guest-journey-change",refresh);return ()=>window.removeEventListener("storvex:guest-journey-change",refresh);},[stage]);
   const pending = useRef(false);
+  const lastAutoAttempt = useRef("");
+
+  // STORVEX_MARKETPLACE_OTP_AUTO_02I
+  useEffect(() => {
+    if (stage !== "otp" || busy || pending.current) return;
+
+    if (!OTP.test(code)) {
+      lastAutoAttempt.current = "";
+      return;
+    }
+
+    const attempt = `${data.email}:${creating ? "SIGNUP" : "LOGIN"}:${code}`;
+    if (lastAutoAttempt.current === attempt) return;
+
+    lastAutoAttempt.current = attempt;
+    void verifyCode();
+  }, [stage, busy, code, data.email, creating]);
+
 
   useEffect(() => {
     if (session.signedIn && !session.checking) navigate(returnPath, { replace: true });
@@ -112,13 +136,17 @@ export default function MarketplaceCustomerOtpAuth({ mode = "login" }) {
     setError("");
     setNotice("");
     try {
+      journeyGeneration.current=currentGuestJourneyGeneration();
       const result = await requestMarketplaceCustomerOtp({
         ...data,
         name: data.name.trim(),
         email,
-        purpose: creating ? "SIGNUP" : "LOGIN"
+        purpose: creating ? "SIGNUP" : "LOGIN",
+        guestJourneys: includeGuestJourney ? pendingGuestJourneyTokens() : []
       });
+      journeyReceipt.current=result?.journeyReceipt||null;
       setData(previous => ({ ...previous, email }));
+      lastAutoAttempt.current = "";
       setCode("");
       setStage("otp");
       setResendWait(WAIT_SECONDS);
@@ -128,14 +156,14 @@ export default function MarketplaceCustomerOtpAuth({ mode = "login" }) {
   }
 
   async function verifyCode(event) {
-    event.preventDefault();
+    event?.preventDefault();
     if (pending.current) return;
     if (!OTP.test(code)) { setError("Enter the complete six-digit code."); return; }
     pending.current = true;
     setBusy(true);
     setError("");
     try {
-      await verifyMarketplaceCustomerOtp({ email: data.email, purpose: creating ? "SIGNUP" : "LOGIN", code });
+      await verifyMarketplaceCustomerOtp({ email: data.email, purpose: creating ? "SIGNUP" : "LOGIN", code, journeyReceipt:journeyGeneration.current===currentGuestJourneyGeneration()?journeyReceipt.current:null });
       setCode("");
       navigate(returnPath, { replace: true });
     } catch (err) { setError(err?.message || "Could not verify the code."); }
@@ -144,6 +172,8 @@ export default function MarketplaceCustomerOtpAuth({ mode = "login" }) {
 
   function back() {
     if (busy) return;
+    lastAutoAttempt.current = "";
+    journeyReceipt.current=null; setIncludeGuestJourney(false);
     setStage("email"); setCode(""); setError(""); setNotice(""); setResendWait(0);
   }
 
@@ -193,6 +223,7 @@ export default function MarketplaceCustomerOtpAuth({ mode = "login" }) {
                   </> : null}
                   <label htmlFor="svx-market-email">Email address</label>
                   <input id="svx-market-email" type="email" inputMode="email" autoComplete="email" required placeholder="you@example.com" disabled={busy} value={data.email} onChange={event => change("email", event.target.value)} />
+                  {hasGuestJourney ? <label className="svx-guest-journey-choice"><input type="checkbox" checked={includeGuestJourney} disabled={busy} onChange={event=>setIncludeGuestJourney(event.target.checked)} /><span>Include my recent shopping activity from this tab. Leave unchecked on a shared device.</span></label> : null}
                   {error ? <p className="svx-signup-error" role="alert">{error}</p> : null}
                   <button className="svx-signup-primary" type="submit" disabled={busy || session.checking}>
                     {busy ? "Sending code..." : creating ? "Continue" : "Continue with email"}<ArrowRight size={17} aria-hidden="true" />

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 .svx-restock-page {
   --restock-surface: #ffffff;
@@ -15,8 +15,8 @@
   --restock-orange-soft: #fff4df;
   --restock-red: #ef4444;
   --restock-red-soft: #fff0f0;
-  --restock-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --restock-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --restock-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --restock-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --restock-shadow: 0 20px 60px rgba(15, 46, 92, 0.08);
 
   width: 100%;
@@ -639,8 +639,8 @@
   --drawer-blue-soft: #eef5ff;
   --drawer-green: #0cab66;
   --drawer-red: #ef4444;
-  --drawer-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --drawer-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --drawer-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --drawer-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   position: fixed;
   inset: 0;
@@ -1135,4 +1135,197 @@
     min-height: 170px !important;
     padding: 20px 16px !important;
   }
+}
+
+/* STORVEX_RESTOCK_POLISH_20261125 */
+.svx-restock-page {--restock-soft:#f7f8f9;--restock-text:#181a1d;--restock-muted:#62666d;--restock-line:#e0e2e5;--restock-line-soft:#e8e9eb;--restock-shadow:none;}
+:root[data-theme="dark"] .svx-restock-page {--restock-surface:#1b1b1c;--restock-soft:#222223;--restock-text:#f5f5f5;--restock-muted:#b0b0b3;--restock-line:#373739;--restock-line-soft:#303032;}
+.svx-restock-shell {padding:24px;}
+.svx-restock-hero {align-items:center;margin-bottom:20px;}
+.svx-restock-hero h1 {font-size:30px;letter-spacing:-.04em;line-height:1.2;margin-top:12px;}
+.svx-restock-hero-text {font-size:14px;font-weight:500;margin-top:6px;}
+.svx-restock-back {min-height:32px;border:0;border-radius:6px;padding:0 4px;background:transparent;font-size:13px;font-weight:600;}
+.svx-restock-page :is(.svx-restock-primary-button,.svx-restock-secondary-button,.svx-restock-primary-action,.svx-restock-secondary-action) {min-height:36px;border-radius:7px;font-size:13px;font-weight:700;padding:0 12px;box-shadow:none;}
+.svx-restock-page .svx-restock-primary-action {background:#ff5961;border-color:#ff5961;color:#161616;}
+.svx-restock-page .svx-restock-primary-button {background:var(--restock-surface);border-color:var(--restock-line);color:var(--restock-text);}
+.svx-restock-metric {min-height:88px;border-radius:10px;padding:14px;}
+.svx-restock-metric > span {width:40px;height:40px;border-radius:9px;}
+.svx-restock-metric p,.svx-restock-metric small {font-weight:500;}
+.svx-restock-board {border-radius:12px;padding:18px;}
+.svx-restock-board-head h2 {font-size:19px;letter-spacing:-.025em;}
+.svx-restock-board-head p {font-size:13px;font-weight:500;}
+.svx-restock-threshold span {text-transform:none;letter-spacing:0;font-weight:600;}
+.svx-restock-threshold input {height:36px;border-radius:7px;font-weight:600;}
+.svx-restock-tabs {display:flex;gap:22px;border-bottom:1px solid var(--restock-line);margin-bottom:10px;}
+.svx-restock-tabs button,.svx-restock-tabs button.is-active,.svx-restock-tabs button.is-active.is-danger,.svx-restock-tabs button.is-active.is-warning {background:transparent;color:var(--restock-muted);border:0;border-bottom:3px solid transparent;border-radius:0;min-height:42px;padding:0 4px;font-weight:600;gap:6px;}
+.svx-restock-tabs button.is-active {border-bottom-color:#d7ec32;color:var(--restock-text);font-weight:700;}
+.svx-restock-tabs button span,.svx-restock-tabs button.is-active span {background:transparent;color:inherit;padding:0;min-width:0;}
+.svx-restock-tabs button span::before {content:'(';}.svx-restock-tabs button span::after {content:')';}
+.svx-restock-search-note {background:transparent;border:0;min-height:0;padding:0;margin:10px 0;font-weight:500;font-size:12px;}
+.svx-restock-list {gap:0;border:1px solid var(--restock-line);border-radius:9px;overflow:hidden;}
+.svx-restock-table-head,.svx-restock-product {display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(0,3.2fr) minmax(190px,1.5fr);gap:12px;align-items:center;padding:12px;}
+.svx-restock-table-head {grid-template-columns:minmax(150px,1.5fr) repeat(4,minmax(0,.8fr)) minmax(190px,1.5fr);background:var(--restock-soft);font-size:11px;font-weight:700;color:var(--restock-muted);}
+.svx-restock-product {border:0;border-top:1px solid var(--restock-line-soft);border-radius:0;box-shadow:none;}
+.svx-restock-product::before {display:none;}
+.svx-restock-product-main {grid-template-columns:36px minmax(0,1fr);padding:0;gap:8px;}
+.svx-restock-product-icon {width:36px;height:36px;border-radius:7px;background:var(--restock-soft);color:var(--restock-muted);}
+.svx-restock-product-main strong {font-size:13px;font-weight:700;letter-spacing:0;}
+.svx-restock-product-main small {font-size:11px;font-weight:500;}
+.svx-restock-product-data {gap:12px;}
+.svx-restock-product-data div {background:none;padding:0;min-height:0;border-radius:0;}
+.svx-restock-product-data span {display:none;}
+.svx-restock-product-data strong {font-size:13px;font-weight:600;margin:0;}
+.svx-restock-product-actions {justify-content:flex-end;gap:6px;}
+.svx-restock-status-text {text-transform:none;letter-spacing:0;font-weight:600;font-size:11px;}
+.svx-restock-footer {background:transparent;padding:8px 0;min-height:40px;font-weight:500;font-size:12px;}
+.svx-restock-empty {border-radius:10px;box-shadow:none;}
+.svx-restock-stock-layer {padding:0;--drawer-soft:#f7f8f9;--drawer-text:#181a1d;--drawer-muted:#62666d;--drawer-line:#e0e2e5;}
+:root[data-theme="dark"] .svx-restock-stock-layer {--drawer-surface:#1b1b1c;--drawer-soft:#222223;--drawer-text:#f5f5f5;--drawer-muted:#b0b0b3;--drawer-line:#373739;}
+.svx-restock-stock-backdrop {background:rgba(0,0,0,.23);backdrop-filter:none;opacity:0;transition:opacity 280ms ease;}
+.svx-restock-stock-drawer {width:min(440px,100vw);height:100dvh;max-height:100dvh;border-radius:0;border:0;border-left:1px solid var(--drawer-line);box-shadow:none;padding:24px;transform:translateX(100%);transition:transform 280ms cubic-bezier(.22,.8,.25,1);overscroll-behavior:contain;}
+.svx-restock-stock-layer.is-entered .svx-restock-stock-backdrop {opacity:1;}
+.svx-restock-stock-layer.is-entered .svx-restock-stock-drawer {transform:translateX(0);}
+.svx-restock-stock-head span {display:none;}
+.svx-restock-stock-head h2 {font-size:24px;margin:0;letter-spacing:-.035em;line-height:1.25;}
+.svx-restock-stock-head p {font-size:14px;font-weight:600;}
+.svx-restock-stock-close {border-radius:7px;width:36px;height:36px;background:transparent;}
+.svx-restock-stock-current {border-radius:9px;padding:14px;}
+.svx-restock-stock-current span {font-weight:500;}
+.svx-restock-stock-current strong {font-size:25px;}
+.svx-restock-stock-current > div:last-child strong {color:var(--drawer-green);}
+.svx-restock-mode {min-height:48px;border-radius:7px;padding:9px;text-align:center;}
+.svx-restock-mode strong {font-weight:700;}
+.svx-restock-mode span {display:none;}
+.svx-restock-mode.is-active {border-color:#ff5961;background:transparent;color:var(--drawer-text);box-shadow:inset 0 0 0 1px #ff5961;}
+.svx-restock-stock-note {border:0;background:transparent;padding:4px 0;font-size:12px;font-weight:500;}
+.svx-restock-stock-form label > span {text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;}
+.svx-restock-stock-form :is(input,select,textarea) {border-radius:7px;font-size:14px;font-weight:500;background:var(--drawer-surface);}
+.svx-restock-stock-form :is(input,select) {height:42px;}
+.svx-restock-stock-form textarea {min-height:90px;}
+.svx-restock-reason-select {appearance:none;padding-right:34px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;}
+:root[data-theme="dark"] .svx-restock-reason-select {color-scheme:dark;}
+.svx-restock-stock-actions {margin-top:auto;padding-top:18px;grid-template-columns:1fr 1.7fr;position:sticky;bottom:0;background:var(--drawer-surface);}
+.svx-restock-stock-actions :is(.svx-restock-save-button,.svx-restock-cancel-button) {border-radius:7px;min-height:44px;font-weight:700;box-shadow:none;}
+.svx-restock-stock-actions .svx-restock-save-button {background:#ff5961;border-color:#ff5961;color:#161616;}
+.svx-restock-page button:focus-visible,.svx-restock-stock-layer :is(button,input,select,textarea):focus-visible {outline:2px solid #1689ed;outline-offset:2px;}
+@media(max-width:1250px){.svx-restock-table-head{display:none;}.svx-restock-product{grid-template-columns:1fr;gap:12px;}.svx-restock-product-data span{display:block;font-weight:500;}.svx-restock-product-data strong{margin-top:4px;}.svx-restock-product-actions{justify-content:flex-start;}}
+@media(max-width:760px){.svx-restock-shell{padding:14px;}.svx-restock-metrics{grid-template-columns:1fr;gap:8px;}.svx-restock-board{padding:12px;}.svx-restock-stock-drawer{width:100vw;padding: max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));}.svx-restock-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.svx-restock-product-data{grid-template-columns:repeat(2,minmax(0,1fr));}.svx-restock-product-actions{flex-direction:row;flex-wrap:wrap;align-items:center;}.svx-restock-product-actions button{width:auto;}.svx-restock-product-actions .svx-restock-status-text{width:auto;}.svx-restock-hero-actions{flex-direction:row;}.svx-restock-tabs{gap:14px;}}
+@media(prefers-reduced-motion:reduce){.svx-restock-stock-backdrop,.svx-restock-stock-drawer{transition:none;}.svx-restock-skeleton,.svx-restock-skeleton-grid span{animation:none;}}
+
+/* STORVEX_DIRECT_RESTOCK_20261125 — workspace drawer only */
+.svx-stock-workspace-action-primary { cursor:pointer; border:0; }
+.svx-direct-restock-picker { margin:0 0 16px; color:var(--drawer-text); }
+.svx-direct-restock-label { font-size:13px; font-weight:700; margin-bottom:8px; }
+.svx-direct-restock-label > span { color:var(--drawer-red); }
+.svx-direct-restock-search { display:flex; align-items:center; gap:10px; padding:0 12px; border:1px solid var(--drawer-line); border-radius:8px; color:var(--drawer-muted); background:var(--drawer-surface); }
+.svx-direct-restock-search input { width:100%; min-width:0; height:44px; background:transparent; border:0; color:var(--drawer-text); font:inherit; font-size:14px; outline:none; }
+.svx-direct-restock-search:focus-within { outline:2px solid #1689ed; outline-offset:2px; }
+.svx-direct-restock-results { margin-top:8px; border:1px solid var(--drawer-line); border-radius:8px; overflow:auto; max-height:min(300px,35dvh); overscroll-behavior:contain; }
+.svx-direct-restock-results > button { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--drawer-line); padding:12px; color:var(--drawer-text); cursor:pointer; font:inherit; }
+.svx-direct-restock-results > button:last-child { border-bottom:0; }
+.svx-direct-restock-results > button:hover,.svx-direct-restock-results > button:focus-visible { background:var(--drawer-soft); }
+.svx-direct-restock-results strong,.svx-direct-restock-selected strong { display:block; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+.svx-direct-restock-results small,.svx-direct-restock-selected small { display:block; font-size:11px; color:var(--drawer-muted); margin-top:4px; }
+.svx-direct-restock-available { font-size:11px; color:var(--drawer-muted); flex-shrink:0; }
+.svx-direct-restock-results p { padding:14px; margin:0; font-size:13px; color:var(--drawer-muted); }
+.svx-direct-restock-results div[role="alert"] > button,.svx-direct-restock-selected > button { background:transparent; color:var(--drawer-text); border:1px solid var(--drawer-line); border-radius:6px; font:inherit; font-size:12px; font-weight:600; padding:8px 12px; cursor:pointer; }
+.svx-direct-restock-results div[role="alert"] > button { margin:0 12px 12px; }
+.svx-direct-restock-selected { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border:1px solid var(--drawer-line); border-radius:8px; background:var(--drawer-soft); }
+.svx-direct-restock-hint,.svx-direct-restock-branch { display:block; color:var(--drawer-muted); font-size:12px; margin:8px 0 0; }
+.svx-restock-stock-layer:not(.is-entered) .svx-restock-stock-drawer { pointer-events:none; }
+.svx-restock-stock-actions button:disabled { cursor:not-allowed; opacity:.55; }
+
+/* STORVEX_RESTOCK_PREMIUM_20261125 */
+.svx-restock-stock-drawer.svx-premium-restock {width:min(440px,100vw);padding:24px;gap:0;}
+.svx-premium-restock .svx-restock-stock-head {margin-bottom:20px;}
+.svx-premium-restock .svx-restock-stock-head h2 {font-size:25px;letter-spacing:-.04em;}
+.svx-premium-restock .svx-restock-stock-note[hidden] {display:none!important;}
+.svx-premium-branch {display:flex;align-items:center;gap:12px;background:var(--drawer-soft);border:1px solid var(--drawer-line);border-radius:10px;padding:12px;margin-bottom:22px;}
+.svx-premium-branch>span {display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#dff34b;color:#191919;flex:none;}
+.svx-premium-branch small,.svx-premium-branch strong {display:block;line-height:1.5;overflow-wrap:anywhere;}
+.svx-premium-branch small {font-size:12px;color:var(--drawer-muted);}
+.svx-premium-branch strong {font-size:14px;font-weight:750;}
+.svx-premium-list-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;font-size:12px;}
+.svx-premium-list-heading small {color:var(--drawer-muted);font-size:11px;}
+.svx-premium-restock .svx-direct-restock-results {max-height:min(350px,48dvh);border:0;border-radius:0;display:grid;gap:5px;}
+.svx-premium-restock .svx-direct-restock-results>button {border:1px solid var(--drawer-line);border-radius:9px;min-height:60px;padding:8px;gap:10px;}
+.svx-premium-restock .svx-direct-restock-results>button:last-child {border-bottom:1px solid var(--drawer-line);}
+.svx-premium-restock .svx-direct-restock-results>button:hover {border-color:#a7b935;background:var(--drawer-soft);}
+.svx-premium-thumb {position:relative;display:grid;place-items:center;background:var(--drawer-soft);color:var(--drawer-muted);width:44px;height:44px;border-radius:7px;overflow:hidden;flex:none;}
+.svx-premium-thumb img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;}
+.svx-premium-product-copy {flex:1;min-width:0;}
+.svx-premium-restock .svx-direct-restock-available {background:var(--drawer-soft);border-radius:20px;padding:5px 7px;font-size:10px;font-weight:700;}
+.svx-premium-restock .svx-direct-restock-available.is-out {color:var(--drawer-red);}
+.svx-premium-restock .svx-direct-restock-selected {padding:8px 0;border:0;background:none;gap:10px;}
+.svx-premium-restock .svx-restock-stock-current {margin-bottom:18px;}
+.svx-premium-stepper {display:flex;align-items:stretch;border:1px solid var(--drawer-line);border-radius:8px;overflow:hidden;}
+.svx-premium-restock .svx-premium-stepper input {border:0;border-radius:0;text-align:center;min-width:0;appearance:textfield;background:transparent;}
+.svx-premium-stepper input::-webkit-inner-spin-button,.svx-premium-stepper input::-webkit-outer-spin-button {appearance:none;margin:0;}
+.svx-premium-stepper button {width:44px;flex:none;border:0;background:var(--drawer-soft);color:var(--drawer-text);font-size:21px;cursor:pointer;}
+.svx-premium-stepper button:disabled {opacity:.4;cursor:default;}
+.svx-premium-restock:not(.has-product) .svx-restock-save-button {display:none;}
+.svx-premium-restock:not(.has-product) .svx-restock-stock-actions {grid-template-columns:1fr;}
+.svx-premium-restock .svx-restock-stock-form,.svx-premium-restock .svx-direct-restock-selected,.svx-premium-selection {animation:svx-premium-view-in 180ms ease-out;}
+@keyframes svx-premium-view-in {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.svx-premium-restock .svx-restock-stock-form,.svx-premium-restock .svx-direct-restock-selected,.svx-premium-selection{animation:none;}}
+@media(max-width:560px){.svx-restock-stock-drawer.svx-premium-restock{width:100%;padding: max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));}}
+
+/* STORVEX_RESTOCK_SKELETON_20261125 */
+.svx-premium-restock .svx-restock-picker-skeleton {display:grid;gap:5px;min-width:0;}
+.svx-premium-restock .svx-restock-picker-skeleton-row {display:flex;align-items:center;gap:10px;min-height:62px;padding:8px;border:1px solid var(--drawer-line);border-radius:9px;box-sizing:border-box;}
+.svx-restock-picker-skeleton-photo,.svx-restock-picker-skeleton-copy>span,.svx-restock-picker-skeleton-stock {display:block;background:#e6e8eb;animation:svx-restock-picker-pulse 1.25s ease-in-out infinite alternate;}
+:root[data-theme="dark"] .svx-restock-picker-skeleton-photo,:root[data-theme="dark"] .svx-restock-picker-skeleton-copy>span,:root[data-theme="dark"] .svx-restock-picker-skeleton-stock {background:#353535;}
+.svx-restock-picker-skeleton-photo {width:44px;height:44px;border-radius:7px;flex:none;}
+.svx-restock-picker-skeleton-copy {display:grid;gap:8px;flex:1;min-width:0;}
+.svx-restock-picker-skeleton-copy>span {height:11px;width:88%;border-radius:4px;}
+.svx-restock-picker-skeleton-copy>span+span {height:9px;width:48%;}
+.svx-restock-picker-skeleton-stock {width:52px;height:20px;border-radius:20px;flex:none;}
+@keyframes svx-restock-picker-pulse {from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.svx-restock-picker-skeleton-photo,.svx-restock-picker-skeleton-copy>span,.svx-restock-picker-skeleton-stock{animation:none;}}
+
+/* STORVEX_RESTOCK_BACK_20261125 */
+.svx-restock-heading-row {display:flex;align-items:center;gap:10px;min-width:0;}
+.svx-premium-restock .svx-restock-back-icon {display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid var(--drawer-line);border-radius:8px;background:var(--drawer-surface);color:var(--drawer-text);cursor:pointer;padding:0;}
+.svx-premium-restock .svx-restock-back-icon:hover:not(:disabled) {background:var(--drawer-soft);}
+.svx-premium-restock .svx-restock-back-icon:focus-visible {outline:2px solid #a7b935;outline-offset:2px;}
+.svx-premium-restock .svx-restock-back-icon:disabled {opacity:.5;cursor:default;}
+
+/* STORVEX_RESTOCK_PREMIUM_REASON_V1 */
+.svx-restock-stock-form .svx-premium-select {display:grid;gap:7px;min-width:0;width:100%;}
+.svx-restock-stock-form .svx-premium-select-label {font-size:13px;font-weight:650;color:var(--drawer-text);}
+.svx-restock-stock-form .svx-premium-select-trigger {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 13px;border:1px solid var(--drawer-line);border-radius:9px;background:var(--drawer-surface);color:var(--drawer-text);font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:border-color 150ms;}
+.svx-restock-stock-form .svx-premium-select-trigger.is-open,.svx-restock-stock-form .svx-premium-select-trigger:focus-visible {border-color:#91a51b;outline:2px solid #a6b800;outline-offset:2px;}
+.svx-restock-stock-form .svx-premium-select-trigger svg {flex:none;transition:transform 150ms;}
+.svx-restock-stock-form .svx-premium-select-trigger.is-open svg {transform:rotate(180deg);}
+.svx-restock-stock-form .svx-premium-select-trigger:disabled {opacity:.55;cursor:not-allowed;}
+.svx-restock-reason-menu[data-svx-p03-portal] {display:flex;flex-direction:column;gap:3px;box-sizing:border-box;overscroll-behavior:contain;font-family:"Plus Jakarta Sans",system-ui,sans-serif;animation:svx-reason-in 150ms ease-out;}
+.svx-restock-reason-menu[data-svx-p03-portal].is-closing {animation:svx-reason-out 140ms ease-in forwards;pointer-events:none;}
+.svx-restock-reason-menu[data-svx-p03-portal] .svx-premium-select-option {display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:44px;width:100%;padding:10px 12px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;font:inherit;font-size:14px;cursor:pointer;}
+.svx-restock-reason-menu[data-svx-p03-portal] .svx-premium-select-option:hover,.svx-restock-reason-menu[data-svx-p03-portal] .svx-premium-select-option:focus-visible {background:rgba(128,128,128,.12);}
+.svx-restock-reason-menu[data-svx-p03-portal] .svx-premium-select-option.is-selected {background:#f0f5d4;font-weight:650;}
+.svx-restock-reason-menu[data-svx-p03-portal] .svx-premium-select-option.is-selected > span:last-child {color:#637600;}
+:root[data-theme="dark"] .svx-restock-reason-menu[data-svx-p03-portal] .svx-premium-select-option.is-selected {background:#32391f;}
+:root[data-theme="dark"] .svx-restock-reason-menu[data-svx-p03-portal] .svx-premium-select-option.is-selected > span:last-child {color:#e4f449;}
+.svx-restock-reason-menu[data-svx-p03-portal] .svx-premium-select-option:focus-visible {outline:2px solid #a6b800;outline-offset:-2px;}
+@keyframes svx-reason-in {from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes svx-reason-out {from{opacity:1}to{opacity:0;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.svx-restock-reason-menu[data-svx-p03-portal],.svx-restock-reason-menu[data-svx-p03-portal].is-closing{animation:none;}.svx-restock-stock-form .svx-premium-select-trigger,.svx-restock-stock-form .svx-premium-select-trigger svg{transition:none;}}
+
+
+/* STORVEX_RESTOCK_LOWEST_FIVE */
+.svx-direct-restock-picker .svx-direct-restock-available,
+.svx-direct-restock-picker .svx-direct-restock-available.is-out {
+  background: #9FD7B8 !important;
+  color: #173D2B !important;
+  border-color: transparent !important;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+
+/* STORVEX_C02_TWO_STOCK_MOVEMENT_TYPES */
+.svx-restock-mode-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
 }

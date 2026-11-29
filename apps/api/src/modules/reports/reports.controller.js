@@ -840,7 +840,12 @@ function ownerPdfNumber(value) {
   return Number.isFinite(n) ? n : 0;
 }
 
+// STORVEX_S04D5E_FINANCIAL_CONFIDENTIALITY
 function ownerPdfMoney(value, currencyCode = "RWF") {
+  if (value == null || !Number.isFinite(Number(value))) {
+    return "Not available";
+  }
+
   const code = String(currencyCode || "RWF").trim().toUpperCase() || "RWF";
   const amount = Math.round(ownerPdfNumber(value));
 
@@ -1221,7 +1226,13 @@ function ownerPdfRow(doc, { x, y, width, rank, title, meta, value }) {
 
 function ownerPdfMainAnswer({ financial, ownerChecks, formatMoney }) {
   const revenue = ownerPdfNumber(financial?.summary?.revenue);
-  const profit = ownerPdfNumber(financial?.summary?.profitEstimate);
+  const rawProfit = financial?.summary?.profitEstimate;
+
+  if (rawProfit == null) {
+    return "Historical cost evidence is incomplete. Profit is not available.";
+  }
+
+  const profit = ownerPdfNumber(rawProfit);
   const overdue = ownerPdfAmount(ownerChecks?.ownerChecks?.overdueCustomerMoney);
 
   const salesCount = ownerPdfNumber(financial?.summary?.salesCount);
@@ -1310,9 +1321,15 @@ function renderPremiumOwnerPdf(doc, { tenant, range, financial, cashFlow, produc
 
   const revenue = ownerPdfNumber(summary.revenue);
   const salesCount = ownerPdfNumber(summary.salesCount);
-  const productCost = ownerPdfNumber(summary.costOfGoodsSold);
+  const productCost = summary.costOfGoodsSold == null
+    ? null
+    : ownerPdfNumber(summary.costOfGoodsSold);
+
   const expenses = ownerPdfNumber(summary.approvedExpenses);
-  const profit = ownerPdfNumber(summary.profitEstimate);
+
+  const profit = summary.profitEstimate == null
+    ? null
+    : ownerPdfNumber(summary.profitEstimate);
   const moneyReceived = ownerPdfNumber(cashFlow?.cashFlow?.moneyIn);
 
   const bestSellers = Array.isArray(products?.bestSellers) ? products.bestSellers.slice(0, 3) : [];
@@ -1380,10 +1397,18 @@ function renderPremiumOwnerPdf(doc, { tenant, range, financial, cashFlow, produc
     y,
     width: metricW,
     height: 84,
-    label: salesCount <= 0 ? "Business result" : profit < 0 ? "Loss" : "Profit",
-    value: formatMoney(Math.abs(profit)),
-    helper: salesCount <= 0 ? "No completed sales" : "After product cost and expenses",
-    tone: salesCount <= 0 ? "blue" : profit >= 0 ? "green" : "red",
+    label: profit === null
+      ? "Business result"
+      : profit < 0 ? "Loss" : "Profit",
+    value: profit === null
+      ? "Not available"
+      : formatMoney(Math.abs(profit)),
+    helper: profit === null
+      ? "Incomplete cost evidence"
+      : "After product cost and expenses",
+    tone: profit === null
+      ? "amber"
+      : profit >= 0 ? "green" : "red",
   });
 
   y += 116;
@@ -1394,7 +1419,11 @@ function renderPremiumOwnerPdf(doc, { tenant, range, financial, cashFlow, produc
     .fillColor("#64748b")
     .font("Helvetica-Bold")
     .fontSize(6.8)
-    .text("PRODUCT COST", margin + 18, y + 13, {
+    .text(
+      summary.historicalAccounting
+        ? "HISTORICAL NET PRODUCT COST"
+        : "ESTIMATED PRODUCT COST",
+      margin + 18, y + 13, {
       characterSpacing: 1.2,
       lineBreak: false,
     });

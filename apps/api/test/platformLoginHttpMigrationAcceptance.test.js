@@ -67,6 +67,7 @@ const originals = {
   succeeded: loginProtection.succeeded,
   cancelled: loginProtection.cancelled,
   secret: process.env.PLATFORM_JWT_SECRET,
+  ownerOtpEnabled: process.env.PLATFORM_OWNER_OTP_ENABLED,
 };
 
 const modernIssuer = createPlatformRs256Issuer({
@@ -132,6 +133,7 @@ async function me(token) {
 
 test.before(async () => {
   process.env.PLATFORM_JWT_SECRET = secret;
+  process.env.PLATFORM_OWNER_OTP_ENABLED = "false";
 
   prisma.platformUser.findUnique = async () =>
     active ? { ...user } : { ...user, isActive: false };
@@ -179,6 +181,11 @@ test.after(async () => {
     delete process.env.PLATFORM_JWT_SECRET;
   } else {
     process.env.PLATFORM_JWT_SECRET = originals.secret;
+  }
+  if (originals.ownerOtpEnabled === undefined) {
+    delete process.env.PLATFORM_OWNER_OTP_ENABLED;
+  } else {
+    process.env.PLATFORM_OWNER_OTP_ENABLED = originals.ownerOtpEnabled;
   }
 
   if (server) {

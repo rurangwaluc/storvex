@@ -1,1083 +1,310 @@
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  useQuery,
-} from "@tanstack/react-query";
-import {
-  Check,
-  ChevronDown,
-  MapPin,
-  RefreshCw,
-  Search,
-  Settings2,
-  Store,
-  X,
+  ArrowRight, Check, ChevronLeft, ChevronRight, MapPin,
+  Package, RefreshCw, Search, SlidersHorizontal, Store,
+  Truck, X,
 } from "lucide-react";
-import {
-  useSearchParams,
-} from "react-router-dom";
-
-import {
-  listMarketplaceStores,
-} from "../../services/marketplaceApi";
-import {
-  marketplaceQueryKeys,
-} from "../../lib/marketplaceQueryKeys";
-import {
-  MarketplaceFooter,
-  MarketplaceHeader,
-  StoreCard,
-} from "./MarketplaceHome";
+import { Link, useSearchParams } from "react-router-dom";
+import { listMarketplaceStores } from "../../services/marketplaceApi";
+import { marketplaceQueryKeys } from "../../lib/marketplaceQueryKeys";
+import { MarketplaceFooter, MarketplaceHeader } from "./MarketplaceHome";
 
 import "../public/LandingPage.css";
 import "./MarketplacePublic.css";
 import "./MarketplaceCustomerPanel.css";
+import "./MarketplaceStoresPremium.css";
 
-const STORES_PAGE_SIZE = 18;
-
-const sortOptions = [
-  {
-    value: "name",
-    label: "Store name",
-  },
-  {
-    value: "newest",
-    label: "Newest stores",
-  },
-  {
-    value: "products",
-    label: "Most products",
-  },
+// Responsive API page sizes: 3x3 desktop, 2x4 tablet, 1x6 mobile.
+const STORES_PAGE_SIZES = { desktop: 9, tablet: 8, mobile: 6 };
+function storesPageSize(width) {
+  if (width <= 620) return STORES_PAGE_SIZES.mobile;
+  if (width < 1200) return STORES_PAGE_SIZES.tablet;
+  return STORES_PAGE_SIZES.desktop;
+}
+const SORT_OPTIONS = [
+  { value: "name", label: "Store name" },
+  { value: "newest", label: "Newest" },
+  { value: "products", label: "Most products" },
 ];
+const FULFILMENT_OPTIONS = [
+  { value: "", label: "All services" },
+  { value: "pickup", label: "Pickup available" },
+  { value: "delivery", label: "Delivery available" },
+];
+const clean = (value) => String(value || "").trim();
+const validSort = (value) => SORT_OPTIONS.some((item) => item.value === value) ? value : "name";
+const validFulfilment = (value) => FULFILMENT_OPTIONS.some((item) => item.value === value) ? value : "";
+const positivePage = (value) => {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number > 0 ? number : 1;
+};
 
-function cleanString(value) {
-  return String(value || "").trim();
-}
+function DirectoryCard({ store }) {
+  const location = [store.location?.locality, store.location?.area, store.market?.countryName]
+    .filter(Boolean).join(", ");
+  const availableCount = Number(store.availableProductCount || 0);
+  const isOpen = !store.temporarilyClosed;
+  const destination = `/marketplace/stores/${encodeURIComponent(store.slug)}`;
 
-function marketplaceErrorMessage(error) {
   return (
-    error?.message ||
-    error?.data?.message ||
-    "Stores could not be loaded. Check your connection and try again."
-  );
-}
-
-function releasePageScrollLock() {
-  const body = document.body;
-  const root = document.documentElement;
-
-  body.style.removeProperty("overflow");
-  body.style.removeProperty("overflow-y");
-  body.style.removeProperty("position");
-  body.style.removeProperty("inset");
-  body.style.removeProperty("width");
-
-  root.style.removeProperty("overflow");
-  root.style.removeProperty("overflow-y");
-
-  body.classList.remove(
-    "overflow-hidden",
-    "modal-open",
-    "drawer-open",
-    "menu-open",
-    "no-scroll",
-  );
-
-  root.classList.remove(
-    "overflow-hidden",
-    "modal-open",
-    "drawer-open",
-    "menu-open",
-    "no-scroll",
-  );
-}
-
-function LoadingStores() {
-  return (
-    <div className="svx-store-directory-grid">
-      {Array.from({ length: 6 }).map(
-        (_, index) => (
-          <div
-            key={index}
-            className="svx-store-directory-skeleton"
-          >
-            <span />
-
-            <div>
-              <i />
-              <i />
-              <i />
-            </div>
+    <article className="svx-stores-card">
+      <div className="svx-stores-card-top">
+        <div className="svx-stores-card-identity">
+          <div className="svx-stores-card-logo">
+            {store.logoUrl ? (
+              <img src={store.logoUrl} alt="" loading="lazy" />
+            ) : <Store size={25} aria-hidden="true" />}
           </div>
-        ),
-      )}
+          <div className="svx-stores-card-identity-text">
+            <h3>{store.name}</h3>
+            {location ? <p className="svx-stores-card-location"><MapPin size={15} aria-hidden="true" /> {location}</p> : null}
+          </div>
+        </div>
+        <span className={isOpen ? "svx-stores-status" : "svx-stores-status is-paused"}>
+          <i aria-hidden="true" />
+          {isOpen ? "Open for requests" : "Temporarily closed"}
+        </span>
+      </div>
+      <div className="svx-stores-card-body">
+        {store.description ? <p className="svx-stores-card-description">{store.description}</p> : null}
+      </div>
+      <div className="svx-stores-card-details">
+        <span><Package size={15} aria-hidden="true" /> {availableCount.toLocaleString()} {availableCount === 1 ? "product" : "products"}</span>
+        {store.pickupEnabled ? <span><Check size={15} aria-hidden="true" /> Pickup</span> : null}
+        {store.deliveryEnabled ? <span><Truck size={15} aria-hidden="true" /> Delivery</span> : null}
+      </div>
+      <Link className="svx-stores-card-action" to={destination} aria-label={`Visit ${store.name}`}>
+        Explore store <ArrowRight size={17} aria-hidden="true" />
+      </Link>
+    </article>
+  );
+}
+
+function StoresSkeleton() {
+  return (
+    <div className="svx-stores-grid" aria-label="Loading stores" aria-busy="true">
+      {Array.from({ length: 4 }, (_, index) => (
+        <div className="svx-stores-card svx-stores-skeleton" key={index} aria-hidden="true">
+          <span /><span /><span /><span />
+        </div>
+      ))}
     </div>
   );
 }
 
 export default function MarketplaceStores() {
-  const [
-    searchParams,
-    setSearchParams,
-  ] = useSearchParams();
-
-  const [searchInput, setSearchInput] =
-    useState(
-      cleanString(
-        searchParams.get("search"),
-      ),
-    );
-
-  const [search, setSearch] =
-    useState(
-      cleanString(
-        searchParams.get("search"),
-      ),
-    );
-
-  const [area, setArea] =
-    useState(
-      cleanString(
-        searchParams.get("area") ||
-          searchParams.get("district"),
-      ),
-    );
-
-  const [fulfilment, setFulfilment] =
-    useState(
-      cleanString(
-        searchParams.get("fulfilment"),
-      ),
-    );
-
-  const [openOnly, setOpenOnly] =
-    useState(
-      searchParams.get("openOnly") ===
-        "true",
-    );
-
-  const [sort, setSort] =
-    useState(
-      cleanString(
-        searchParams.get("sort"),
-      ) || "name",
-    );
-
-  const [page, setPage] =
-    useState(
-      Math.max(
-        1,
-        Number(
-          searchParams.get("page"),
-        ) || 1,
-      ),
-    );
-
-  const [filtersOpen, setFiltersOpen] =
-    useState(false);
-
-  const [sortOpen, setSortOpen] =
-    useState(false);
-
-  const sortRef = useRef(null);
-  const areaRef = useRef(null);
-
-  const [
-    areaOpen,
-    setAreaOpen,
-  ] = useState(false);
-
-  const selectedSort =
-    sortOptions.find(
-      (option) => option.value === sort,
-    ) || sortOptions[0];
-
-  const storeParams = useMemo(
-    () => ({
-      search,
-      area,
-      fulfilment,
-      openOnly:
-        openOnly ? true : "",
-      sort,
-      page,
-      limit: STORES_PAGE_SIZE,
-    }),
-    [
-      search,
-      area,
-      fulfilment,
-      openOnly,
-      sort,
-      page,
-    ],
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchInput, setSearchInput] = useState(clean(searchParams.get("search")));
+  const [search, setSearch] = useState(clean(searchParams.get("search")));
+  const [area, setArea] = useState(clean(searchParams.get("area") || searchParams.get("district")));
+  const [fulfilment, setFulfilment] = useState(validFulfilment(searchParams.get("fulfilment")));
+  const [openOnly, setOpenOnly] = useState(searchParams.get("openOnly") === "true");
+  const [sort, setSort] = useState(validSort(searchParams.get("sort")));
+  const [page, setPage] = useState(positivePage(searchParams.get("page")));
+  const [pageSize, setPageSize] = useState(() =>
+    typeof window === "undefined" ? STORES_PAGE_SIZES.desktop : storesPageSize(window.innerWidth)
   );
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [locationsExpanded, setLocationsExpanded] = useState(true);
+
+  // Match viewport changes without losing the user's approximate result position.
+  // Queries include limit so React Query never reuses results from another page size.
+  useEffect(() => {
+    let previousSize = storesPageSize(window.innerWidth);
+    const updateViewport = () => {
+      const nextSize = storesPageSize(window.innerWidth);
+      if (nextSize === previousSize) return;
+      setPage((current) => Math.floor(((current - 1) * previousSize) / nextSize) + 1);
+      previousSize = nextSize;
+      setPageSize(nextSize);
+    };
+    window.addEventListener("resize", updateViewport, { passive: true });
+    updateViewport();
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
+
+  const query = useMemo(() => ({
+    search, area, fulfilment, openOnly: openOnly || "", sort, page, limit: pageSize,
+  }), [search, area, fulfilment, openOnly, sort, page, pageSize]);
 
   const storesQuery = useQuery({
-    queryKey:
-      marketplaceQueryKeys.stores(
-        storeParams,
-      ),
-    queryFn: () =>
-      listMarketplaceStores(
-        storeParams,
-      ),
+    queryKey: marketplaceQueryKeys.stores(query),
+    queryFn: () => listMarketplaceStores(query),
     staleTime: 60_000,
-    gcTime: 10 * 60_000,
+    gcTime: 600_000,
     retry: 1,
     refetchOnWindowFocus: false,
   });
-
-  const storesData =
-    storesQuery.data || null;
-
-  const stores =
-    Array.isArray(storesData?.stores)
-      ? storesData.stores
-      : [];
-
-  const areas =
-    Array.isArray(storesData?.areas)
-      ? storesData.areas
-      : Array.isArray(
-            storesData?.districts,
-          )
-        ? storesData.districts
-        : [];
-
-  const pagination = {
-    page: Number(
-      storesData?.pagination?.page || page,
-    ),
-    limit: Number(
-      storesData?.pagination?.limit ||
-        STORES_PAGE_SIZE,
-    ),
-    total: Number(
-      storesData?.pagination?.total || 0,
-    ),
-    pages: Math.max(
-      1,
-      Number(
-        storesData?.pagination?.pages || 1,
-      ),
-    ),
-    hasPreviousPage: Boolean(
-      storesData?.pagination
-        ?.hasPreviousPage,
-    ),
-    hasNextPage: Boolean(
-      storesData?.pagination
-        ?.hasNextPage,
-    ),
-  };
-
-  const loading =
-    storesQuery.isPending;
-
-  const error =
-    storesQuery.error
-      ? marketplaceErrorMessage(
-          storesQuery.error,
-        )
-      : "";
-
-  function loadStores() {
-    return storesQuery.refetch();
-  }
+  const data = storesQuery.data;
+  const stores = Array.isArray(data?.stores) ? data.stores : [];
+  const areas = Array.isArray(data?.areas) ? data.areas : Array.isArray(data?.districts) ? data.districts : [];
+  const paging = data?.pagination || {};
+  const total = Number(paging.total || 0);
+  const pages = Math.max(1, Number(paging.pages || 1));
+  const currentPage = Math.max(1, Number(paging.page || page));
+  const hasPrevious = Boolean(paging.hasPreviousPage);
+  const hasNext = Boolean(paging.hasNextPage);
+  const countLabel = `${total.toLocaleString()} ${total === 1 ? "store" : "stores"}`;
+  const activeFilters = [search, area, fulfilment, openOnly ? "open" : ""].filter(Boolean).length;
 
   useEffect(() => {
-    const next =
-      new URLSearchParams();
-
-    if (search) {
-      next.set("search", search);
-    }
-
-    if (area) {
-      next.set(
-        "area",
-        area,
-      );
-    }
-
-    if (fulfilment) {
-      next.set(
-        "fulfilment",
-        fulfilment,
-      );
-    }
-
-    if (openOnly) {
-      next.set(
-        "openOnly",
-        "true",
-      );
-    }
-
-    if (sort !== "name") {
-      next.set("sort", sort);
-    }
-
-    if (page > 1) {
-      next.set(
-        "page",
-        String(page),
-      );
-    }
-
-    setSearchParams(next, {
-      replace: true,
-    });
-  }, [
-    area,
-    fulfilment,
-    openOnly,
-    page,
-    search,
-    setSearchParams,
-    sort,
-  ]);
+    const next = new URLSearchParams();
+    if (search) next.set("search", search);
+    if (area) next.set("area", area);
+    if (fulfilment) next.set("fulfilment", fulfilment);
+    if (openOnly) next.set("openOnly", "true");
+    if (sort !== "name") next.set("sort", sort);
+    if (page > 1) next.set("page", String(page));
+    setSearchParams(next, { replace: true });
+  }, [search, area, fulfilment, openOnly, sort, page, setSearchParams]);
 
   useEffect(() => {
-    if (!sortOpen) {
-      return undefined;
-    }
-
-    function closeSort(event) {
-      if (
-        sortRef.current &&
-        !sortRef.current.contains(
-          event.target,
-        )
-      ) {
-        setSortOpen(false);
-      }
-    }
-
-    function closeOnEscape(event) {
-      if (event.key === "Escape") {
-        setSortOpen(false);
-      }
-    }
-
-    document.addEventListener(
-      "pointerdown",
-      closeSort,
-    );
-
-    document.addEventListener(
-      "keydown",
-      closeOnEscape,
-    );
-
-    return () => {
-      document.removeEventListener(
-        "pointerdown",
-        closeSort,
-      );
-
-      document.removeEventListener(
-        "keydown",
-        closeOnEscape,
-      );
+    if (!filtersOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setFiltersOpen(false);
     };
-  }, [sortOpen]);
-
-  useEffect(() => {
-    if (!areaOpen) {
-      return undefined;
-    }
-
-    function closeAreaDropdown(event) {
-      if (
-        areaRef.current &&
-        !areaRef.current.contains(
-          event.target,
-        )
-      ) {
-        setAreaOpen(false);
-      }
-    }
-
-    function closeAreaOnEscape(event) {
-      if (event.key === "Escape") {
-        setAreaOpen(false);
-      }
-    }
-
-    document.addEventListener(
-      "pointerdown",
-      closeAreaDropdown,
-    );
-
-    document.addEventListener(
-      "keydown",
-      closeAreaOnEscape,
-    );
-
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener(
-        "pointerdown",
-        closeAreaDropdown,
-      );
-
-      document.removeEventListener(
-        "keydown",
-        closeAreaOnEscape,
-      );
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKeyDown);
     };
-  }, [areaOpen]);
-
-  useEffect(() => {
-    if (!filtersOpen) {
-      releasePageScrollLock();
-      return undefined;
-    }
-
-    document.body.style.overflow =
-      "hidden";
-
-    return releasePageScrollLock;
   }, [filtersOpen]);
 
-  const resultsLabel =
-    pagination.total === 1
-      ? "1 store"
-      : `${pagination.total.toLocaleString()} stores`;
-
-  const activeFilterCount = [
-    area,
-    fulfilment,
-    openOnly ? "open" : "",
-  ].filter(Boolean).length;
-
-  const visiblePageNumbers =
-    useMemo(() => {
-      return Array.from(
-        new Set([
-          1,
-          pagination.pages,
-          pagination.page - 2,
-          pagination.page - 1,
-          pagination.page,
-          pagination.page + 1,
-          pagination.page + 2,
-        ]),
-      )
-        .filter(
-          (number) =>
-            number >= 1 &&
-            number <= pagination.pages,
-        )
-        .sort(
-          (left, right) =>
-            left - right,
-        );
-    }, [
-      pagination.page,
-      pagination.pages,
-    ]);
-
-  function submitSearch(event) {
-    event.preventDefault();
-    setPage(1);
-    setSearch(
-      cleanString(searchInput),
-    );
+  function updateArea(next) { setArea(next); setPage(1); }
+  function updateFulfilment(next) { setFulfilment(next); setPage(1); }
+  function updateOpenOnly(next) { setOpenOnly(next); setPage(1); }
+  function clearAll() {
+    setSearchInput(""); setSearch(""); setArea(""); setFulfilment(""); setOpenOnly(false); setPage(1);
   }
-
-  function resetFilters() {
-    setPage(1);
-    setArea("");
-    setFulfilment("");
-    setOpenOnly(false);
+  function goToPage(next) {
+    if (next < 1 || next > pages || next === currentPage) return;
+    setPage(next);
+    document.getElementById("store-results")?.scrollIntoView({ block: "start", behavior: "smooth" });
   }
-
-  function clearEverything() {
-    setSearchInput("");
-    setSearch("");
-    resetFilters();
-  }
-
-  function goToPage(nextPage) {
-    const targetPage = Math.max(
-      1,
-      Math.min(
-        nextPage,
-        pagination.pages,
-      ),
-    );
-
-    if (
-      targetPage === pagination.page
-    ) {
-      return;
-    }
-
-    setPage(targetPage);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }
+  const pageNumbers = Array.from(new Set([1, pages, currentPage - 1, currentPage, currentPage + 1]))
+    .filter((number) => number > 0 && number <= pages).sort((a, b) => a - b);
 
   return (
-    <div className="storvex-landing storvex-marketplace svx-store-directory-page">
+    <div className="storvex-landing storvex-marketplace svx-stores-page">
       <MarketplaceHeader />
-
-      <main className="svx-shop">
-        <header className="svx-shop-head">
-          <div className="svx-shop-head-inner">
-            <div className="svx-shop-title">
-              <span>
-                Local businesses
-              </span>
-
-              <h1>Explore stores</h1>
-
-              <p>
-                Find local stores and browse
-                products they currently have
-                available.
-              </p>
+      <main>
+        <section className="svx-stores-intro" aria-labelledby="stores-title">
+          <div className="svx-stores-intro-inner">
+            <div className="svx-stores-intro-copy">
+              <span className="svx-stores-eyebrow">STORVEX MARKETPLACE  /  LOCAL STORES</span>
+              <h1 id="stores-title">Find a store that fits your needs</h1>
+              <p>Explore local sellers, browse their products and choose pickup or delivery where available.</p>
             </div>
-
-            <form
-              className="svx-shop-search"
-              onSubmit={submitSearch}
-            >
-              <Search
-                size={18}
-                aria-hidden="true"
-              />
-
-              <input
-                type="search"
-                value={searchInput}
-                onChange={(event) =>
-                  setSearchInput(
-                    event.target.value,
-                  )
-                }
-                placeholder="Search stores"
-                aria-label="Search stores"
-              />
-
-              <button type="submit">
-                Search
-              </button>
+            <form className="svx-stores-search" role="search" onSubmit={(event) => {
+              event.preventDefault(); setSearch(clean(searchInput)); setPage(1);
+            }}>
+              <Search size={20} aria-hidden="true" />
+              <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Search stores by name" aria-label="Search stores" />
+              <button type="submit">Search <ArrowRight size={17} aria-hidden="true" /></button>
             </form>
           </div>
-        </header>
+        </section>
 
-        <section className="svx-shop-catalogue">
-          <div className="svx-shop-catalogue-head">
-            <div>
-              <h2>Stores</h2>
-              <p>{resultsLabel}</p>
+        <section className="svx-stores-directory" id="store-results" aria-labelledby="directory-heading">
+          <div className="svx-stores-toolbar">
+            <div className="svx-stores-results-heading">
+              <span className="svx-stores-eyebrow">DISCOVER STORES</span>
+              <h2 id="directory-heading">Stores to explore</h2>
+              <p aria-live="polite">{storesQuery.isPending ? "Finding stores…" : countLabel}</p>
             </div>
-
-            <div className="svx-shop-catalogue-actions">
-              <button
-                type="button"
-                className="svx-shop-filter-trigger"
-                onClick={() =>
-                  setFiltersOpen(true)
-                }
-              >
-                <Settings2 size={16} />
-                Filters
-
-                {activeFilterCount ? (
-                  <b>
-                    {activeFilterCount}
-                  </b>
-                ) : null}
+            <div className="svx-stores-tools">
+              <button type="button" className="svx-stores-open-filters" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog">
+                <SlidersHorizontal size={17} aria-hidden="true" /> Filters {activeFilters > 0 ? <b>{activeFilters}</b> : null}
               </button>
-
-              <div
-                ref={sortRef}
-                className="svx-shop-sort"
-              >
-                <span>Sort</span>
-
-                <button
-                  type="button"
-                  className="svx-shop-sort-trigger"
-                  onClick={() =>
-                    setSortOpen(
-                      (current) =>
-                        !current,
-                    )
-                  }
-                  aria-haspopup="listbox"
-                  aria-expanded={sortOpen}
-                >
-                  <span>
-                    {selectedSort.label}
-                  </span>
-
-                  <ChevronDown size={16} />
-                </button>
-
-                {sortOpen ? (
-                  <div
-                    className="svx-shop-sort-menu"
-                    role="listbox"
-                  >
-                    {sortOptions.map(
-                      (option) => {
-                        const selected =
-                          option.value === sort;
-
-                        return (
-                          <button
-                            type="button"
-                            key={option.value}
-                            className={
-                              selected
-                                ? "is-selected"
-                                : ""
-                            }
-                            role="option"
-                            aria-selected={
-                              selected
-                            }
-                            onClick={() => {
-                              setPage(1);
-                              setSort(
-                                option.value,
-                              );
-                              setSortOpen(
-                                false,
-                              );
-                            }}
-                          >
-                            <span>
-                              {option.label}
-                            </span>
-
-                            {selected ? (
-                              <Check size={15} />
-                            ) : null}
-                          </button>
-                        );
-                      },
-                    )}
-                  </div>
-                ) : null}
-              </div>
+              <label className="svx-stores-sort">
+                <span>Sort by</span>
+                <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+                  {SORT_OPTIONS.map((item) => <option value={item.value} key={item.value}>{item.label}</option>)}
+                </select>
+              </label>
             </div>
           </div>
 
-          <div
-            className={
-              filtersOpen
-                ? "svx-shop-layout is-filter-open"
-                : "svx-shop-layout"
-            }
-          >
-            {filtersOpen ? (
-              <button
-                type="button"
-                className="svx-shop-filter-backdrop"
-                aria-label="Close filters"
-                onClick={() =>
-                  setFiltersOpen(false)
-                }
-              />
-            ) : null}
+          {activeFilters > 0 ? (
+            <div className="svx-stores-applied" aria-label="Active store filters">
+              {search ? <button type="button" onClick={() => {setSearch("");setSearchInput("");setPage(1);}}>Search: {search} <X size={13}/></button> : null}
+              {area ? <button type="button" onClick={() => updateArea("")}>Area: {area} <X size={13}/></button> : null}
+              {fulfilment ? <button type="button" onClick={() => updateFulfilment("")}>{fulfilment === "pickup" ? "Pickup" : "Delivery"} <X size={13}/></button> : null}
+              {openOnly ? <button type="button" onClick={() => updateOpenOnly(false)}>Open for requests <X size={13}/></button> : null}
+              <button type="button" className="svx-stores-applied-clear" onClick={clearAll}>Clear all</button>
+            </div>
+          ) : null}
 
-            <aside className="svx-shop-filters">
-              <div className="svx-shop-filters-head">
-                <div>
-                  <strong>Filters</strong>
-                  <small>
-                    Narrow stores by location
-                    and service.
-                  </small>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFiltersOpen(false)
-                  }
-                  aria-label="Close filters"
-                >
-                  <X size={18} />
-                </button>
+          <div className={filtersOpen ? "svx-stores-layout filters-open" : "svx-stores-layout"}>
+            {filtersOpen ? <button type="button" className="svx-stores-backdrop" aria-label="Close filters" onClick={() => setFiltersOpen(false)} /> : null}
+            <aside className="svx-stores-filters" aria-label="Filter stores">
+              <div className="svx-stores-filter-head">
+                <strong>Filters</strong>
+                <button type="button" className="svx-stores-filter-close" onClick={() => setFiltersOpen(false)} aria-label="Close filters"><X size={19}/></button>
+                <button type="button" className="svx-stores-filter-clear" onClick={clearAll} disabled={!activeFilters}>Clear all</button>
               </div>
-
-              <section className="svx-shop-filter-section">
-                <h3>Location</h3>
-
-                <div
-                  ref={areaRef}
-                  className={
-                    areaOpen
-                      ? "svx-store-district-dropdown is-open"
-                      : "svx-store-district-dropdown"
-                  }
-                >
-                  <button
-                    type="button"
-                    className="svx-store-district-trigger"
-                    onClick={() =>
-                      setAreaOpen(
-                        (current) =>
-                          !current,
-                      )
-                    }
-                    aria-haspopup="listbox"
-                    aria-expanded={areaOpen}
-                  >
-                    <MapPin
-                      size={15}
-                      aria-hidden="true"
-                    />
-
-                    <span>
-                      {area ||
-                        "All areas"}
-                    </span>
-
-                    <ChevronDown
-                      size={15}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  {areaOpen ? (
-                    <div
-                      className="svx-store-district-menu"
-                      role="listbox"
-                      aria-label="Choose area"
-                    >
-                      <button
-                        type="button"
-                        className={
-                          !area
-                            ? "is-selected"
-                            : ""
-                        }
-                        role="option"
-                        aria-selected={!area}
-                        onClick={() => {
-                          setPage(1);
-                          setArea("");
-                          setAreaOpen(false);
-                        }}
-                      >
-                        <span>All areas</span>
-
-                        {!area ? (
-                          <Check size={15} />
-                        ) : null}
-                      </button>
-
-                      {areas.map(
-                        (item) => {
-                          const selected =
-                            item === area;
-
-                          return (
-                            <button
-                              type="button"
-                              key={item}
-                              className={
-                                selected
-                                  ? "is-selected"
-                                  : ""
-                              }
-                              role="option"
-                              aria-selected={
-                                selected
-                              }
-                              onClick={() => {
-                                setPage(1);
-                                setArea(
-                                  item,
-                                );
-                                setAreaOpen(
-                                  false,
-                                );
-                              }}
-                            >
-                              <span>{item}</span>
-
-                              {selected ? (
-                                <Check
-                                  size={15}
-                                />
-                              ) : null}
-                            </button>
-                          );
-                        },
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              </section>
-
-              <section className="svx-shop-filter-section">
-                <h3>
-                  Available services
-                </h3>
-
-                <label className="svx-shop-choice">
-                  <input
-                    type="radio"
-                    name="store-fulfilment"
-                    checked={
-                      fulfilment === ""
-                    }
-                    onChange={() => {
-                      setPage(1);
-                      setFulfilment("");
-                    }}
-                  />
-                  <span>Any service</span>
-                </label>
-
-                <label className="svx-shop-choice">
-                  <input
-                    type="radio"
-                    name="store-fulfilment"
-                    checked={
-                      fulfilment ===
-                      "pickup"
-                    }
-                    onChange={() => {
-                      setPage(1);
-                      setFulfilment(
-                        "pickup",
-                      );
-                    }}
-                  />
-                  <span>
-                    Pickup available
-                  </span>
-                </label>
-
-                <label className="svx-shop-choice">
-                  <input
-                    type="radio"
-                    name="store-fulfilment"
-                    checked={
-                      fulfilment ===
-                      "delivery"
-                    }
-                    onChange={() => {
-                      setPage(1);
-                      setFulfilment(
-                        "delivery",
-                      );
-                    }}
-                  />
-                  <span>
-                    Delivery available
-                  </span>
-                </label>
-              </section>
-
-              <section className="svx-shop-filter-section">
-                <h3>Availability</h3>
-
-                <label className="svx-shop-choice">
-                  <input
-                    type="checkbox"
-                    checked={openOnly}
-                    onChange={(event) => {
-                      setPage(1);
-                      setOpenOnly(
-                        event.target.checked,
-                      );
-                    }}
-                  />
-
-                  <span>
-                    Open for requests
-                  </span>
-                </label>
-              </section>
-
-              {activeFilterCount ? (
-                <button
-                  type="button"
-                  className="svx-shop-clear"
-                  onClick={resetFilters}
-                >
-                  Clear filters
+              <div className="svx-stores-filter-group">
+                <button type="button" className="svx-stores-group-toggle" onClick={() => setLocationsExpanded((value) => !value)} aria-expanded={locationsExpanded}>
+                  Location <span>{locationsExpanded ? "−" : "+"}</span>
                 </button>
-              ) : null}
-
-              <button
-                type="button"
-                className="svx-shop-view-results"
-                onClick={() =>
-                  setFiltersOpen(false)
-                }
-              >
-                View {resultsLabel}
-              </button>
+                {locationsExpanded ? <div className="svx-stores-options">
+                  <label><input type="radio" name="store-area" checked={!area} onChange={() => updateArea("")} /><span>All areas</span></label>
+                  {areas.map((item) => <label key={item}><input type="radio" name="store-area" checked={area === item} onChange={() => updateArea(item)}/><span>{item}</span></label>)}
+                  {!areas.length && !storesQuery.isPending ? <p className="svx-stores-filter-note">No additional areas listed.</p> : null}
+                </div> : null}
+              </div>
+              <div className="svx-stores-filter-group">
+                <h3>Receive your order</h3>
+                <div className="svx-stores-options">
+                  {FULFILMENT_OPTIONS.map((item) => <label key={item.value}><input type="radio" name="store-service" checked={fulfilment === item.value} onChange={() => updateFulfilment(item.value)}/><span>{item.label}</span></label>)}
+                </div>
+              </div>
+              <div className="svx-stores-filter-group">
+                <h3>Store availability</h3>
+                <div className="svx-stores-options"><label><input type="checkbox" checked={openOnly} onChange={(event) => updateOpenOnly(event.target.checked)}/><span>Open for requests</span></label></div>
+              </div>
+              <button type="button" className="svx-stores-view-results" onClick={() => setFiltersOpen(false)}>View {countLabel}</button>
             </aside>
 
-            <div className="svx-shop-results svx-store-directory-results">
-              {loading ? (
-                <LoadingStores />
-              ) : error ? (
-                <div className="svx-store-directory-state">
-                  <Store size={30} />
-                  <h2>
-                    Stores could not be loaded
-                  </h2>
-                  <p>{error}</p>
-
-                  <button
-                    type="button"
-                    onClick={loadStores}
-                  >
-                    <RefreshCw size={16} />
-                    Try again
-                  </button>
+            <div className="svx-stores-results">
+              {storesQuery.isPending ? <StoresSkeleton /> : storesQuery.isError ? (
+                <div className="svx-stores-state" role="alert">
+                  <Store size={32} aria-hidden="true" />
+                  <h3>Stores couldn't be loaded</h3>
+                  <p>{storesQuery.error?.message || "Please check your connection and try again."}</p>
+                  <button type="button" onClick={() => storesQuery.refetch()}><RefreshCw size={16}/> Try again</button>
                 </div>
               ) : stores.length ? (
                 <>
-                  <div className="svx-store-directory-grid">
-                    {stores.map((store) => (
-                      <StoreCard
-                        key={store.slug}
-                        store={store}
-                      />
-                    ))}
+                  <div className="svx-stores-grid">
+                    {stores.map((store) => <DirectoryCard store={store} key={store.slug} />)}
                   </div>
-
-                  {pagination.pages > 1 ? (
-                    <nav
-                      className="svx-marketplace-pagination"
-                      aria-label="Stores pages"
-                    >
-                      <button
-                        type="button"
-                        disabled={
-                          !pagination
-                            .hasPreviousPage
-                        }
-                        onClick={() =>
-                          goToPage(
-                            pagination.page - 1,
-                          )
-                        }
-                      >
-                        Previous
-                      </button>
-
-                      <span className="svx-marketplace-pagination-summary">
-                        Page {pagination.page}{" "}
-                        of {pagination.pages}
-                      </span>
-
-                      <div className="svx-marketplace-pagination-pages">
-                        {visiblePageNumbers.map(
-                          (
-                            pageNumber,
-                            index,
-                          ) => {
-                            const previous =
-                              visiblePageNumbers[
-                                index - 1
-                              ];
-
-                            return (
-                              <span
-                                key={pageNumber}
-                              >
-                                {previous &&
-                                pageNumber -
-                                  previous >
-                                  1 ? (
-                                  <i>…</i>
-                                ) : null}
-
-                                <button
-                                  type="button"
-                                  className={
-                                    pageNumber ===
-                                    pagination.page
-                                      ? "is-active"
-                                      : ""
-                                  }
-                                  aria-current={
-                                    pageNumber ===
-                                    pagination.page
-                                      ? "page"
-                                      : undefined
-                                  }
-                                  onClick={() =>
-                                    goToPage(
-                                      pageNumber,
-                                    )
-                                  }
-                                >
-                                  {pageNumber}
-                                </button>
-                              </span>
-                            );
-                          },
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        disabled={
-                          !pagination
-                            .hasNextPage
-                        }
-                        onClick={() =>
-                          goToPage(
-                            pagination.page + 1,
-                          )
-                        }
-                      >
-                        Next
-                      </button>
-                    </nav>
-                  ) : null}
+                  {pages > 1 ? <nav className="svx-stores-pagination" aria-label="Store pages">
+                    <button type="button" disabled={!hasPrevious} onClick={() => goToPage(currentPage - 1)}><ChevronLeft size={16}/> Previous</button>
+                    <div>
+                      {pageNumbers.map((number, index) => <span key={number}>
+                        {index > 0 && number - pageNumbers[index - 1] > 1 ? <span className="svx-stores-page-ellipsis">…</span> : null}
+                        <button type="button" className={number === currentPage ? "is-current" : ""} aria-current={number === currentPage ? "page" : undefined} onClick={() => goToPage(number)}>{number}</button>
+                      </span>)}
+                    </div>
+                    <button type="button" disabled={!hasNext} onClick={() => goToPage(currentPage + 1)}>Next <ChevronRight size={16}/></button>
+                  </nav> : null}
                 </>
               ) : (
-                <div className="svx-store-directory-state">
-                  <Store size={30} />
-                  <h2>No stores found</h2>
-
-                  <p>
-                    Change your search or
-                    filters to discover more
-                    stores.
-                  </p>
-
-                  {search ||
-                  activeFilterCount ? (
-                    <button
-                      type="button"
-                      onClick={clearEverything}
-                    >
-                      Clear search and filters
-                    </button>
-                  ) : null}
+                <div className="svx-stores-state">
+                  <Store size={32} aria-hidden="true" />
+                  <h3>No stores found</h3>
+                  <p>Try another name, location or service to discover more stores.</p>
+                  {activeFilters > 0 ? <button type="button" onClick={clearAll}>Clear search and filters</button> : null}
                 </div>
               )}
             </div>
           </div>
         </section>
       </main>
-
       <MarketplaceFooter showCta={false} />
     </div>
   );

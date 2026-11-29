@@ -1,5 +1,5 @@
-const DEFAULT_PAGE_SIZE = 24;
-const ALLOWED_PAGE_SIZES = new Set([12, 24, 48]);
+const DEFAULT_PAGE_SIZE = 9;
+const ALLOWED_PAGE_SIZES = new Set([6, 8, 9, 12, 24, 48]);
 
 export const marketplaceCategoryQueryNames = [
   "search",
@@ -9,6 +9,9 @@ export const marketplaceCategoryQueryNames = [
   "maxPrice",
   "onSale",
   "store",
+  "brands",
+  "availability",
+  "subcategories",
   "limit",
   "page",
 ];
@@ -31,6 +34,9 @@ export function normalizeMarketplaceCategoryQuery(source = {}) {
     maxPrice: readValue(source, "maxPrice"),
     onSale: readValue(source, "onSale") === "true",
     store: readValue(source, "store"),
+    brands: readValue(source, "brands"),
+    availability: readValue(source, "availability"),
+    subcategories: readValue(source, "subcategories"),
     limit: ALLOWED_PAGE_SIZES.has(limitValue) ? limitValue : DEFAULT_PAGE_SIZE,
     page: Math.max(1, Number.isFinite(pageValue) ? pageValue : 1),
   };
@@ -47,6 +53,9 @@ export function marketplaceCategoryQueryString(query) {
   if (normalized.maxPrice) params.set("maxPrice", normalized.maxPrice);
   if (normalized.onSale) params.set("onSale", "true");
   if (normalized.store) params.set("store", normalized.store);
+  if (normalized.brands) params.set("brands", normalized.brands);
+  if (normalized.availability) params.set("availability", normalized.availability);
+  if (normalized.subcategories) params.set("subcategories", normalized.subcategories);
   if (normalized.limit !== DEFAULT_PAGE_SIZE) params.set("limit", String(normalized.limit));
   if (normalized.page !== 1) params.set("page", String(normalized.page));
 
@@ -75,6 +84,9 @@ export function marketplaceCategoryProductParams(query, path) {
     maxPrice: normalized.maxPrice,
     onSale: normalized.onSale || undefined,
     store: normalized.store || undefined,
+    brands: normalized.brands || undefined,
+    availability: normalized.availability || undefined,
+    subcategories: normalized.subcategories || undefined,
     page: normalized.page,
     limit: normalized.limit,
   };

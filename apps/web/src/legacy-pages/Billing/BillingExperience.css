@@ -9,7 +9,7 @@
   --billing-primary-soft: #eaf4ff;
   --billing-money: #11151c;
   gap: clamp(16px, 2.5vw, 26px);
-  font-family: "Archivo", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 .svx-billing-page .svx-billing-command,
 .svx-billing-page .svx-billing-card {
@@ -79,13 +79,13 @@
 :root.dark .svx-billing-page .svx-billing-capacity-line,
 :root.dark .svx-billing-page .svx-billing-renewal-panel { background:#171819; border-color:#343638; }
 /* Renewal and provider-return experiences use the same brand primitives. */
-.svx-renew-page { font-family:"Archivo",system-ui,sans-serif; }
+.svx-renew-page { font-family:"Plus Jakarta Sans",system-ui,sans-serif; }
 .svx-renew-page > main { max-width:1120px; }
 .svx-renew-page .rounded-\[28px\] { border-radius:24px; box-shadow:none; }
 .svx-renew-page button:focus-visible,
 .svx-renew-page a:focus-visible,
 .svx-flutterwave-return a:focus-visible { outline:3px solid #168df7; outline-offset:3px; }
-.svx-flutterwave-return { font-family:"Archivo",system-ui,sans-serif; background:#f8f9f6; }
+.svx-flutterwave-return { font-family:"Plus Jakarta Sans",system-ui,sans-serif; background:#f8f9f6; }
 .svx-flutterwave-return-card { background:#fff; border:1px solid #e3e7eb; border-radius:26px; box-shadow:0 22px 60px rgba(10,22,35,.07); }
 .svx-flutterwave-return-card h1 { letter-spacing:-.045em; font-size:clamp(26px,3.3vw,38px); line-height:1.13; }
 .svx-flutterwave-return-card a:first-child { background:#ff5961; color:#11151c; }

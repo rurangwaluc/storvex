@@ -951,8 +951,9 @@ export default function TenantIntent() {
     setDraftVisible(false);
     setForm({
       storeName: "",
-      ownerName: "",
-      email: "",
+      // Start over resets only the business draft, not the verified account.
+      ownerName: verifiedAccount?.fullName || "",
+      email: normalizeEmail(verifiedAccount?.email),
       phone: "",
       shopType: "",
       countryCode: DEFAULT_LAUNCH_COUNTRY_CODE,
@@ -1192,7 +1193,7 @@ export default function TenantIntent() {
 
             <Link
               className="svx-business-premium__exit"
-              to="/login"
+              to="/login?exit-setup=1"
             >
               Exit setup
             </Link>

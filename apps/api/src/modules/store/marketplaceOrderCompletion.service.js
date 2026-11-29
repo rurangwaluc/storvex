@@ -1,3 +1,9 @@
+async function withTimeline(client, request) {
+  if (!request) return request;
+  const timelineEvents = await client.$queryRaw`SELECT "id"::text AS "id", "status"::text AS "status", "occurredAt" FROM public."MarketplaceOrderTimelineEvent" WHERE "tenantId" = ${request.tenantId} AND "requestId" = ${request.id} ORDER BY "occurredAt" DESC, "id" DESC`;
+  return {...request, timelineEvents};
+}
+
 "use strict";
 
 const prisma = require("../../config/database");
@@ -98,6 +104,7 @@ async function lockMarketplaceOrder(
         "id",
         "status",
         "saleId",
+        "paymentMethod",
         "fulfilmentMethod",
         "fulfilmentBranchId"
       FROM "MarketplaceRequest"
@@ -124,28 +131,10 @@ async function openCashSessionId(
       AND closed_at IS NULL
     ORDER BY opened_at DESC
     LIMIT 1
+    FOR UPDATE
   `;
 
   return rows?.[0]?.id || null;
-}
-
-async function cashDrawerBlocksSales(
-  tx,
-  tenantId,
-) {
-  const rows = await tx.$queryRaw`
-    SELECT cash_drawer_block_cash_sales
-    FROM public."Tenant"
-    WHERE id::text = ${String(tenantId)}::text
-    LIMIT 1
-  `;
-
-  const configured =
-    rows?.[0]?.cash_drawer_block_cash_sales;
-
-  return configured == null
-    ? true
-    : Boolean(configured);
 }
 
 async function insertMarketplaceCashMovement(
@@ -183,15 +172,15 @@ async function insertMarketplaceCashMovement(
       created_at
     )
     VALUES (
-      gen_random_uuid()::text,
-      ${String(tenantId)},
-      ${String(branchId)},
-      ${String(sessionId)},
+      gen_random_uuid(),
+      ${String(tenantId)}::uuid,
+      ${String(branchId)}::text,
+      ${String(sessionId)}::uuid,
       'IN',
       'OTHER',
       ${BigInt(roundedAmount)},
       ${`Marketplace ${fulfilmentLabel} ${requestNumber} — ${receiptNumber}`},
-      ${String(userId)},
+      ${String(userId)}::uuid,
       NOW()
     )
     RETURNING id
@@ -567,6 +556,7 @@ async function completeMarketplaceOrder({
 
   return prisma.$transaction(
     async (tx) => {
+      await tx.$queryRaw`SELECT set_config('storvex.mp03t_actor', ${JSON.stringify({tenantId, requestId, actorId: userId})}, true)`;
       const locked =
         await lockMarketplaceOrder(
           tx,
@@ -581,6 +571,8 @@ async function completeMarketplaceOrder({
           "MARKETPLACE_ORDER_NOT_FOUND",
         );
       }
+
+      require("../marketplace/marketplaceM6PurchaseBoundary").assertLegacyFulfilmentAllowed(locked);
 
       if (
         locked.saleId &&
@@ -609,7 +601,7 @@ async function completeMarketplaceOrder({
 
         return {
           alreadyCompleted: true,
-          request: existing,
+          request: await withTimeline(tx, existing),
           sale: existing?.sale || null,
         };
       }
@@ -799,16 +791,8 @@ async function completeMarketplaceOrder({
             branch.id,
           );
 
-        const mustHaveDrawer =
-          await cashDrawerBlocksSales(
-            tx,
-            tenantId,
-          );
-
-        if (
-          mustHaveDrawer &&
-          !openSessionId
-        ) {
+        // MP03.F: Marketplace cash completion always requires an open branch session.
+        if (!openSessionId) {
           throw businessError(
             "The cash drawer is closed for this location. Open it before completing this cash order.",
             409,
@@ -901,13 +885,129 @@ async function completeMarketplaceOrder({
         },
       });
 
+      // STORVEX_S04D4C_MARKETPLACE_COSTING
+      const costing = (
+        await import("../inventory/inventoryCostTransaction.cjs")
+      ).default;
+
+      const costEngine = (
+        await import("../inventory/inventoryCostEngine.cjs")
+      ).default;
+
+      const historicalCosts = [];
+
+      if (costing.COSTING_ACTIVE) {
+        const expected = new Map();
+        const reserved = new Map();
+        const balances = new Map();
+
+        function addQuantity(map, productId, quantity) {
+          if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+            throw new Error("INVALID_COST_QUANTITY");
+          }
+
+          const total = (map.get(productId) || 0) + quantity;
+
+          if (total > 2147483647) {
+            throw new Error("INVALID_COST_QUANTITY");
+          }
+
+          map.set(productId, total);
+        }
+
+        function micros(value) {
+          const match = /^(\d+)\.(\d{6})$/.exec(value);
+
+          if (!match) throw new Error("INVALID_COST_VALUE");
+
+          return BigInt(match[1]) * 1000000n + BigInt(match[2]);
+        }
+
+        function decimal(value) {
+          return String(value / 1000000n) + "." +
+            String(value % 1000000n).padStart(6, "0");
+        }
+
+        for (const item of order.items) {
+          addQuantity(
+            expected, item.productId, Number(item.quantity)
+          );
+        }
+
+        const reservationIds = new Set();
+
+        for (const reservation of reservations) {
+          if (!reservation.id || reservationIds.has(reservation.id)) {
+            throw new Error("DUPLICATE_COST_RESERVATION");
+          }
+
+          reservationIds.add(reservation.id);
+
+          addQuantity(
+            reserved,
+            reservation.productId,
+            Number(reservation.quantity)
+          );
+        }
+
+        if (
+          expected.size !== reserved.size ||
+          [...expected].some(([id, qty]) => reserved.get(id) !== qty)
+        ) {
+          throw new Error("MARKETPLACE_COST_RESERVATION_MISMATCH");
+        }
+
+        for (const [productId, quantity] of
+          [...reserved].sort(([a], [b]) => a.localeCompare(b))) {
+
+          const movement = await costing.applyMovement(tx, {
+            tenantId,
+            branchId: branch.id,
+            productId,
+          }, {
+            type: "RESERVED_SALE_ISSUE",
+            quantity,
+          });
+
+          balances.set(productId, micros(
+            movement.costValueDelta.replace(/^-/, "")
+          ));
+        }
+
+        const allocatedQty = new Map();
+
+        for (const item of order.items) {
+          const quantity = Number(item.quantity);
+          const previous = allocatedQty.get(item.productId) || 0;
+
+          const allocatedCost = costEngine.allocateRecovery({
+            originalQty: expected.get(item.productId),
+            originalCost: decimal(balances.get(item.productId)),
+            previouslyReturnedQty: previous,
+            returnQty: quantity,
+          });
+
+          historicalCosts.push({
+            unitCostSnapshot: costEngine.average({
+              qty: quantity,
+              balance: allocatedCost,
+            }),
+            costValueSnapshot: allocatedCost,
+            costEvidenceSource: "MOVING_WEIGHTED_AVERAGE",
+          });
+
+          allocatedQty.set(item.productId, previous + quantity);
+        }
+      }
+
       await tx.saleItem.createMany({
         data: order.items.map(
-          (item) => ({
+          (item, index) => ({
             saleId: sale.id,
             productId: item.productId,
             quantity: item.quantity,
             price: item.unitPrice,
+            ...(historicalCosts[index] || {}),
           }),
         ),
       });
@@ -962,6 +1062,9 @@ async function completeMarketplaceOrder({
               },
             );
         }
+        if (saleTotal > 0 && !cashMovement?.id) {
+          throw businessError("Cash movement could not be recorded.", 409, "CASH_MOVEMENT_REQUIRED");
+        }
       } else {
         moneyMovement =
           await recordMoneyAccountMovement(
@@ -987,8 +1090,9 @@ async function completeMarketplaceOrder({
           reservation.quantity || 0,
         );
 
-        const inventoryUpdated =
-          await tx.branchInventory.updateMany({
+        const inventoryUpdated = costing.COSTING_ACTIVE
+          ? { count: 1 } // Physical and reserved stock already issued above.
+          : await tx.branchInventory.updateMany({
             where: {
               tenantId,
               branchId: branch.id,
@@ -1132,7 +1236,7 @@ async function completeMarketplaceOrder({
 
       return {
         alreadyCompleted: false,
-        request: completed,
+        request: await withTimeline(tx, completed),
         sale,
         payment,
         cashMovement,

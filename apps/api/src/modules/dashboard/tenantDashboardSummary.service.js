@@ -39,6 +39,24 @@ async function loadCostOfGoodsSold({
   todayStart,
   todayEnd,
 }) {
+  // STORVEX_S04D5C_FINANCIAL_REPORTING
+  const costing = require(
+    "../inventory/inventoryCostTransaction.cjs"
+  );
+
+  if (costing.COSTING_ACTIVE) {
+    const accounting = require(
+      "../inventory/inventoryHistoricalAccounting.cjs"
+    );
+
+    return accounting.loadHistoricalPeriod(database, {
+      tenantId,
+      branchId: activeBranchId || null,
+      start: todayStart,
+      end: todayEnd,
+    });
+  }
+
   const rows = activeBranchId
     ? await database.$queryRaw`
         SELECT
@@ -217,11 +235,22 @@ async function loadTenantDashboardOwnerSummary({
     }),
   ]);
 
-  const sales = money(todaySales?._sum?.total);
+  const historical = productCost &&
+    typeof productCost === "object"
+      ? productCost
+      : null;
+
+  const sales = historical
+    ? Number(historical.netSales)
+    : money(todaySales?._sum?.total);
   const expenses = money(
     approvedExpenses?._sum?.amount,
   );
-  const cost = money(productCost);
+  const cost = historical
+    ? historical.netCost === null
+      ? null
+      : Number(historical.netCost)
+    : money(productCost);
 
   return {
     ownerToday: {
@@ -229,7 +258,14 @@ async function loadTenantDashboardOwnerSummary({
       expenses,
       productCost: cost,
       profitEstimate:
-        sales - expenses - cost,
+        cost === null
+          ? null
+          : historical
+            ? Number(historical.grossProfit) - expenses
+            : sales - expenses - cost,
+      ...(historical ? {
+        historicalAccounting: historical,
+      } : {}),
       salesCount: Number(
         todaySales?._count?._all || 0,
       ),

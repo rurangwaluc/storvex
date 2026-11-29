@@ -353,7 +353,7 @@ async function incrementBranchInventoryIfPossible(tx, { tenantId, branchId, prod
     return tx.branchInventory.update({
       where: { id: existing.id },
       data: {
-        qtyOnHand: Number(existing.qtyOnHand || 0) + Number(quantity || 0),
+        qtyOnHand: { increment: Number(quantity || 0) },
       },
     });
   }
@@ -1022,7 +1022,7 @@ async function createSupply(req, res) {
           await tx.product.update({
             where: { id: product.id },
             data: {
-              stockQty: afterQtyGlobal,
+              stockQty: { increment: quantity },
               costPrice: buyPrice,
               sellPrice,
               supplierId,
@@ -1060,12 +1060,27 @@ async function createSupply(req, res) {
           });
         }
 
-        await incrementBranchInventoryIfPossible(tx, {
-          tenantId,
-          branchId: activeBranch.id,
-          productId: product.id,
-          quantity,
-        });
+        // STORVEX_S04D3_SUPPLIER_COSTING
+        const costing = (await import("../inventory/inventoryCostTransaction.cjs")).default;
+        let costMovement = null;
+
+        if (costing.COSTING_ACTIVE) {
+          costMovement = await costing.receiveSupplierStock(tx, {
+            tenantId,
+            branchId: activeBranch.id,
+            productId: product.id,
+          }, {
+            supplyItemId: createdItem.id,
+            newProduct: !productId,
+          });
+        } else {
+          await incrementBranchInventoryIfPossible(tx, {
+            tenantId,
+            branchId: activeBranch.id,
+            productId: product.id,
+            quantity,
+          });
+        }
 
         const stockAdjustmentData = {
           tenantId,
@@ -1080,6 +1095,12 @@ async function createSupply(req, res) {
 
         if (HAS_STOCK_ADJUSTMENT_BRANCH) {
           stockAdjustmentData.branchId = activeBranch.id;
+        }
+
+        if (costMovement) {
+          Object.assign(stockAdjustmentData, costMovement, {
+            branchId: activeBranch.id,
+          });
         }
 
         await tx.stockAdjustment.create({

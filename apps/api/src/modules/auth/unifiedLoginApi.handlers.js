@@ -120,7 +120,7 @@ function createUnifiedLoginApiHandlers({
       [retailIdentity, accountIdentity] = await Promise.all([
         prisma.user.findUnique({
           where: { email },
-          select: { id: true }
+          select: { id: true, isActive: true, tenantId: true }
         }),
         prisma.storvexAccount.findUnique({
           where: { email },
@@ -133,16 +133,25 @@ function createUnifiedLoginApiHandlers({
       });
     }
 
-    // Prefer the verified Storvex account identity when both records
-    // exist. Retail workspace access is granted separately only after
-    // server-side active business membership authorization.
+    // STORVEX_UNIFIED_STAFF_SINGLE_OTP_V1
+    // An existing active retail identity must receive a retail OTP, even
+    // when the same email also has an account identity. Retail OTP verify
+    // independently rechecks active user, tenant and membership authority
+    // before issuing a workspace session. Never issue a session here.
+    if (retailIdentity?.id && retailIdentity.isActive === true &&
+        typeof retailIdentity.tenantId === "string" &&
+        retailIdentity.tenantId.trim()) {
+      return retail.request(req, res);
+    }
+
+    // No active retail identity: keep the existing account sign-in and
+    // owner's business-setup journey. Do not auto-enroll retail users.
     if (accountIdentity) {
       return account.loginRequest(req, res);
     }
 
-    if (retailIdentity) {
-      return retail.request(req, res);
-    }
+    // Ineligible retail-only accounts get the same generic response as an
+    // unknown email, rather than a misleading staff onboarding flow.
 
     return generic(res);
   }

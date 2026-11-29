@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 .svx-product-page {
   --product-page: #ffffff;
@@ -13,8 +13,8 @@
   --product-success: #10b981;
   --product-warning: #f59e0b;
   --product-danger: #ef4444;
-  --product-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --product-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --product-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --product-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --product-shadow: 0 24px 70px rgba(15, 45, 90, 0.07);
 
   width: 100%;
@@ -26,7 +26,7 @@
 }
 
 :root[data-theme="dark"] .svx-product-page {
-  --product-page: #06111f;
+  --product-page: #171717;
   --product-card: #1f1f20;
   --product-card-soft: #1c1c1d;
   --product-text: #ffffff;
@@ -894,3 +894,986 @@
   cursor: not-allowed;
   opacity: 0.55;
 }
+
+/* STORVEX_P05_APPROVED_DESIGN_V1
+   Dashboard-matched Add Product design.
+   CSS only. Existing form logic preserved.
+*/
+
+.svx-product-page {
+  --product-page:#ffffff;
+  --product-card:#ffffff;
+  --product-card-soft:#f7f8f9;
+  --product-text:#17191d;
+  --product-muted:#667085;
+  --product-border:#e2e7ee;
+  --product-primary:#ff5961;
+  --product-primary-strong:#e94b55;
+  --product-primary-soft:#fff0f1;
+  --product-heading-font:"Plus Jakarta Sans",sans-serif;
+  --product-body-font:"Plus Jakarta Sans",sans-serif;
+  --product-shadow:none;
+  background:#ffffff;
+  color:var(--product-text);
+  font-family:"Plus Jakarta Sans",sans-serif;
+  min-width:0;
+}
+
+:root[data-theme="dark"] .svx-product-page,
+.svx-shell-frame[data-svx-theme="dark"] .svx-product-page {
+  --product-page:#181818;
+  --product-card:#242424;
+  --product-card-soft:#303030;
+  --product-text:#f8f8f8;
+  --product-muted:#b2b2b2;
+  --product-border:#3b3b3b;
+  --product-primary:#ff5961;
+  --product-primary-strong:#e94b55;
+  --product-primary-soft:#352427;
+  --product-shadow:none;
+  background:#181818;
+  color:#f8f8f8;
+}
+
+.svx-product-page .svx-product-shell {
+  width:min(100%,1280px);
+  padding:28px 32px 48px;
+}
+
+.svx-product-page .svx-product-hero {
+  display:block;
+  margin-bottom:24px;
+}
+
+.svx-product-page .svx-product-back {
+  min-height:38px;
+  padding:0 12px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.svx-product-page .svx-product-kicker {
+  margin-top:18px;
+  color:var(--product-muted);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.08em;
+}
+
+.svx-product-page .svx-product-hero h1 {
+  margin-top:8px;
+  font-family:var(--product-heading-font);
+  font-size:clamp(24px,2.4vw,32px);
+  font-weight:800;
+  line-height:1.25;
+  letter-spacing:-.045em;
+}
+
+.svx-product-page .svx-product-hero-copy > p:last-child {
+  margin-top:7px;
+  max-width:700px;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.65;
+}
+
+.svx-product-page .svx-product-layout {
+  grid-template-columns:minmax(0,1.65fr) minmax(285px,1fr);
+  gap:16px;
+  align-items:start;
+}
+
+.svx-product-page .svx-product-main,
+.svx-product-page .svx-product-side {
+  gap:16px;
+  min-width:0;
+}
+
+.svx-product-page .svx-product-card,
+.svx-product-page .svx-product-save-card,
+.svx-product-page .svx-product-mini-card,
+.svx-product-page .svx-product-hero-card {
+  border:1px solid var(--product-border);
+  border-radius:15px;
+  background:var(--product-card);
+  box-shadow:none;
+}
+
+.svx-product-page .svx-product-card {
+  padding:22px;
+}
+
+.svx-product-page .svx-product-section-head h2 {
+  font-family:var(--product-heading-font);
+  font-size:16px;
+  font-weight:750;
+  line-height:1.4;
+  letter-spacing:-.025em;
+}
+
+.svx-product-page .svx-product-section-head p {
+  color:var(--product-muted);
+  font-size:12px;
+  font-weight:500;
+  line-height:1.6;
+}
+
+.svx-product-page .svx-product-input {
+  min-width:0;
+  max-width:100%;
+  color:var(--product-text);
+  background:var(--product-card);
+  border:1px solid var(--product-border);
+  border-radius:9px;
+  font-family:var(--product-body-font);
+  font-size:13px;
+  font-weight:500;
+  box-shadow:none;
+}
+
+.svx-product-page .svx-product-input:focus {
+  border-color:#ff5961;
+  outline-color:#ff5961;
+}
+
+.svx-product-page .svx-product-primary {
+  background:#ff5961;
+  border-color:#ff5961;
+  color:#ffffff;
+  border-radius:10px;
+  box-shadow:none;
+}
+
+.svx-product-page .svx-product-primary:hover:not(:disabled) {
+  background:#e94b55;
+  border-color:#e94b55;
+}
+
+.svx-product-page button:focus-visible,
+.svx-product-page a:focus-visible {
+  outline:2px solid #ff5961;
+  outline-offset:3px;
+}
+
+.svx-product-page .svx-product-side {
+  top:80px;
+}
+
+@media (max-width:1100px) {
+  .svx-product-page .svx-product-layout {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .svx-product-page .svx-product-side {
+    position:static;
+  }
+}
+
+@media (max-width:700px) {
+  .svx-product-page .svx-product-shell {
+    padding:18px 14px 32px;
+  }
+  .svx-product-page .svx-product-card {
+    padding:16px;
+    border-radius:13px;
+  }
+  .svx-product-page .svx-product-hero h1 {
+    font-size:25px;
+  }
+  .svx-product-page .svx-product-layout,
+  .svx-product-page .svx-product-main,
+  .svx-product-page .svx-product-side {
+    gap:12px;
+  }
+}
+
+/* STORVEX_P05_APPROVED_HEADER_SECTION
+   Exact page-header scope only.
+*/
+.svx-product-page .svx-product-hero {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:16px;
+  margin-bottom:24px;
+  min-width:0;
+}
+
+.svx-product-page .svx-product-back {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;
+  height:38px;
+  min-width:38px;
+  min-height:38px;
+  padding:0;
+  border:1px solid var(--product-border);
+  border-radius:10px;
+  background:var(--product-card);
+  color:var(--product-text);
+  box-shadow:none;
+}
+
+.svx-product-page .svx-product-hero-copy {
+  width:100%;
+  min-width:0;
+}
+
+.svx-product-page .svx-p05-title-row {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  column-gap:15px;
+  row-gap:8px;
+}
+
+.svx-product-page .svx-product-hero
+.svx-p05-title-row h1 {
+  margin:0;
+  font-family:"Plus Jakarta Sans",sans-serif;
+  font-size:clamp(25px,2.7vw,32px);
+  font-weight:800;
+  line-height:1.25;
+  letter-spacing:-.045em;
+  color:var(--product-text);
+}
+
+.svx-product-page .svx-p05-title-badge {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:28px;
+  padding:5px 13px;
+  border-radius:999px;
+  background:#e4f449;
+  color:#17191d;
+  font-size:11px;
+  font-weight:750;
+  line-height:1.2;
+  white-space:nowrap;
+}
+
+.svx-product-page .svx-product-hero-copy > p:last-child {
+  margin-top:8px;
+  max-width:720px;
+  color:var(--product-muted);
+  font-size:13px;
+  font-weight:500;
+  line-height:1.6;
+}
+
+/* Match the approved dark-mode reference. */
+:root[data-theme="dark"] .svx-product-page
+.svx-p05-title-badge,
+.svx-shell-frame[data-svx-theme="dark"]
+.svx-product-page .svx-p05-title-badge {
+  display:none;
+}
+
+@media (max-width:700px) {
+  .svx-product-page .svx-product-hero {
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .svx-product-page .svx-p05-title-row {
+    column-gap:10px;
+  }
+  .svx-product-page .svx-p05-title-badge {
+    font-size:10px;
+    padding:5px 10px;
+  }
+}
+
+/* STORVEX_P05_PRODUCT_DETAILS_SECTION
+   Approved Product Details card only.
+   Existing field rendering and behavior unchanged.
+*/
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child {
+  padding:22px;
+  border:1px solid var(--product-border);
+  border-radius:15px;
+  background:var(--product-card);
+  box-shadow:none;
+}
+
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child
+.svx-product-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px 14px;
+  align-items:start;
+}
+
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child
+.svx-product-field {
+  min-width:0;
+}
+
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child
+.svx-product-field.is-wide {
+  grid-column:1 / -1;
+}
+
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child
+.svx-product-field-label {
+  color:var(--product-text);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.45;
+}
+
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child
+.svx-product-input {
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  padding:10px 12px;
+  border:1px solid var(--product-border);
+  border-radius:9px;
+  background:var(--product-card);
+  color:var(--product-text);
+  font-family:"Plus Jakarta Sans",sans-serif;
+  font-size:12px;
+  font-weight:500;
+  box-shadow:none;
+}
+
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child
+.svx-product-input::placeholder {
+  color:var(--product-muted);
+  opacity:.85;
+}
+
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child
+.svx-product-input:focus-visible {
+  outline:2px solid #ff5961;
+  outline-offset:1px;
+  border-color:#ff5961;
+}
+
+.svx-product-page
+.svx-product-main > .svx-product-card:first-child
+.svx-product-field-help {
+  color:var(--product-muted);
+  font-size:11px;
+  font-weight:500;
+  line-height:1.5;
+}
+
+@media (max-width:620px) {
+  .svx-product-page
+  .svx-product-main > .svx-product-card:first-child {
+    padding:16px;
+  }
+
+  .svx-product-page
+  .svx-product-main > .svx-product-card:first-child
+  .svx-product-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+}
+
+/* STORVEX_P05_DESCRIPTION_PERSISTENCE */
+.svx-product-page .svx-p05-description {
+  display:block;
+  width:100%;
+  min-height:96px;
+  padding:12px 14px;
+  resize:vertical;
+  line-height:1.6;
+  font:500 13px "Plus Jakarta Sans",sans-serif;
+  border:1px solid var(--product-border);
+  border-radius:9px;
+  color:var(--product-text);
+  background:var(--product-card);
+}
+.svx-product-page .svx-p05-description::placeholder {
+  color:var(--product-muted);
+}
+.svx-product-page .svx-p05-description:focus-visible {
+  border-color:#ff5961;
+  outline:2px solid #ff5961;
+  outline-offset:1px;
+}
+
+/* STORVEX_P05_NEUTRAL_CHARCOAL_V1
+   Neutral backgrounds only while Add Product is displayed.
+   No changes to other STORVEX screens or light mode.
+*/
+:root[data-theme="dark"]:has(.svx-product-page) {
+  --color-bg: #171717;
+  --color-surface: #202020;
+  --color-surface-2: #252525;
+  --color-surface-3: #2b2b2b;
+  --color-card: #242424;
+  --color-border: #3c3c3c;
+}
+
+:root[data-theme="dark"] .svx-product-page {
+  --product-page: #171717;
+  --product-card: #242424;
+  --product-card-soft: #292929;
+}
+
+/* STORVEX_P05_PRICING_MARGIN_V1: pricing display, no changes to stock behavior */
+.svx-product-page .svx-p05-price-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.svx-product-page .svx-p05-stock-grid { margin-top: 16px; }
+.svx-product-page .svx-p05-margin-output {
+  cursor: default;
+  background: #f3f4f6;
+  color: #52525b;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] .svx-product-page .svx-p05-margin-output {
+  background: #2b2b2b;
+  color: #e5e5e5;
+}
+@media (max-width: 700px) {
+  .svx-product-page .svx-p05-price-grid { grid-template-columns: 1fr; }
+}
+
+/* STORVEX_P05_PRICING_REFERENCE_V2: approved separate Pricing and Stock cards */
+.svx-product-page .svx-p05-currency-control {
+  display:flex;
+  min-width:0;
+  align-items:stretch;
+  border:1px solid var(--product-border);
+  border-radius:9px;
+  overflow:hidden;
+  background:var(--product-card);
+  transition:border-color .16s ease;
+}
+.svx-product-page .svx-p05-currency-control:focus-within {
+  border-color:#ff5961;
+}
+.svx-product-page .svx-p05-currency-prefix {
+  display:flex;
+  align-items:center;
+  flex:none;
+  padding:0 11px;
+  border-right:1px solid var(--product-border);
+  color:var(--product-muted);
+  background:var(--product-card-soft);
+  font-size:12px;
+  font-weight:700;
+}
+.svx-product-page .svx-p05-currency-control .svx-p05-currency-number {
+  min-width:0;
+  width:100%;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  outline:none;
+}
+.svx-product-page .svx-p05-stock-section .svx-p05-stock-grid {
+  margin-top:0;
+}
+@media (max-width:700px) {
+  .svx-product-page .svx-p05-price-grid {grid-template-columns:1fr;}
+}
+
+/* STORVEX_P05_STOCK_SECTION_V1: stock-only numeric input refinement */
+.svx-product-page .svx-p05-stock-section input[type="number"] {font-variant-numeric:tabular-nums;}
+
+/* STORVEX_P05_CATEGORY_DETAILS_SECTION_V1 */
+.svx-product-page .svx-p05-category-details {
+  position: relative;
+}
+.svx-product-page .svx-p05-category-details-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 10px;
+  margin: 0 0 15px;
+  border-radius: 999px;
+  background: #e4f449;
+  color: #161616;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 750;
+}
+@media (max-width: 600px) {
+  .svx-product-page .svx-p05-category-details-badge {margin-bottom: 12px;}
+}
+
+/* STORVEX_P05_IDENTIFICATION_SAFETY_V2 */
+.svx-product-page .svx-p05-identification-note {grid-column:1 / -1; margin:0; color:var(--product-muted); font-size:12px; line-height:1.55;}
+
+
+/* STORVEX_P05_IDENTIFICATION_PREMIUM_V1 — identification only */
+.svx-product-page .svx-p05-track-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--product-card-soft);
+  border: 1px solid var(--product-border);
+  border-radius: 12px;
+}
+.svx-product-page .svx-p05-track-option {
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--product-muted);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.svx-product-page .svx-p05-track-option.is-active {
+  color: var(--product-text);
+  border-color: var(--product-border);
+  background: var(--product-card);
+  box-shadow: inset 0 -2px 0 #ff5961 !important;
+}
+.svx-product-page .svx-p05-track-option:not(:disabled):hover {
+  color: var(--product-text);
+}
+.svx-product-page .svx-p05-track-option:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 2px;
+}
+.svx-product-page .svx-p05-track-option:disabled {opacity: .6; cursor: not-allowed;}
+.svx-product-page .svx-p05-track-context {
+  margin: 12px 2px 0;
+  color: var(--product-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.svx-product-page .svx-p05-track-serial .svx-product-grid {margin-top: 14px;}
+@media(max-width: 430px) {
+  .svx-product-page .svx-p05-track-option {font-size: 11px; padding: 9px 6px;}
+}
+
+/* STORVEX_P05_SIDE_BY_SIDE_SAVE_ACTIONS */
+.svx-product-page .svx-product-save-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+}
+
+.svx-product-page .svx-product-save-card > * {
+  min-width: 0;
+}
+
+.svx-product-page .svx-product-save-card .svx-product-cancel {
+  order: 1;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--product-border);
+  border-radius: 9px;
+  background: var(--product-card);
+  color: var(--product-text);
+  font-weight: 700;
+}
+
+.svx-product-page .svx-product-save-card .svx-product-primary {
+  order: 2;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 9px;
+  background: #ff5961;
+  color: #ffffff;
+  font-weight: 750;
+}
+
+.svx-product-page .svx-product-save-card .svx-product-cancel:hover:not(:disabled) {
+  border-color: #ff5961;
+}
+
+.svx-product-page .svx-product-save-card :is(
+  .svx-product-cancel,
+  .svx-product-primary
+):focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 2px;
+}
+
+/* STORVEX_P05_PRODUCTS_TAB_STYLE_MATCH_V1
+   Reuses the existing Products workspace tab design.
+*/
+.svx-product-page .svx-p05-tabs {
+  display:flex;
+  gap:28px;
+  margin-bottom:18px;
+  border-bottom:1px solid var(--nav-line,#e5e7eb);
+}
+
+.svx-product-page .svx-p05-tabs button {
+  position:relative;
+  min-height:44px;
+  padding:10px 3px 13px;
+  border:0;
+  background:transparent;
+  color:var(--nav-muted,#64748b);
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.svx-product-page .svx-p05-tabs button.is-active {
+  color:inherit;
+  font-weight:750;
+}
+
+.svx-product-page .svx-p05-tabs button.is-active::after {
+  content:"";
+  position:absolute;
+  bottom:-1px;
+  left:0;
+  right:0;
+  height:3px;
+  background:#e4f449;
+}
+
+.svx-product-page .svx-p05-tabs {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--nav-line, #e5e7eb);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.svx-product-page .svx-p05-tabs button {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.svx-product-page .svx-p05-tabs button:focus-visible {
+  outline: 2px solid #168df7;
+  outline-offset: 3px;
+}
+
+.svx-product-page .svx-p05-tabs button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.svx-product-page [hidden].svx-product-layout,
+.svx-product-page [hidden].svx-p05-online-placeholder { display: none !important; }
+.svx-product-page .svx-p05-online-placeholder {
+  border: 1px solid var(--product-border); background: var(--product-card);
+  border-radius: 12px; max-width: 760px; padding: 24px;
+}
+.svx-product-page .svx-p05-online-heading h2 {
+  font-size: 20px; font-weight: 750; color: var(--product-text); margin: 0 0 7px;
+}
+.svx-product-page .svx-p05-online-heading p,
+.svx-product-page .svx-p05-online-explanation p {
+  color: var(--product-muted); font-size: 13px; line-height: 1.6; margin: 0;
+}
+.svx-product-page .svx-p05-online-explanation {
+  border: 1px solid var(--product-border); border-radius: 9px;
+  padding: 15px; margin: 20px 0; background: var(--product-card-soft);
+}
+.svx-product-page .svx-p05-online-explanation strong {
+  display: block; color: var(--product-text); margin-bottom: 5px; font-size: 13px;
+}
+.svx-product-page .svx-p05-back-to-inventory {
+  border: 0; border-radius: 8px; padding: 12px 16px; cursor: pointer;
+  background: #ff5961; color: #fff; font: 700 13px "Plus Jakarta Sans", sans-serif;
+}
+@media(max-width: 480px) {
+  .svx-product-page .svx-p05-tabs { overflow-x: auto; }
+  .svx-product-page .svx-p05-tabs button { flex: none; padding: 10px 3px 13px; }
+  .svx-product-page .svx-p05-online-placeholder { padding: 16px; }
+}
+
+/* STORVEX_P05_ONLINE_DRAFT_V1 — no Marketplace publication action */
+.svx-product-page .svx-p05-online-placeholder{max-width:960px}
+.svx-product-page .svx-p05-listing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.svx-product-page .svx-p05-listing-grid label{display:grid;gap:8px;font:700 12px "Plus Jakarta Sans",sans-serif;color:var(--product-text);min-width:0}
+.svx-product-page .svx-p05-listing-grid .is-full{grid-column:1/-1}
+.svx-product-page .svx-p05-listing-grid textarea{min-height:105px;resize:vertical}
+.svx-product-page .svx-p05-online-info{font-size:12px;color:var(--product-muted);line-height:1.6;margin:14px 0}
+.svx-product-page .svx-p05-online-error{font-size:12px;color:#ff5961;margin:12px 0}
+.svx-product-page .svx-p05-listing-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.svx-product-page .svx-p05-listing-actions .svx-product-cancel{padding:10px 16px;border:1px solid var(--product-border);border-radius:8px;background:var(--product-card);color:var(--product-text);cursor:pointer}
+.svx-product-page .svx-p05-listing-actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:650px){.svx-product-page .svx-p05-listing-grid{grid-template-columns:1fr}}
+
+/* STORVEX_P05_ONLINE_UI_REFINED_V1 — scoped to Online Store; neutral themes */
+.svx-product-page .svx-p05-online-placeholder {
+  width: 100%; max-width: 960px; padding: 22px;
+}
+.svx-product-page .svx-p05-online-heading-premium {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.svx-product-page .svx-p05-draft-badge {
+  border: 1px solid var(--product-border); border-radius: 999px;
+  padding: 6px 10px; background: var(--product-card-soft);
+  color: var(--product-muted); font-size: 11px; font-weight: 750;
+}
+.svx-product-page .svx-p05-online-group {
+  border: 1px solid var(--product-border); border-radius: 11px;
+  background: var(--product-card); padding: 18px; margin-top: 14px;
+}
+.svx-product-page .svx-p05-online-group-head h3 {
+  margin: 0 0 4px; color: var(--product-text);
+  font-size: 15px; font-weight: 750;
+}
+.svx-product-page .svx-p05-online-group-head p {
+  margin: 0; font-size: 12px; color: var(--product-muted); line-height: 1.5;
+}
+.svx-product-page .svx-p05-online-group .svx-p05-listing-grid {
+  margin: 16px 0 0;
+}
+.svx-product-page .svx-p05-online-group .svx-p05-listing-grid label {
+  gap: 7px;
+}
+.svx-product-page .svx-p05-online-group select.svx-product-input {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a939f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: 16px 16px;
+  background-position: right 12px center;
+}
+.svx-product-page .svx-p05-online-readiness .svx-p05-online-info {
+  margin-bottom: 0;
+}
+.svx-product-page .svx-p05-listing-actions {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  gap: 10px; margin-top: 18px; max-width: 100%;
+}
+.svx-product-page .svx-p05-listing-actions button {
+  min-height: 44px; width: 100%; font-weight: 750;
+}
+.svx-product-page .svx-p05-listing-actions .svx-p05-back-to-inventory {
+  background: #ff5961; color: #fff;
+}
+.svx-product-page .svx-p05-listing-actions button:focus-visible {
+  outline: 2px solid #ff5961; outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .svx-product-page .svx-p05-online-placeholder { padding: 14px; }
+  .svx-product-page .svx-p05-online-group { padding: 14px; }
+}
+
+/* STORVEX_P05_ONBOARDING_CATEGORY_LOCK_V1 — Online Store only */
+.svx-product-page .svx-p05-locked-category {display:grid;gap:7px;min-width:0}
+.svx-product-page .svx-p05-locked-label {font:700 12px "Plus Jakarta Sans",sans-serif;color:var(--product-text)}
+.svx-product-page .svx-p05-locked-value {min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--product-border);background:var(--product-card-soft);color:var(--product-text);padding:10px 13px;border-radius:9px;font:700 13px "Plus Jakarta Sans",sans-serif}
+.svx-product-page .svx-p05-locked-value span {font-size:14px;opacity:.65}
+.svx-product-page .svx-p05-locked-category small {color:var(--product-muted);font:500 11px "Plus Jakarta Sans",sans-serif;line-height:1.5}
+
+/* STORVEX_P05_MARKETPLACE_PREMIUM_TAXONOMY_V1 — same picker design as Product & Stock */
+.svx-product-page .svx-p05-taxonomy-field {display:grid;gap:8px;min-width:0}
+.svx-product-page .svx-p05-taxonomy-field > label {font:700 12px "Plus Jakarta Sans",sans-serif;color:var(--product-text)}
+.svx-product-page .svx-p05-marketplace-picker {min-width:0}
+.svx-product-page .svx-p05-marketplace-picker .svx-p05-category-menu {
+  max-height:var(--svx-p05-menu-height,326px);display:flex;flex-direction:column;
+}
+.svx-product-page .svx-p05-marketplace-picker .svx-p05-category-menu.is-up {
+  top:auto;bottom:calc(100% + 6px);
+}
+.svx-product-page .svx-p05-marketplace-picker .svx-p05-category-options {
+  min-height:0;flex:1 1 auto;overflow-y:auto;
+  max-height:calc(var(--svx-p05-menu-height,326px) - 66px);
+}
+.svx-product-page .svx-p05-marketplace-picker .svx-p05-category-search {flex-shrink:0}
+
+
+/* STORVEX_P05_ONLINE_PREMIUM_20261120 — shared Create/Edit Marketplace design */
+.svx-product-page .svx-p05-online-placeholder,
+.svx-edit-page .svx-p05-online-placeholder {
+  width:100%;max-width:1100px;margin-inline:auto;padding:24px;
+  border:1px solid var(--product-border);border-radius:16px;
+  background:var(--product-card);color:var(--product-text);
+}
+.svx-product-page .svx-p05-online-heading-premium,
+.svx-edit-page .svx-p05-online-heading-premium {align-items:center;gap:16px}
+.svx-product-page .svx-p05-online-heading h2,
+.svx-edit-page .svx-p05-online-heading h2 {font-size:21px;letter-spacing:-.035em;line-height:1.3}
+.svx-product-page .svx-p05-online-group,
+.svx-edit-page .svx-p05-online-group {margin-top:16px;padding:22px;border-radius:13px;box-shadow:none}
+.svx-product-page .svx-p05-online-group-head h3,
+.svx-edit-page .svx-p05-online-group-head h3 {font-size:15px;letter-spacing:-.012em}
+.svx-product-page .svx-p05-field-hint,
+.svx-edit-page .svx-p05-field-hint {display:block;font-size:11px;line-height:1.5;font-weight:500;color:var(--product-muted)}
+.svx-product-page .svx-p05-draft-notice,
+.svx-edit-page .svx-p05-draft-notice {border-left:3px solid #e4f449;background:var(--product-card-soft);padding:10px 13px;border-radius:0 9px 9px 0}
+.svx-product-page .svx-p05-draft-notice strong,
+.svx-edit-page .svx-p05-draft-notice strong {color:var(--product-text)}
+.svx-product-page .svx-p05-retail-comparison,
+.svx-edit-page .svx-p05-retail-comparison {display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0;padding:12px 14px;border:1px solid var(--product-border);border-radius:9px;background:var(--product-card-soft)}
+.svx-product-page .svx-p05-retail-comparison span,
+.svx-edit-page .svx-p05-retail-comparison span {font-size:11px;font-weight:650;color:var(--product-muted)}
+.svx-product-page .svx-p05-retail-comparison strong,
+.svx-edit-page .svx-p05-retail-comparison strong {font-size:16px;font-weight:750;color:var(--product-text);font-variant-numeric:tabular-nums}
+.svx-product-page .svx-p05-checklist,
+.svx-edit-page .svx-p05-checklist {margin-top:17px;display:grid;gap:0}
+.svx-product-page .svx-p05-check-row,
+.svx-edit-page .svx-p05-check-row {display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--product-border)}
+.svx-product-page .svx-p05-check-row:last-child,
+.svx-edit-page .svx-p05-check-row:last-child {border-bottom:0}
+.svx-product-page .svx-p05-check-symbol,
+.svx-edit-page .svx-p05-check-symbol {display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--product-border);border-radius:100%;font-size:12px;font-weight:800;color:var(--product-muted);background:var(--product-card-soft)}
+.svx-product-page .svx-p05-check-symbol.is-complete,
+.svx-edit-page .svx-p05-check-symbol.is-complete {color:#257956;background:#e8f5ef;border-color:#c8e6d6}
+.svx-product-page .svx-p05-check-row span:nth-child(2),
+.svx-edit-page .svx-p05-check-row span:nth-child(2) {display:grid;gap:3px;min-width:0}
+.svx-product-page .svx-p05-check-row strong,
+.svx-edit-page .svx-p05-check-row strong {font-size:12px;font-weight:750;color:var(--product-text)}
+.svx-product-page .svx-p05-check-row small,
+.svx-edit-page .svx-p05-check-row small {font-size:11px;line-height:1.45;color:var(--product-muted)}
+.svx-product-page .svx-p05-check-row b,
+.svx-edit-page .svx-p05-check-row b {font-size:11px;font-weight:650;color:var(--product-muted);white-space:nowrap}
+.svx-product-page .svx-p05-readiness-note,
+.svx-edit-page .svx-p05-readiness-note {margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--product-muted)}
+.svx-product-page .svx-p05-listing-grid input:focus-visible,
+.svx-product-page .svx-p05-listing-grid textarea:focus-visible,
+.svx-edit-page .svx-p05-listing-grid input:focus-visible,
+.svx-edit-page .svx-p05-listing-grid textarea:focus-visible {outline:2px solid #ff5961;outline-offset:1px}
+@media(max-width:680px){
+  .svx-product-page .svx-p05-online-placeholder,.svx-edit-page .svx-p05-online-placeholder{padding:14px;border-radius:12px}
+  .svx-product-page .svx-p05-online-group,.svx-edit-page .svx-p05-online-group{padding:15px}
+  .svx-product-page .svx-p05-check-row,.svx-edit-page .svx-p05-check-row{grid-template-columns:22px minmax(0,1fr);gap:9px}
+  .svx-product-page .svx-p05-check-row b,.svx-edit-page .svx-p05-check-row b{grid-column:2}
+}
+
+/* STORVEX_P05_APPROVED_ONLINE_WORKSPACE_20261120
+   Approved reference: compact 2-column listing editor in light and neutral dark mode.
+   Scoped to Online Store: inventory, images and other pages are unchanged. */
+.svx-product-page .svx-p05-online-placeholder:not([hidden]),
+.svx-edit-page .svx-p05-online-placeholder:not([hidden]) {
+ width:100%;max-width:none;margin-inline:0;
+ padding:18px 20px 22px;
+}
+.svx-p05-online-placeholder .svx-p05-approved-grid {
+ display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+ gap:16px;align-items:start;margin-top:18px;
+}
+.svx-p05-online-placeholder .svx-p05-approved-left,
+.svx-p05-online-placeholder .svx-p05-approved-right {min-width:0;display:grid;gap:16px;align-content:start;}
+.svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-online-group {
+ margin:0;border-radius:14px;padding:19px;
+}
+.svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-listing-grid {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+}
+.svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-listing-grid > .is-full {grid-column:1/-1;}
+.svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-listing-grid input,
+.svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-listing-grid textarea {max-width:100%;min-width:0;}
+.svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-online-group-head h3 {
+ font-size:16px;letter-spacing:-.02em;
+}
+.svx-p05-online-placeholder .svx-p05-approved-visibility {
+ padding:19px;border:1px solid var(--product-border);border-radius:14px;
+ background:var(--product-card);
+}
+.svx-p05-online-placeholder .svx-p05-approved-visibility h3 {
+ margin:0 0 5px;font-size:16px;letter-spacing:-.02em;color:var(--product-text);
+}
+.svx-p05-online-placeholder .svx-p05-approved-visibility > p {
+ margin:0 0 14px;font-size:12px;line-height:1.5;color:var(--product-muted);
+}
+.svx-p05-online-placeholder .svx-p05-approved-visibility-state {
+ display:grid;gap:5px;border:1px solid var(--product-border);
+ border-left:3px solid #e4f449;border-radius:10px;padding:13px 15px;
+ background:var(--product-card-soft);
+}
+.svx-p05-online-placeholder .svx-p05-approved-visibility-state strong {
+ font-size:13px;color:var(--product-text);
+}
+.svx-p05-online-placeholder .svx-p05-approved-visibility-state span {
+ font-size:12px;line-height:1.6;color:var(--product-muted);
+}
+.svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-retail-comparison {
+ background:var(--product-card-soft);
+}
+.svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-check-row {
+ grid-template-columns:24px minmax(0,1fr) auto;gap:9px;
+}
+.svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-check-row b {font-size:10px;}
+.svx-p05-online-placeholder .svx-p05-listing-actions {
+ margin-top:18px;padding-top:16px;border-top:1px solid var(--product-border);
+}
+.svx-p05-online-placeholder .svx-p05-listing-actions .svx-p05-back-to-inventory {background:#ff5961;color:#fff;}
+@media(max-width:1050px){
+ .svx-p05-online-placeholder .svx-p05-approved-grid {grid-template-columns:1fr;}
+}
+@media(max-width:640px){
+ .svx-product-page .svx-p05-online-placeholder:not([hidden]),
+ .svx-edit-page .svx-p05-online-placeholder:not([hidden]) {padding:14px;}
+ .svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-listing-grid {grid-template-columns:1fr;}
+ .svx-p05-online-placeholder .svx-p05-approved-grid .svx-p05-online-group,
+ .svx-p05-online-placeholder .svx-p05-approved-visibility {padding:15px;}
+ .svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-check-row {grid-template-columns:24px minmax(0,1fr);}
+ .svx-p05-online-placeholder .svx-p05-approved-right .svx-p05-check-row b {grid-column:2;}
+}
+
+
+/* STORVEX_P05_MANAGE_IMAGES_PREMIUM_20261120 */
+.svx-p05-manage-images-button,
+.svx-p05-manage-images-button:link,
+.svx-p05-manage-images-button:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid var(--product-border, #dfe3ea);
+  border-radius: 9px;
+  background: var(--product-panel, #fff);
+  color: var(--product-text, #172033);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.svx-p05-manage-images-button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.svx-p05-manage-images-button::after { content: "↗"; font-size: 14px; line-height: 1; opacity: .8; }
+.svx-p05-manage-images-button:hover:not(:disabled) { border-color: #ff5961; background: rgba(255,89,97,.055); }
+.svx-p05-manage-images-button:focus-visible { outline: 2px solid #ff5961; outline-offset: 3px; }
+.svx-p05-manage-images-button:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .svx-p05-manage-images-button { transition: none; } }
+/* Neutral charcoal dark theme, without navy or blue cast */
+[data-theme="dark"] .svx-p05-manage-images-button,
+.dark .svx-p05-manage-images-button {
+  background: #252525;
+  border-color: #454545;
+  color: #f4f4f4;
+}
+[data-theme="dark"] .svx-p05-manage-images-button:hover:not(:disabled),
+.dark .svx-p05-manage-images-button:hover:not(:disabled) { background: #303030; border-color: #ff5961; }

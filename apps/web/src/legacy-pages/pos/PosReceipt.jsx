@@ -854,8 +854,18 @@ function WarrantyBlock({ receipt, saleDate, store }) {
   );
 }
 
+// STORVEX_S05_RETURN_CONDITION
+
+const RETURN_CONDITIONS = [
+  ["SELLABLE", "Sellable", "Return to available stock."],
+  ["DAMAGED", "Damaged", "Do not restore available stock."],
+  ["NOT_RETURNED", "Not physically returned", "Refund without restoring stock."],
+];
+
 function RefundModal({
   open,
+  conditions,
+  setConditions,
   receipt,
   quantities,
   setQuantities,
@@ -872,7 +882,8 @@ function RefundModal({
   const { formatMoney } = useTenantMoney();
   if (!open) return null;
 
-  const items = Array.isArray(receipt?.items) ? receipt.items : [];
+  const items = Array.isArray(receipt?.returnItems)
+    ? receipt.returnItems : [];
 
   function setQty(item, index, value) {
     const key = itemKey(item, index);
@@ -884,6 +895,18 @@ function RefundModal({
       [key]: n,
     }));
   }
+
+  const restoredUnits = items.reduce((sum, item, index) => {
+    const key = itemKey(item, index);
+    return sum + (conditions[key] === "SELLABLE"
+      ? Number(quantities[key] || 0) : 0);
+  }, 0);
+
+  const conditionsComplete = items.every((item, index) => {
+    const key = itemKey(item, index);
+    return !Number(quantities[key] || 0) ||
+      RETURN_CONDITIONS.some(([value]) => value === conditions[key]);
+  });
 
   const selectedTotal = items.reduce((sum, item, index) => {
     const key = itemKey(item, index);
@@ -921,26 +944,65 @@ function RefundModal({
                 <article key={key} className="svx-receipt-refund-row">
                   <div>
                     <h3>{itemName(item)}</h3>
-                    <p>Sold: {formatNumber(max)} — {formatMoney(itemPrice(item))} each</p>
+                    <p>
+                      Sold: {formatNumber(item.soldQuantity)} /
+                      Returned: {formatNumber(item.refundedQuantity)}
+                    </p>
+                    <p>
+                      Available to refund: {formatNumber(item.remainingQuantity)}
+                    </p>
+                    <p>{formatMoney(itemPrice(item))} each</p>
+                    {item.priceAmbiguous && (
+                      <span>
+                        Different original prices. Line-specific refund required.
+                      </span>
+                    )}
                     {!itemProductId(item) ? (
                       <span>Refund cannot be saved because product reference is missing.</span>
                     ) : null}
                   </div>
 
                   <div className="svx-receipt-qty-control">
-                    <button type="button" disabled={saving} onClick={() => setQty(item, index, current - 1)}>
+                    <button type="button" disabled={saving || current <= 0} onClick={() => setQty(item, index, current - 1)}>
                       −
                     </button>
                     <input
                       inputMode="numeric"
                       value={String(current)}
                       onChange={(event) => setQty(item, index, event.target.value)}
-                      disabled={saving}
+                      disabled={saving || max <= 0}
                     />
-                    <button type="button" disabled={saving} onClick={() => setQty(item, index, current + 1)}>
+                    <button type="button" disabled={saving || current >= max} onClick={() => setQty(item, index, current + 1)}>
                       +
                     </button>
                   </div>
+
+                  {current > 0 && (
+                    <fieldset className="svx-return-conditions">
+                      <legend>Product condition</legend>
+                      {RETURN_CONDITIONS.map(([value,label,description]) => (
+                        <label key={value}
+                          className={cx(
+                            "svx-return-condition",
+                            conditions[key] === value && "is-selected"
+                          )}>
+                          <input
+                            type="radio"
+                            name={`return-condition-${key}`}
+                            checked={conditions[key] === value}
+                            disabled={saving}
+                            onChange={() => setConditions(prev => ({
+                              ...prev, [key]: value
+                            }))}
+                          />
+                          <span>
+                            <strong>{label}</strong>
+                            <small>{description}</small>
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
                 </article>
               );
             })}
@@ -951,6 +1013,7 @@ function RefundModal({
               <h3>Refund summary</h3>
               <div className="svx-receipt-refund-summary">
                 <DetailLine label="Units selected" value={formatNumber(selectedCount)} />
+                <DetailLine label="Units restored to stock" value={formatNumber(restoredUnits)} />
                 <DetailLine label="Money to return" value={formatMoney(selectedTotal)} />
               </div>
             </section>
@@ -993,7 +1056,7 @@ function RefundModal({
                 Cancel
               </button>
 
-              <button type="button" disabled={saving} onClick={onSubmit} className="svx-receipt-button danger">
+              <button type="button" disabled={saving || !selectedCount || !conditionsComplete || !cleanString(reason)} onClick={onSubmit} className="svx-receipt-button danger">
                 {saving ? "Saving..." : "Save refund"}
               </button>
             </section>
@@ -1063,9 +1126,13 @@ export default function PosReceipt() {
   const [refundReason, setRefundReason] = useState("");
   const [refundNote, setRefundNote] = useState("");
   const [refundQtyByKey, setRefundQtyByKey] = useState({});
+  const [refundConditions, setRefundConditions] = useState({});
 
   useEffect(() => {
     function refreshActiveBranch() {
+      setRefundOpen(false);
+      setRefundQtyByKey({});
+      setRefundConditions({});
       setActiveBranchId(
         getActiveBranchId() || "default",
       );
@@ -1205,7 +1272,11 @@ export default function PosReceipt() {
       Number(receipt.amountPaid || 0) - Number(receipt.refundedTotal || 0),
     );
 
-    return refundable > 0;
+    return refundable > 0 &&
+      Array.isArray(receipt.returnItems) &&
+      receipt.returnItems.some(item =>
+        item.eligible === true && item.quantity > 0
+      );
   }, [receipt]);
 
   async function refreshSaleWorkspace({
@@ -1383,11 +1454,12 @@ export default function PosReceipt() {
   function openRefund() {
     const initial = {};
 
-    items.forEach((item, index) => {
+    (receipt?.returnItems || []).forEach((item, index) => {
       initial[itemKey(item, index)] = 0;
     });
 
     setRefundQtyByKey(initial);
+    setRefundConditions({});
     setRefundMethod("CASH");
     setRefundReason("");
     setRefundNote("");
@@ -1398,7 +1470,7 @@ export default function PosReceipt() {
     const chosen = [];
     let refundTotal = 0;
 
-    items.forEach((item, index) => {
+    (receipt?.returnItems || []).forEach((item, index) => {
       const key = itemKey(item, index);
       const maxQty = itemQuantity(item);
       const quantity = clampInt(refundQtyByKey[key] ?? 0, 0, maxQty);
@@ -1414,22 +1486,43 @@ export default function PosReceipt() {
         unit,
         lineTotal,
         productName: itemName(item),
+        returnCondition: refundConditions[key] || "",
       });
 
       refundTotal += lineTotal;
     });
 
     return { items: chosen, total: refundTotal };
-  }, [items, refundQtyByKey]);
+  }, [receipt, refundQtyByKey, refundConditions]);
 
   async function confirmRefund() {
-    if (!receipt) return;
+    if (!receipt || !canRefund || refundBusy || receiptQuery.isError) return;
+
+    if (refundPreview.items.some(item =>
+      !item.productId ||
+      !RETURN_CONDITIONS.some(([value]) => value === item.returnCondition)
+    )) {
+      toast.error("Choose a condition for every returned product");
+      return;
+    }
+
+    const ids = refundPreview.items.map(item => item.productId);
+    if (new Set(ids).size !== ids.length) {
+      toast.error("Select one return line per product");
+      return;
+    }
+
+    if (refundPreview.total > Math.max(0, paid - refundedTotal) + 0.000001) {
+      toast.error("Refund exceeds the remaining refundable amount");
+      return;
+    }
 
     const refundItems = refundPreview.items
       .filter((item) => item.productId && item.quantity > 0)
       .map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
+        returnCondition: item.returnCondition,
       }));
 
     if (!refundItems.length) {
@@ -1471,6 +1564,7 @@ export default function PosReceipt() {
       toast.success("Refund saved");
       setRefundOpen(false);
       setRefundQtyByKey({});
+      setRefundConditions({});
       setRefundReason("");
       setRefundNote("");
     } catch (error) {
@@ -1520,6 +1614,8 @@ export default function PosReceipt() {
       <RefundModal
         open={refundOpen}
         receipt={receipt}
+        conditions={refundConditions}
+        setConditions={setRefundConditions}
         quantities={refundQtyByKey}
         setQuantities={setRefundQtyByKey}
         method={refundMethod}

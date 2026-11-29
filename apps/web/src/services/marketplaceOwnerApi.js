@@ -194,3 +194,15 @@ export function changeOwnerDisputeStatus(tenantId, caseId, status) {
     body: JSON.stringify({ status }),
   });
 }
+
+// WEB-05: separate OWNER account-session guard, never customer-session auth.
+export function getOwnerMarketplaceFinancialSummary(tenantId, orderId) {
+  return apiFetch(
+    `/marketplace/operator/tenants/${encodeURIComponent(tenantId)}/orders/${encodeURIComponent(orderId)}/financial-summary`,
+    { withCredentials: true }
+  );
+}
+
+export function reopenOwnerMarketplaceRequest(requestId,payload) {
+  return apiFetch(`/store/marketplace-requests/${encodeURIComponent(requestId)}/reopen`,{method:"POST",body:JSON.stringify(payload)});
+}

@@ -8,8 +8,8 @@
   --wa-tabs-primary: #2563eb;
   --wa-tabs-primary-dark: #0f4fd8;
   --wa-tabs-primary-soft: #eef6ff;
-  --wa-tabs-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --wa-tabs-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --wa-tabs-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --wa-tabs-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --wa-tabs-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   width: 100%;

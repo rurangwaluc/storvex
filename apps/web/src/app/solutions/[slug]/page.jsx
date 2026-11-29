@@ -8,7 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import PublicHeader from "../../../components/layout/PublicHeader";
-import PublicSeoFooter from "../../../components/layout/PublicSeoFooter";
+import StorvexLockedFooter from "../../../components/layout/StorvexLockedFooter";
 import {
   getSolutionPage,
   solutionCanonical,
@@ -96,6 +96,161 @@ function ProductProof({ page }) {
   );
 }
 
+
+// STORVEX_INVENTORY_EDITORIAL_04G
+// Inventory-only editorial layout. Other solutions remain unchanged.
+// STORVEX_INVENTORY_04K
+function InventoryEditorial({ page, relatedPages }) {
+  return (
+    <div className="svx-inv-editorial">
+      <section className="svx-inv-hero">
+        <div className="svx-inv-shell">
+          <Breadcrumbs page={page} />
+          <div className="svx-inv-hero-grid">
+            <div className="svx-inv-hero-copy">
+              <span className="svx-inv-eyebrow">INVENTORY MANAGEMENT</span>
+              <h1>Know your stock.<span>Stay in control.</span></h1>
+              <p>{page.intro}</p>
+              <div className="svx-inv-actions">
+                <Link href="/signup" className="svx-inv-primary">
+                  {page.ctaLabel}
+                  <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+                <Link href="/pricing" className="svx-inv-secondary">
+                  Explore pricing
+                </Link>
+              </div>
+              <div className="svx-inv-audience">
+                {page.users.map((user) => (
+                  <span key={user}><Check size={14} />{user}</span>
+                ))}
+              </div>
+            </div>
+
+            <div className="svx-inv-showcase">
+              <div className="svx-inv-showcase-bar">
+                <strong>STORVEX</strong>
+                <span>Illustrative inventory workflow</span>
+              </div>
+              <div className="svx-inv-showcase-body">
+                <div className="svx-inv-showcase-heading">
+                  <div>
+                    <small>INVENTORY ACTIVITY</small>
+                    <h2>{page.proofTitle}</h2>
+                  </div>
+                  <span className="svx-inv-status">Stock records</span>
+                </div>
+                <div className="svx-inv-activity">
+                  {page.proofRows.map(([label, detail], index) => (
+                    <div className="svx-inv-activity-row" key={label}>
+                      <span className="svx-inv-activity-index">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div>
+                        <strong>{label}</strong>
+                        <p>{detail}</p>
+                      </div>
+                      <Check size={17} aria-hidden="true" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="svx-inv-showcase-foot">
+                Example interface · Not live business data
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <section className="svx-inv-overview">
+        <div className="svx-inv-shell svx-inv-overview-grid">
+          <div className="svx-inv-overview-copy">
+            <span className="svx-inv-eyebrow">THE CHALLENGE</span>
+            <h2>{page.problemTitle}</h2>
+            <p>{page.problemText}</p>
+          </div>
+          <div className="svx-inv-overview-list">
+            <span className="svx-inv-eyebrow">WHAT GETS EASIER</span>
+            {page.outcomes.map(([title, description], index) => (
+              <article key={title}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="svx-inv-connection">
+        <div className="svx-inv-shell svx-inv-connection-grid">
+          <div>
+            <span className="svx-inv-eyebrow">ONE CONNECTED BUSINESS</span>
+            <h2>{page.connectedTitle}</h2>
+            <p>
+              Stock records work alongside other shop activities,
+              so your team has clearer information.
+            </p>
+          </div>
+          <div className="svx-inv-connection-list">
+            {page.connected.map(([heading, detail]) => (
+              <article key={heading}>
+                <Check size={19} aria-hidden="true" />
+                <div><h3>{heading}</h3><p>{detail}</p></div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="svx-inv-related">
+        <div className="svx-inv-shell">
+          <div className="svx-inv-related-head">
+            <div>
+              <span className="svx-inv-eyebrow">EXPLORE MORE</span>
+              <h2>More ways to run your store smarter.</h2>
+            </div>
+          </div>
+          <div className="svx-inv-related-grid">
+            {relatedPages.map((related) => (
+              <Link href={`/solutions/${related.slug}`} key={related.slug}>
+                <span>{related.eyebrow}</span>
+                <h3>{related.h1}</h3>
+                <small>Explore solution <ArrowRight size={15} /></small>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="svx-inv-closing">
+        <div className="svx-inv-shell">
+          <div className="svx-inv-closing-panel">
+            <div>
+              <span className="svx-inv-eyebrow">READY FOR BETTER CONTROL?</span>
+              <h2>{page.ctaTitle}</h2>
+              <p>{page.ctaText}</p>
+            </div>
+            <div className="svx-inv-actions">
+              <Link href="/signup" className="svx-inv-primary">
+                {page.ctaLabel}
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <Link href="/pricing" className="svx-inv-secondary">
+                See pricing
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  );
+}
+
 function JsonLd({ page }) {
   const data = {
     "@context": "https://schema.org",
@@ -123,11 +278,15 @@ export default async function SolutionPage({ params }) {
   const relatedPages = page.related.map(getSolutionPage).filter(Boolean);
 
   return (
-    <div className={`storvex-landing seo-page seo-page--${page.accent} seo-page--layout-${page.layout}`}>
+    <div className={`storvex-landing seo-page seo-page--${page.accent} seo-page--layout-${page.layout}${page.slug === "inventory-management" ? "" : " seo-page--operations"}`}>
       <JsonLd page={page} />
-      <PublicHeader />
+      <PublicHeader variant="homepage" />
 
       <main>
+        {page.slug === "inventory-management" ? (
+          <InventoryEditorial page={page} relatedPages={relatedPages} />
+        ) : (
+          <>
         <section className="seo-hero">
           <div className="seo-shell">
             <Breadcrumbs page={page} />
@@ -153,26 +312,39 @@ export default async function SolutionPage({ params }) {
           </div>
         </section>
 
-        <section className="seo-problem">
-          <div className="seo-shell seo-problem__grid">
-            <div><span className="seo-section-label">The daily problem</span><h2>{page.problemTitle}</h2></div>
-            <p>{page.problemText}</p>
+
+        {/* STORVEX_SOLUTIONS_04P_U */}
+        <section className="seo-ops-brief">
+          <div className="seo-shell seo-ops-brief__grid">
+            <div className="seo-ops-brief__intro">
+              <span className="seo-section-label">
+                THE CHALLENGE
+              </span>
+              <h2>{page.problemTitle}</h2>
+              <p>{page.problemText}</p>
+            </div>
+            <div className="seo-ops-brief__benefits">
+              <span className="seo-section-label">
+                WHAT GETS EASIER
+              </span>
+              <h2>{page.outcomesTitle}</h2>
+              <ol>
+                {page.outcomes.map(([title, detail], index) => (
+                  <li key={title}>
+                    <span>
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3>{title}</h3>
+                      <p>{detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 
-        <section className="seo-section">
-          <div className="seo-shell">
-            <div className="seo-section__head">
-              <span className="seo-section-label">What becomes easier</span>
-              <h2>{page.outcomesTitle}</h2>
-            </div>
-            <div className="seo-outcomes">
-              {page.outcomes.map(([title, text], index) => (
-                <article key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{text}</p></article>
-              ))}
-            </div>
-          </div>
-        </section>
 
         <section className="seo-section seo-section--soft">
           <div className="seo-shell seo-workflow">
@@ -204,12 +376,7 @@ export default async function SolutionPage({ params }) {
           </div>
         </section>
 
-        <section className="seo-time">
-          <div className="seo-shell seo-time__inner">
-            <Clock3 size={30} aria-hidden="true" />
-            <div><span>Built to save time</span><h2>{page.timeSavedTitle}</h2><p>{page.timeSaved}</p></div>
-          </div>
-        </section>
+
 
         <section className="seo-section">
           <div className="seo-shell">
@@ -236,9 +403,11 @@ export default async function SolutionPage({ params }) {
             <div className="seo-actions"><Link className="seo-button seo-button--light" href="/signup">{page.ctaLabel}<ArrowRight size={18} /></Link><Link className="seo-button seo-button--outline" href="/pricing">See pricing</Link></div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
-      <PublicSeoFooter />
+      <StorvexLockedFooter />
     </div>
   );
 }

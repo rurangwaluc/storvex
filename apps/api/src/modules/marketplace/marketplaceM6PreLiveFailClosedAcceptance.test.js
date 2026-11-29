@@ -1,0 +1,11 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {createSandboxCheckout,inspectSandboxTransaction} = require('./marketplaceFlutterwaveSandboxAdapter');
+const {createM3SignedWebhookQueue} = require('./marketplaceM3SignedWebhookQueue');
+const {authenticate} = require('./marketplaceFlutterwaveWebhookVerification');
+const base={NODE_ENV:'development',STORVEX_MARKETPLACE_FLW_SANDBOX:'true',FLUTTERWAVE_LIVE_ENABLED:'true',STORVEX_M3_SIGNED_WEBHOOK_QUEUE_ENABLED:'true',STORVEX_M3_PRIVATE_WEBHOOK_HOST_ENABLED:'true',STORVEX_M3_FINANCIAL_RECOVERY_ENABLED:'true',STORVEX_PRIVATE_FINALIZER_ENABLED:'true',STORVEX_PRIVATE_VERIFIED_POSTING_ENABLED:'true'};
+test('live mode refuses TEST checkout before transport',async()=>{let calls=0;await assert.rejects(createSandboxCheckout({env:base,transport:async()=>{calls++}}),{code:'MARKETPLACE_FLW_SANDBOX_UNAVAILABLE'});assert.equal(calls,0)});
+test('live mode refuses TEST transaction verification before transport',async()=>{let calls=0;await assert.rejects(inspectSandboxTransaction({id:10621165,env:base,transport:async()=>{calls++}}),{code:'MARKETPLACE_FLW_SANDBOX_UNAVAILABLE'});assert.equal(calls,0)});
+test('live mode refuses signed TEST webhook queue before any DB read',()=>{let calls=0;assert.throws(()=>createM3SignedWebhookQueue({enabled:true,env:base,loadCommittedAttempt:async()=>{calls++},host:{enqueue:async()=>{calls++}}}),{code:'SVX_M3_WEBHOOK_QUEUE_DISABLED'});assert.equal(calls,0)});
+test('live mode refuses development TEST webhook verification',()=>{assert.throws(()=>authenticate({headers:{},rawBody:Buffer.from('{}'),env:base}),{code:'BE07_DISABLED'})});

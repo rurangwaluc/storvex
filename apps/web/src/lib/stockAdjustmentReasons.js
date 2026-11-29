@@ -10,7 +10,7 @@ export const STOCK_ADJUSTMENT_REASONS = {
     },
     {
       value: "BRANCH_TRANSFER_RECEIVED",
-      label: "Branch transfer received",
+      label: "Branch transfer",
     },
     {
       value: "OPENING_STOCK",

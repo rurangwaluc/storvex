@@ -451,6 +451,37 @@ async function computePeriodSummary(branchScope, start, end) {
 }
 
 async function computeCostOfGoodsSold(branchScope, start, end) {
+  // STORVEX_S04D5C_FINANCIAL_REPORTING
+  const costing = require(
+    "../inventory/inventoryCostTransaction.cjs"
+  );
+
+  if (costing.COSTING_ACTIVE) {
+    const accounting = require(
+      "../inventory/inventoryHistoricalAccounting.cjs"
+    );
+
+    const historical = await accounting.loadHistoricalPeriod(
+      prisma, {
+        tenantId: branchScope.tenantId,
+        branchId: branchScope.mode === "SINGLE_BRANCH"
+          ? branchScope.branchId
+          : null,
+        start,
+        end,
+      }
+    );
+
+    return {
+      costOfGoodsSold: historical.netCost === null
+        ? null
+        : Number(historical.netCost),
+      itemLinesCount: historical.itemLinesCount,
+      unitsSold: historical.unitsSold,
+      historical,
+    };
+  }
+
   const tenantId = branchScope.tenantId;
   const branchId = branchScope.mode === "SINGLE_BRANCH" ? branchScope.branchId : null;
 
@@ -635,9 +666,59 @@ async function buildSalesSummary({ user, query }) {
     }),
   ]);
 
+
+  // SVX_05R2: only the already authorized completed sales.
+  const duration = end.getTime() - start.getTime() + 1;
+  const priorEnd = new Date(start.getTime() - 1);
+  const priorStart = new Date(start.getTime() - duration);
+  const [rows, prior] = await Promise.all([
+    prisma.sale.findMany({
+      where: withSaleBranch(
+        completedSaleWhere(tenantId, start, end), branchScope),
+      select: { createdAt: true, total: true }
+    }),
+    prisma.sale.aggregate({
+      where: withSaleBranch(
+        completedSaleWhere(tenantId, priorStart, priorEnd),
+        branchScope),
+      _sum: { total: true }
+    })
+  ]);
+  // SVX_05U: group using the same local calendar as parseRange.
+  const localKey = (value) => {
+    const d = new Date(value);
+    return [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, "0"),
+      String(d.getDate()).padStart(2, "0"),
+    ].join("-");
+  };
+
+  const daily = new Map();
+  const cursor = new Date(start);
+  cursor.setHours(12, 0, 0, 0);
+
+  const finalDay = localKey(end);
+
+  while (localKey(cursor) <= finalDay) {
+    const date = localKey(cursor);
+    daily.set(date, { date, amount: 0, salesCount: 0 });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  for (const sale of rows) {
+    const bucket = daily.get(localKey(sale.createdAt));
+    if (bucket) {
+      bucket.amount += money(sale.total);
+      bucket.salesCount += 1;
+    }
+  }
+
   return {
     branchScope,
     range: { from: start.toISOString(), to: end.toISOString() },
+    dailySales: [...daily.values()],
+    previousSalesTotal: money(prior._sum.total),
     salesCount: salesAgg._count._all,
     salesTotal: money(salesAgg._sum.total),
     paymentsCount: paymentsAgg._count._all,
@@ -842,7 +923,12 @@ async function buildDashboardSummary({ user, query }) {
     range: { from: start.toISOString(), to: end.toISOString() },
     sales: { count: sales._count._all, total: revenue },
     expenses: { approvedCount: expenses._count._all, approvedTotal: cost },
-    profitEstimate: revenue - cost,
+    // STORVEX_S04D5F_REPORT_CONFIDENTIALITY
+    ...(user?.isOwner === true ? {
+      profitEstimate: revenue - cost,
+      profitBasis: "REVENUE_MINUS_APPROVED_EXPENSES",
+      includesProductCosts: false,
+    } : {}),
     repairs: { byStatus: repairsByStatus },
     ownerChecks,
   };
@@ -1117,7 +1203,11 @@ async function buildDailyClose({
       approvedCount: expensesTodayAgg._count._all,
       approvedTotal: expensesToday,
     },
-    profitEstimateToday: revenueToday - expensesToday,
+    ...(user?.isOwner === true ? {
+      profitEstimateToday: revenueToday - expensesToday,
+      profitBasis: "REVENUE_MINUS_APPROVED_EXPENSES",
+      includesProductCosts: false,
+    } : {}),
     creditExposure: {
       outstandingCount: outstandingAgg._count._all,
       outstandingTotal: money(outstandingAgg._sum.balanceDue),
@@ -1146,21 +1236,50 @@ async function buildInsights({ user, query }) {
   const delta = {
     revenue: money(current.revenue) - money(previous.revenue),
     expenses: money(current.expensesApproved) - money(previous.expensesApproved),
-    profit: money(current.profitEstimate) - money(previous.profitEstimate),
+    ...(user?.isOwner === true ? {
+      profit: money(current.profitEstimate) -
+        money(previous.profitEstimate),
+    } : {}),
     salesCount: Number(current.salesCount || 0) - Number(previous.salesCount || 0),
   };
 
   const percent = {
     revenue: pctChange(current.revenue, previous.revenue),
     expenses: pctChange(current.expensesApproved, previous.expensesApproved),
-    profit: pctChange(current.profitEstimate, previous.profitEstimate),
+    ...(user?.isOwner === true ? {
+      profit: pctChange(
+        current.profitEstimate,
+        previous.profitEstimate
+      ),
+    } : {}),
   };
 
   return {
     branchScope,
     range: { from: start.toISOString(), to: end.toISOString() },
     previousRange: { from: prevStart.toISOString(), to: prevEnd.toISOString() },
-    comparison: { current, previous, delta, percent },
+    comparison: {
+      current: user?.isOwner === true
+        ? current
+        : Object.fromEntries(
+            Object.entries(current).filter(
+              ([key]) => key !== "profitEstimate"
+            )
+          ),
+      previous: user?.isOwner === true
+        ? previous
+        : Object.fromEntries(
+            Object.entries(previous).filter(
+              ([key]) => key !== "profitEstimate"
+            )
+          ),
+      delta,
+      percent,
+      ...(user?.isOwner === true ? {
+        profitBasis: "REVENUE_MINUS_APPROVED_EXPENSES",
+        includesProductCosts: false,
+      } : {}),
+    },
     reorderSuggestions: { threshold, items: reorderList },
     collections: { items: collectionsList },
   };
@@ -1299,6 +1418,14 @@ async function buildOwnerChecksReport({ user, query }) {
 }
 
 async function buildFinancialSummary({ user, query }) {
+  if (!user?.tenantId || user.isOwner !== true) {
+    const error = new Error(
+      "This financial report is available to the owner."
+    );
+    error.status = 403;
+    throw error;
+  }
+
   const branchScope = await resolveReportBranchScope({ user, query });
   const { start, end } = parseRange(query);
 
@@ -1315,11 +1442,21 @@ async function buildFinancialSummary({ user, query }) {
     }),
   ]);
 
-  const revenue = money(period.revenue);
+  const revenue = cogs.historical
+    ? Number(cogs.historical.netSales)
+    : money(period.revenue);
   const approvedExpenses = money(period.expensesApproved);
-  const costOfGoodsSold = money(cogs.costOfGoodsSold);
-  const grossProfit = revenue - costOfGoodsSold;
-  const profitEstimate = grossProfit - approvedExpenses;
+  const costOfGoodsSold = cogs.costOfGoodsSold === null
+    ? null
+    : money(cogs.costOfGoodsSold);
+  const grossProfit = costOfGoodsSold === null
+    ? null
+    : cogs.historical
+      ? Number(cogs.historical.grossProfit)
+      : revenue - costOfGoodsSold;
+  const profitEstimate = grossProfit === null
+    ? null
+    : grossProfit - approvedExpenses;
 
   return {
     branchScope,
@@ -1334,12 +1471,25 @@ async function buildFinancialSummary({ user, query }) {
       itemLinesCount: cogs.itemLinesCount,
       unitsSold: cogs.unitsSold,
       stockAdjustmentsCount: stockAdjustments._count._all,
+      ...(cogs.historical ? {
+        historicalAccounting: cogs.historical,
+      } : {
+        costBasis: "CURRENT_PURCHASE_PRICE_ESTIMATE",
+      }),
     },
     topSellers: Array.isArray(topSellers.topSellers) ? topSellers.topSellers : [],
   };
 }
 
 async function buildIncomeStatement({ user, query }) {
+  if (!user?.tenantId || user.isOwner !== true) {
+    const error = new Error(
+      "This financial report is available to the owner."
+    );
+    error.status = 403;
+    throw error;
+  }
+
   const branchScope = await resolveReportBranchScope({ user, query });
   const { start, end } = parseRange(query);
 
@@ -1348,15 +1498,25 @@ async function buildIncomeStatement({ user, query }) {
     computeCostOfGoodsSold(branchScope, start, end),
   ]);
 
-  const revenue = money(period.revenue);
+  const revenue = cogs.historical
+    ? Number(cogs.historical.netSales)
+    : money(period.revenue);
   const operatingExpenses = money(period.expensesApproved);
-  const costOfGoodsSold = money(cogs.costOfGoodsSold);
+  const costOfGoodsSold = cogs.costOfGoodsSold === null
+    ? null
+    : money(cogs.costOfGoodsSold);
 
-  const grossProfit = revenue - costOfGoodsSold;
-  const netIncomeEstimate = grossProfit - operatingExpenses;
+  const grossProfit = costOfGoodsSold === null
+    ? null
+    : cogs.historical
+      ? Number(cogs.historical.grossProfit)
+      : revenue - costOfGoodsSold;
+  const netIncomeEstimate = grossProfit === null
+    ? null
+    : grossProfit - operatingExpenses;
 
-  const grossMargin = revenue > 0 ? (grossProfit / revenue) * 100 : null;
-  const netMargin = revenue > 0 ? (netIncomeEstimate / revenue) * 100 : null;
+  const grossMargin = revenue > 0 && grossProfit !== null ? (grossProfit / revenue) * 100 : null;
+  const netMargin = revenue > 0 && netIncomeEstimate !== null ? (netIncomeEstimate / revenue) * 100 : null;
 
   return {
     branchScope,
@@ -1376,8 +1536,21 @@ async function buildIncomeStatement({ user, query }) {
       itemLinesCount: cogs.itemLinesCount,
       unitsSold: cogs.unitsSold,
 
+      ...(cogs.historical ? {
+        historicalAccounting: cogs.historical,
+      } : {}),
+
       dataQuality: {
-        costSource: "Product.costPrice",
+        ...(cogs.historical ? {
+          ...cogs.historical.dataQuality,
+          costSource: "SaleItem + SaleRefundItem",
+          historicalCostsVerified:
+            cogs.historical.dataQuality.complete,
+        } : {
+          costSource: "Product.costPrice",
+          costBasis: "CURRENT_PURCHASE_PRICE_ESTIMATE",
+          historicalCostsVerified: false,
+        }),
         salesSource: "Sale + SaleItem",
         expensesSource: "Approved Expense",
         excludesDraftSales: true,
@@ -1807,7 +1980,11 @@ async function buildBranchPerformance({ user, query }) {
         salesCount: period.salesCount,
         revenue: period.revenue,
         approvedExpenses: period.expensesApproved,
-        profitEstimate: period.profitEstimate,
+        ...(user?.isOwner === true ? {
+          profitEstimate: period.profitEstimate,
+          profitBasis: "REVENUE_MINUS_APPROVED_EXPENSES",
+          includesProductCosts: false,
+        } : {}),
       };
     })
   );

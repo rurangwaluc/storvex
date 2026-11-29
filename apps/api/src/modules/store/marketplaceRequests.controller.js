@@ -1,4 +1,6 @@
+const { reserveMarketplaceStockInTransaction } = require("./marketplaceStockReservation.service");
 const prisma = require("../../config/database");
+const {notifyCommittedRequest:mp07Notify} = require('./marketplaceStoreSettings.notifications');
 const {
   MarketplaceRequestStatus,
   Prisma,
@@ -568,6 +570,18 @@ function assertActiveReservations(
   }
 }
 
+async function bindTimelineActor(tx, req, tenantId, requestId) {
+  const actorId = cleanString(req.user?.userId) || cleanString(req.user?.id);
+  if (!actorId) throw createBusinessError("User context is required.", 401, "USER_CONTEXT_REQUIRED");
+  await tx.$queryRaw`SELECT set_config('storvex.mp03t_actor', ${JSON.stringify({tenantId, requestId, actorId})}, true)`;
+}
+
+async function withTimeline(client, request) {
+  if (!request) return request;
+  const timelineEvents = await client.$queryRaw`SELECT "id"::text AS "id", "status"::text AS "status", "occurredAt" FROM public."MarketplaceOrderTimelineEvent" WHERE "tenantId" = ${request.tenantId} AND "requestId" = ${request.id} ORDER BY "occurredAt" DESC, "id" DESC`;
+  return {...request, timelineEvents};
+}
+
 async function changeMarketplaceRequestStatus({
   req,
   tenantId,
@@ -579,6 +593,7 @@ async function changeMarketplaceRequestStatus({
 }) {
   return prisma.$transaction(
     async (tx) => {
+      await bindTimelineActor(tx, req, tenantId, requestId);
       const locked =
         await lockRequest(
           tx,
@@ -604,6 +619,8 @@ async function changeMarketplaceRequestStatus({
         allowedStatuses,
         actionLabel,
       );
+
+      require("../marketplace/marketplaceM6PurchaseBoundary").assertLegacyFulfilmentAllowed(current);
 
       if (
         typeof validateRequest ===
@@ -751,7 +768,7 @@ async function loadFullRequest(
   tenantId,
   requestId,
 ) {
-  return client.marketplaceRequest.findFirst({
+  const request = await client.marketplaceRequest.findFirst({
     where: {
       id: requestId,
       tenantId,
@@ -760,6 +777,7 @@ async function loadFullRequest(
       includeItems: true,
     }),
   });
+  return withTimeline(client, request);
 }
 
 async function listMarketplaceRequests(
@@ -787,6 +805,21 @@ async function listMarketplaceRequests(
         req.query?.status,
       );
 
+    // STORVEX_MP02_VISUAL_ACCEPTANCE_V3
+    const grouped = cleanString(req.query?.statusGroup);
+    const period = cleanString(req.query?.period);
+    if ((grouped && grouped !== "IN_PROGRESS") ||
+        (grouped && status) ||
+        (period && !["7", "30", "90"].includes(period))) {
+      return res.status(400).json({code:"INVALID_ORDER_FILTER",message:"Invalid order filter"});
+    }
+    const periodWhere = period ? {submittedAt:{gte:new Date(Date.now()-Number(period)*86400000)}} : {};
+    const groupWhere = grouped ? {status:{in:[
+      MarketplaceRequestStatus.CONFIRMED,
+      MarketplaceRequestStatus.PREPARING,
+      MarketplaceRequestStatus.READY_FOR_PICKUP,
+      MarketplaceRequestStatus.OUT_FOR_DELIVERY,
+    ]}} : {};
     const take =
       safeTake(req.query?.take);
 
@@ -795,6 +828,8 @@ async function listMarketplaceRequests(
 
     const where = {
       tenantId,
+      ...periodWhere,
+      ...groupWhere,
       ...(status
         ? { status }
         : {}),
@@ -856,6 +891,7 @@ async function listMarketplaceRequests(
           {
             createdAt: "desc",
           },
+          {id:"desc"},
         ],
         skip,
         take,
@@ -1035,6 +1071,7 @@ async function confirmMarketplaceRequest(
     const request =
       await prisma.$transaction(
         async (tx) => {
+      await bindTimelineActor(tx, req, tenantId, requestId);
           const locked =
             await lockRequest(
               tx,
@@ -1101,96 +1138,10 @@ async function confirmMarketplaceRequest(
             );
           }
 
-          const allAllocations = [];
-
-          for (
-            const item of current.items
-          ) {
-            const inventories =
-              await lockProductInventory(
-                tx,
-                tenantId,
-                item.productId,
-                fulfilmentBranch.id,
-              );
-
-            const allocation =
-              buildInventoryAllocations(
-                {
-                  inventories,
-                  requestedQuantity:
-                    item.quantity,
-                },
-              );
-
-            if (!allocation.complete) {
-              throw createBusinessError(
-                `${item.productTitleSnapshot} does not have enough available stock at ${fulfilmentBranch.name}.`,
-                409,
-                "MARKETPLACE_REQUEST_INSUFFICIENT_STOCK",
-                {
-                  productId:
-                    item.productId,
-                  productName:
-                    item.productTitleSnapshot,
-                  requested:
-                    item.quantity,
-                  available:
-                    allocation.available,
-                  missing:
-                    allocation.missing,
-                },
-              );
-            }
-
-            allocation.allocations.forEach(
-              (entry) => {
-                allAllocations.push({
-                  ...entry,
-                  requestItemId:
-                    item.id,
-                });
-              },
-            );
-          }
-
-          for (
-            const allocation of
-            allAllocations
-          ) {
-            await tx.branchInventory.update({
-              where: {
-                id:
-                  allocation.inventoryId,
-              },
-              data: {
-                qtyReserved: {
-                  increment:
-                    allocation.quantity,
-                },
-              },
-            });
-          }
-
-          await tx
-            .marketplaceRequestReservation
-            .createMany({
-              data:
-                allAllocations.map(
-                  (allocation) => ({
-                    tenantId,
-                    requestId,
-                    requestItemId:
-                      allocation.requestItemId,
-                    productId:
-                      allocation.productId,
-                    branchId:
-                      allocation.branchId,
-                    quantity:
-                      allocation.quantity,
-                  }),
-                ),
-            });
+          await reserveMarketplaceStockInTransaction({
+            tx, tenantId, requestId, current, fulfilmentBranch,
+            lockProductInventory, buildInventoryAllocations, createBusinessError, Prisma,
+          });
 
           const deliveryFee =
             resolveDeliveryFee(
@@ -1237,12 +1188,32 @@ async function confirmMarketplaceRequest(
 
     await invalidatePublicProductsCache();
 
+    await mp07Notify(tenantId,requestId,'CONFIRMED');
     return res.json({
       message:
         "Order confirmed and stock reserved.",
       request,
     });
   } catch (error) {
+    // Prisma P2010 can wrap PostgreSQL 40001 for raw SQL used by the
+    // branch-stock reservation. P2034 is Prisma's transaction conflict.
+    // The serializable transaction has rolled back; do not report a 500
+    // or automatically assume the reservation succeeded.
+    if (
+      error?.code === "P2034" ||
+      (error?.code === "P2010" && error?.meta?.code === "40001")
+    ) {
+      return sendError(
+        res,
+        createBusinessError(
+          "Stock availability changed while confirming this order. Please try again.",
+          409,
+          "MARKETPLACE_REQUEST_CONCURRENT_UPDATE",
+        ),
+        "Failed to confirm order",
+      );
+    }
+
     console.error(
       "confirmMarketplaceRequest error:",
       error,
@@ -1292,6 +1263,7 @@ async function startPreparingMarketplaceRequest(
           "moved to preparing",
       });
 
+    await mp07Notify(tenantId,requestId,'PREPARING');
     return res.json({
       message:
         "Order marked as preparing.",
@@ -1339,6 +1311,7 @@ async function markMarketplaceRequestReady(
         tenantId,
         requestId,
         allowedStatuses: [
+          MarketplaceRequestStatus.CONFIRMED,
           MarketplaceRequestStatus.PREPARING,
         ],
         nextStatus:
@@ -1359,6 +1332,7 @@ async function markMarketplaceRequestReady(
         },
       });
 
+    await mp07Notify(tenantId,requestId,'READY_FOR_PICKUP');
     return res.json({
       message:
         "Order is ready for pickup.",
@@ -1406,6 +1380,7 @@ async function markMarketplaceRequestOutForDelivery(
         tenantId,
         requestId,
         allowedStatuses: [
+          MarketplaceRequestStatus.CONFIRMED,
           MarketplaceRequestStatus.PREPARING,
         ],
         nextStatus:
@@ -1426,6 +1401,7 @@ async function markMarketplaceRequestOutForDelivery(
         },
       });
 
+    await mp07Notify(tenantId,requestId,'OUT_FOR_DELIVERY');
     return res.json({
       message:
         "Order is out for delivery.",
@@ -1470,6 +1446,7 @@ async function cancelMarketplaceRequest(
     const request =
       await prisma.$transaction(
         async (tx) => {
+      await bindTimelineActor(tx, req, tenantId, requestId);
           const locked =
             await lockRequest(
               tx,
@@ -1503,12 +1480,15 @@ async function cancelMarketplaceRequest(
             "cancelled",
           );
 
+          require("../marketplace/marketplaceM6PurchaseBoundary").assertLegacyFulfilmentAllowed(current);
+          if(process.env.MARKETPLACE_ORDER_RECOVERY_ENABLED==='true') await resolveFulfilmentBranch(tx,req,tenantId,current.fulfilmentBranchId);
           await releaseMarketplaceReservations({
             tx,
             tenantId,
             requestId,
           });
 
+          const cancelledAt=new Date();
           await tx
             .marketplaceRequest
             .update({
@@ -1518,11 +1498,14 @@ async function cancelMarketplaceRequest(
               data: {
                 status:
                   MarketplaceRequestStatus.CANCELLED,
-                cancelledAt:
-                  new Date(),
+                cancelledAt,
               },
             });
 
+          if(process.env.MARKETPLACE_ORDER_RECOVERY_ENABLED==='true'){
+            const actor=cleanString(req.user?.userId)||cleanString(req.user?.id);
+            await tx.$executeRaw`INSERT INTO public."MarketplaceOrderRecoveryEvent" ("id","tenantId","requestId","actorId","kind","cancelledAt") VALUES (${require('node:crypto').randomUUID()},${tenantId},${requestId},${actor},'SELLER_CANCELLED',${cancelledAt})`;
+          }
           return loadFullRequest(
             tx,
             tenantId,
@@ -1538,6 +1521,7 @@ async function cancelMarketplaceRequest(
 
     await invalidatePublicProductsCache();
 
+    await mp07Notify(tenantId,requestId,'CANCELLED');
     return res.json({
       message:
         "Order cancelled and reserved stock released.",
@@ -1557,6 +1541,96 @@ async function cancelMarketplaceRequest(
   }
 }
 
+
+// MP03 recovery: disabled until the additive migrations and runtime acceptance pass.
+async function reopenMarketplaceRequest(req,res) {
+  const tenantId=cleanString(req.user?.tenantId);
+  const requestId=cleanString(req.params?.requestId);
+  const actor=cleanString(req.user?.userId)||cleanString(req.user?.id);
+  const reason=typeof req.body?.reason==='string'?req.body.reason.trim():'';
+  if(process.env.MARKETPLACE_ORDER_RECOVERY_ENABLED!=='true')return res.status(503).json({message:'Order recovery is not available yet.'});
+  if(!tenantId||!actor||!requestId)return res.status(403).json({message:'Business and user context required.'});
+  if(reason.length<5||reason.length>500)return res.status(400).json({message:'Enter a reopening reason (5–500 characters).'});
+  try {
+    const request=await prisma.$transaction(async tx=>{
+      await bindTimelineActor(tx,req,tenantId,requestId);
+      assertRequestStatus(await lockRequest(tx,tenantId,requestId),['CANCELLED'],'reopened');
+      const current=await loadFullRequest(tx,tenantId,requestId);
+      const deny=(message)=>{throw createBusinessError(message,409,'MARKETPLACE_RECOVERY_DENIED');};
+      require('../marketplace/marketplaceM6PurchaseBoundary').assertLegacyFulfilmentAllowed(current);
+      if(!['CASH_ON_DELIVERY','MOMO_ON_DELIVERY','PAY_ON_PICKUP','SELLER_APPROVED_OTHER'].includes(current.paymentMethod)||current.saleId||current.completedAt||current.deliveryFailedAt||!current.cancelledAt)deny('This order requires a new order or financial review.');
+      let historicalOwnerAuthorization=false;
+      const provenance=await tx.$queryRaw`SELECT "id" FROM public."MarketplaceOrderRecoveryEvent" WHERE "tenantId"=${tenantId} AND "requestId"=${requestId} AND "kind"='SELLER_CANCELLED' AND "cancelledAt"=${current.cancelledAt}`;
+      // STORVEX_MP03_HISTORICAL_RECOVERY
+      if(provenance.length!==1){
+        if(provenance.length!==0)
+          deny('Conflicting cancellation records require review.');
+
+        const historical=await tx.$queryRaw`
+          SELECT e."id"
+          FROM public."MarketplaceOrderTimelineEvent" e
+          JOIN public."User" u
+            ON u.id = (to_jsonb(e)->>'actorId')
+           AND u."tenantId" = e."tenantId"
+          WHERE e."tenantId" = ${tenantId}
+            AND e."requestId" = ${requestId}
+            AND e.status::text = 'CANCELLED'
+            AND e."occurredAt" = ${current.cancelledAt}
+            AND u.role::text IN ('OWNER','MANAGER','SELLER')
+        `;
+
+        // STORVEX_MP03_OWNER_HISTORICAL_AUTHORIZATION
+        if(historical.length>1)
+          deny('Conflicting cancellation records require review.');
+
+        if(historical.length===0){
+          const owner=await tx.user.findFirst({
+            where:{
+              id:actor,
+              tenantId,
+              role:'OWNER',
+              isActive:true
+            },
+            select:{id:true}
+          });
+
+          if(!owner || req.user?.role!=='OWNER')
+            deny('Only the store owner can authorize recovery of an older cancelled order.');
+
+          if(req.body?.customerAgreementConfirmed!==true)
+            deny('Confirm that the customer agrees to resume this order.');
+
+          historicalOwnerAuthorization=true;
+        }
+      }
+      if(await tx.marketplacePaymentIntent.count({where:{requestId,tenantId}})||await tx.marketplaceLedgerEvent.count({where:{requestId,tenantId}}))deny('Financial records prevent reopening this order.');
+      if(await tx.marketplaceRequestReservation.count({where:{requestId,tenantId,OR:[{releasedAt:null},{completedAt:{not:null}}]}}))deny('Reservation history requires review.');
+      const branch=await resolveFulfilmentBranch(tx,req,tenantId,current.fulfilmentBranchId);
+      if(!current.items?.length)deny('The order has no products.');
+      const totals=new Map();
+      for(const item of current.items){if(!Number.isSafeInteger(item.quantity)||item.quantity<=0)deny('Invalid item quantity.');totals.set(item.productId,(totals.get(item.productId)||0)+item.quantity);}
+      for(const [productId,quantity] of [...totals].sort(([a],[b])=>a.localeCompare(b))){
+        if(!Number.isSafeInteger(quantity)||!(await tx.product.findFirst({where:{id:productId,tenantId,isActive:true},select:{id:true}})))deny('A product is no longer available.');
+        const inventories=await lockProductInventory(tx,tenantId,productId,branch.id);
+        if(!buildInventoryAllocations({inventories,requestedQuantity:quantity}).complete)deny('Not enough stock at the original fulfilment location.');
+      }
+      const recordedReason=historicalOwnerAuthorization
+        ? '[OWNER HISTORICAL RECOVERY / CUSTOMER AGREEMENT ATTESTED] '+reason
+        : reason;
+
+      if(recordedReason.length>500)
+        deny('Please shorten the reopening reason.');
+
+      const eventId=require('node:crypto').randomUUID();
+      await tx.$executeRaw`INSERT INTO public."MarketplaceOrderRecoveryEvent" ("id","tenantId","requestId","actorId","kind","reason","cancelledAt") VALUES (${eventId},${tenantId},${requestId},${actor},'REOPENED',${recordedReason},${current.cancelledAt})`;
+      await tx.marketplaceRequest.update({where:{id:requestId},data:{status:'REQUESTED',confirmedAt:null}});
+      // Keep original cancellation timestamp and activity history. No stock is reserved until reconfirmation.
+      await require('./marketplaceStoreSettings.notifications').enqueueReopening(tx,tenantId,requestId,eventId);
+      return loadFullRequest(tx,tenantId,requestId);
+    },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+    return res.json({message:'Order reopened. Confirm it to reserve stock.',request});
+  }catch(error){return sendError(res,error,'Failed to reopen order');}
+}
 async function completeMarketplacePickupRequest(
   req,
   res,
@@ -1592,6 +1666,7 @@ async function completeMarketplacePickupRequest(
 
     if (!result.alreadyCompleted) {
       await invalidatePublicProductsCache();
+      await mp07Notify(tenantId,requestId,'COMPLETED');
     }
 
     return res.json({
@@ -1649,6 +1724,7 @@ async function completeMarketplaceDeliveryRequest(
 
     if (!result.alreadyCompleted) {
       await invalidatePublicProductsCache();
+      await mp07Notify(tenantId,requestId,'COMPLETED');
     }
 
     return res.json({
@@ -1709,6 +1785,7 @@ async function failMarketplaceDeliveryRequest(
 
     if (!result.alreadyFailed) {
       await invalidatePublicProductsCache();
+      await mp07Notify(tenantId,requestId,'DELIVERY_FAILED');
     }
 
     return res.json({
@@ -1766,6 +1843,7 @@ async function rejectMarketplaceRequest(
     const request =
       await prisma.$transaction(
         async (tx) => {
+      await bindTimelineActor(tx, req, tenantId, requestId);
           const locked =
             await lockRequest(
               tx,
@@ -1827,6 +1905,7 @@ async function rejectMarketplaceRequest(
         },
       );
 
+    await mp07Notify(tenantId,requestId,'REJECTED');
     return res.json({
       message:
         "Request rejected.",
@@ -1855,6 +1934,7 @@ module.exports = {
   markMarketplaceRequestReady,
   markMarketplaceRequestOutForDelivery,
   cancelMarketplaceRequest,
+  reopenMarketplaceRequest,
   completeMarketplaceDeliveryRequest,
   completeMarketplacePickupRequest,
   failMarketplaceDeliveryRequest,
@@ -1867,5 +1947,8 @@ module.exports = {
     resolveFulfilmentBranch,
     assertRequestStatus,
     assertActiveReservations,
+    releaseMarketplaceReservations,
+    lockProductInventory,
+    createBusinessError,
   },
 };

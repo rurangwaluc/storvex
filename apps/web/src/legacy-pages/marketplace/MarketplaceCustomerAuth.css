@@ -2885,3 +2885,132 @@
 }
 
 /* STORVEX CUSTOMER ACCOUNT-20 END */
+
+
+/* STORVEX_MARKETPLACE_NEUTRAL_SKELETON_V2 */
+
+.storvex-marketplace,
+.svx-c02-shell {
+  --svx-loading-page: #ffffff;
+  --svx-loading-card: #ffffff;
+  --svx-loading-base: #eaeaea;
+  --svx-loading-highlight: #f5f5f5;
+  --svx-loading-border: #e5e5e5;
+}
+
+:root:is(.dark,[data-theme="dark"])
+:is(.storvex-marketplace,.svx-c02-shell) {
+  --svx-loading-page: #151515;
+  --svx-loading-card: #202020;
+  --svx-loading-base: #303030;
+  --svx-loading-highlight: #414141;
+  --svx-loading-border: #343434;
+}
+
+/* Account: initial session loading boundary. */
+
+.storvex-marketplace.svx-marketplace-auth-page
+.svx-marketplace-auth-main:has(.svx-marketplace-auth-skeleton),
+.storvex-marketplace
+.svx-marketplace-auth-content:has(.svx-marketplace-auth-skeleton) {
+  background: var(--svx-loading-page) !important;
+  background-image: none !important;
+}
+
+.storvex-marketplace .svx-marketplace-auth-skeleton {
+  background: transparent !important;
+}
+
+.storvex-marketplace :is(
+  .svx-marketplace-auth-skeleton-card,
+  .svx-marketplace-auth-skeleton-detail,
+  .svx-customer-order-card.is-skeleton,
+  .svx-stores-skeleton,
+  .svx-store-directory-skeleton,
+  .svx-featured-store.is-loading
+) {
+  background: var(--svx-loading-card) !important;
+  border-color: var(--svx-loading-border) !important;
+  background-image: none !important;
+}
+
+/* Neutral placeholders across customer-facing Marketplace. */
+
+.storvex-marketplace :is(
+  .svx-marketplace-skeleton-icon,
+  .svx-marketplace-skeleton-line,
+  .svx-marketplace-skeleton-button,
+  .svx-customer-order-skeleton,
+  .svx-customer-order-skeleton-details span,
+  .ba01-skeleton span,
+  .ba-saved-skeleton span,
+  .ba07-switch-skeleton,
+  .ba08-skeleton,
+  .svx-tracking-skeleton,
+  .svx-skeleton-shape,
+  .svx-stores-skeleton span,
+  .svx-store-directory-skeleton > span,
+  .svx-store-directory-skeleton i,
+  .svx-featured-store__skeleton-brand i,
+  .svx-featured-store__skeleton-brand b,
+  .svx-featured-store__skeleton-brand small,
+  .svx-featured-store__skeleton-products strong,
+  .svx-featured-store__skeleton-products i,
+  .svx-featured-store__skeleton-info i
+),
+.svx-c02-shell .c02-skeleton {
+  background: var(--svx-loading-base) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Replace inherited blue-tinted shimmer with neutral pulse. */
+
+.storvex-marketplace :is(
+  .svx-marketplace-skeleton-icon,
+  .svx-marketplace-skeleton-line,
+  .svx-marketplace-skeleton-button,
+  .svx-customer-order-skeleton,
+  .svx-customer-order-skeleton-details span
+)::after {
+  content: none !important;
+  animation: none !important;
+}
+
+.storvex-marketplace :is(
+  .svx-marketplace-skeleton-icon,
+  .svx-marketplace-skeleton-line,
+  .svx-marketplace-skeleton-button,
+  .svx-customer-order-skeleton,
+  .svx-customer-order-skeleton-details span,
+  .ba01-skeleton span,
+  .ba-saved-skeleton span
+) {
+  animation: svx-neutral-loading-pulse
+    1.5s ease-in-out infinite !important;
+}
+
+@keyframes svx-neutral-loading-pulse {
+  0%,100% {
+    background-color: var(--svx-loading-base);
+  }
+  50% {
+    background-color: var(--svx-loading-highlight);
+    opacity: .65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storvex-marketplace :is(
+    [class*="skeleton"],
+    [class*="skeleton"] span,
+    [class*="skeleton"] i,
+    [class*="skeleton"]::after
+  ),
+  .svx-c02-shell .c02-skeleton {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* END STORVEX_MARKETPLACE_NEUTRAL_SKELETON_V2 */

@@ -1762,12 +1762,40 @@ async function convertProformaToSale(req, res) {
 
       const productById = new Map(products.map((product) => [product.id, product]));
 
+      // STORVEX_S04D4B_COST_RECOVERY
+      const costing = (await import("../inventory/inventoryCostTransaction.cjs")).default;
+      const historicalCosts = [];
+      const costingBranchId = proforma.branchId || activeLocation.id;
+
       for (const item of proforma.items) {
         const product = productById.get(String(item.productId));
         if (!product) throw new Error("PRODUCT_NOT_FOUND");
 
         const quantity = Number(item.quantity || 0);
         if (quantity <= 0) throw new Error("INVALID_QUANTITY");
+
+        if (costing.COSTING_ACTIVE) {
+          if (costingBranchId !== activeLocation.id) {
+            throw new Error("PROFORMA_COST_BRANCH_MISMATCH");
+          }
+
+          const movement = await costing.applyMovement(tx, {
+            tenantId,
+            branchId: costingBranchId,
+            productId: product.id,
+          }, {
+            type: "SALE_ISSUE",
+            quantity,
+          });
+
+          historicalCosts.push({
+            unitCostSnapshot: movement.unitCostSnapshot,
+            costValueSnapshot: movement.costValueDelta.replace(/^-/, ""),
+            costEvidenceSource: movement.costEvidenceSource,
+          });
+        } else {
+          historicalCosts.push(null);
+        }
 
         const updated = await tx.product.updateMany({
           where: {
@@ -1847,11 +1875,12 @@ async function convertProformaToSale(req, res) {
       });
 
       await tx.saleItem.createMany({
-        data: proforma.items.map((item) => ({
+        data: proforma.items.map((item, index) => ({
           saleId: sale.id,
           productId: String(item.productId),
           quantity: Number(item.quantity || 1),
           price: Number(item.unitPrice || 0),
+          ...(historicalCosts[index] || {}),
         })),
       });
 

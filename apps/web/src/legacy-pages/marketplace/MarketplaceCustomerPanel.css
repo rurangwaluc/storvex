@@ -2098,7 +2098,7 @@
 
 :root:not([data-theme="dark"])
   .svx-marketplace-customer-panel {
-  --svx-panel-text: #172033;
+  --svx-panel-text: #232323;
   --svx-panel-muted: #536078;
   --svx-panel-subtle: #6c778b;
   --svx-panel-success: #087a55;
@@ -5998,7 +5998,7 @@
 .svx-cart-page-columns { grid-template-columns:minmax(0, 1.82fr) minmax(350px,1fr); gap:clamp(22px,2.7vw,44px); }
 .svx-cart-sellers { gap:22px; }
 .svx-cart-select-all { font-size:13px; margin-bottom:-3px; }
-.svx-cart-seller-card, .svx-cart-order-summary { background:var(--svx-cart-surface); border:1px solid var(--svx-cart-outline); border-radius:15px; box-shadow:0 1px 3px #0c1f3b0b; }
+.svx-cart-seller-card, .svx-cart-order-summary { background:var(--svx-cart-surface); border:1px solid var(--svx-cart-outline); border-radius:15px; box-shadow:0 1px 3px #2222220b; }
 .svx-cart-seller-head { padding:20px; background:var(--svx-cart-soft); }
 .svx-cart-seller-identity strong { font-size:19px; letter-spacing:-.025em; }
 .svx-cart-seller-identity small { font-size:13px; }

@@ -1,0 +1,11 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const crypto=require('node:crypto');
+const {issue,verify,TTL}=require('./marketplaceC02GuestPaymentCapability.cjs');
+const key=crypto.randomBytes(32),order={id:crypto.randomUUID(),tenantId:crypto.randomUUID(),marketplaceCustomerId:null},checkoutId=crypto.randomUUID(),now=1700000000000;
+const token=issue({order,checkoutId,key,now});const args={token,key,orderId:order.id,tenantId:order.tenantId,checkoutId,now};
+test('guest capability grants review only',()=>{const v=verify(args);assert.equal(v.providerCheckoutAuthorized,false);assert.equal(v.paymentVerified,false);assert.equal(v.payoutAuthorized,false);assert.match(v.nonceDigest,/^[a-f0-9]{64}$/);});
+test('cross-order, tenant and checkout denied',()=>{for(const k of ['orderId','tenantId','checkoutId'])assert.throws(()=>verify({...args,[k]:crypto.randomUUID()}),/GUEST_PAYMENT_DENIED/);});
+test('expired and future credentials denied',()=>{for(const t of [now+TTL,now-1])assert.throws(()=>verify({...args,now:t}),/GUEST_PAYMENT_DENIED/);});
+test('tracking credentials, tampering and wrong key denied',()=>{for(const t of ['tracking-token',token.replace(/^./,token[0]==='a'?'b':'a')])assert.throws(()=>verify({...args,token:t}),/GUEST_PAYMENT_DENIED/);assert.throws(()=>verify({...args,key:crypto.randomBytes(32)}),/GUEST_PAYMENT_DENIED/);});
+test('account order cannot issue guest credential',()=>assert.throws(()=>issue({order:{...order,marketplaceCustomerId:crypto.randomUUID()},checkoutId,key,now}),/GUEST_PAYMENT_DENIED/));
+test('missing or weak key denied',()=>{for(const k of [undefined,Buffer.alloc(10)])assert.throws(()=>verify({...args,key:k}),/GUEST_PAYMENT_DENIED/);});

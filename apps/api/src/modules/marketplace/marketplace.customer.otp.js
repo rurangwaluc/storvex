@@ -8,6 +8,7 @@ const { getClientIp } = require("../../lib/security/clientIp");
 const { buildBrandedOtpEmail, withInlineBrandLogo } = require("../notifications/storvexEmailDesign");
 const customerAuth = require("./marketplace.customer.auth");
 const core = require("./marketplace.customer.otp.core");
+const guestJourney = require("./marketplace.guestJourney");
 const TTL = 10 * 60 * 1000;
 const COOLDOWN = 60 * 1000;
 const WINDOW = 15 * 60 * 1000;
@@ -89,7 +90,9 @@ async function requestCode(req,res) {
         return res.status(503).json({message:"We could not send the verification code. Try again later.",code:"MARKETPLACE_CUSTOMER_OTP_DELIVERY_FAILED"});
       }
     }
-    return res.json({message:GENERIC,expiresInSeconds:600});
+    // Same response shape for eligible and ineligible accounts; receipt is challenge-bound.
+    const journeyReceipt=guestJourney.makeReceipt(req.body?.guestJourneys,id,config.pepper);
+    return res.json({message:GENERIC,expiresInSeconds:600,journeyReceipt});
   } catch(error) {
     if (reservation) try {await loginProtection.cancelled(reservation);} catch { /* do not mask error */ }
     return reject(res,error);
@@ -127,14 +130,28 @@ async function verify(req,res) {
       } else {
         const existing=await tx.marketplaceCustomer.findUnique({where:{email:fields.email}});
         if (!existing || existing.status!=="ACTIVE") return null;
-        customer=await tx.marketplaceCustomer.update({where:{id:existing.id},data:{emailVerifiedAt:existing.emailVerifiedAt||now,lastLoginAt:now}});
+        await tx.$queryRaw`SELECT 1::int AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(${"BA06_V1:"+existing.id},0))) x`;
+        const live=await tx.marketplaceCustomer.findUnique({where:{id:existing.id}});
+        if(!live||live.status!=="ACTIVE"||live.email!==fields.email)return null;
+        customer=await tx.marketplaceCustomer.update({where:{id:existing.id},data:{emailVerifiedAt:live.emailVerifiedAt||now,lastLoginAt:now}});
       }
-      return customer;
+      return {customer,challengeId:challenge.id};
     });
     if (!output) {await loginProtection.failed(reservation);reservation=null;return res.status(401).json(invalid);}
-    const session=await customerAuth.createCustomerSession(req,output);
+    const session=await customerAuth.createCustomerSession(req,output.customer);
     await loginProtection.succeeded(reservation);reservation=null;
-    return res.json({message:"Signed in.",token:session.token,expiresAt:session.expiresAt,customer:customerAuth.publicCustomer(output)});
+    // Attribution failure must not break a successful customer sign-in.
+    let guestAttribution="not-requested";
+    if (typeof req.body?.journeyReceipt === "string") {
+      try {
+        const count=await guestJourney.claimReceipt(prisma,req.body.journeyReceipt,output.challengeId,output.customer.id);
+        guestAttribution=count>0?"associated":"not-associated";
+      } catch (error) {
+        guestAttribution="unavailable";
+        console.warn("Marketplace guest attribution unavailable:",error?.code||error?.name||"unknown");
+      }
+    }
+    return res.json({message:"Signed in.",token:session.token,expiresAt:session.expiresAt,customer:customerAuth.publicCustomer(output.customer),guestAttribution});
   } catch(error) {
     if (reservation) try {await loginProtection.cancelled(reservation);} catch {}
     if (error?.code === "P2002") return res.status(409).json({message:"These details are already associated with another account.",code:"MARKETPLACE_CUSTOMER_CONFLICT"});

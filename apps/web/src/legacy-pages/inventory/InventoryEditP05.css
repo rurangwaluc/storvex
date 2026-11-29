@@ -1,0 +1,36 @@
+/* STORVEX_P05_EDIT_V2 — additive Edit Product alignment; neutral charcoal in dark mode. */
+.svx-product-page.svx-edit-page{--product-primary:#ff5961;--product-primary-strong:#ff5961;--product-card-soft:#f8f9fb;--product-text:#101828;--product-border:#e0e5ed;--product-muted:#66758c;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+:root[data-theme="dark"] .svx-product-page.svx-edit-page{--product-page:#171717;--product-card:#222223;--product-card-soft:#222223;--product-text:#f5f5f5;--product-border:#3a3a3b;--product-muted:#b0b0b0}
+.svx-edit-page .svx-edit-shell{max-width:1010px;margin:auto}
+.svx-edit-page .svx-edit-hero{margin-bottom:20px}
+.svx-edit-page .svx-edit-hero-copy h1{font-family:"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.045em;font-size:clamp(28px,3.5vw,40px);font-weight:800}
+.svx-edit-page .svx-edit-kicker{display:none}
+.svx-edit-page .svx-edit-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+.svx-edit-page .svx-edit-main{min-width:0}
+.svx-edit-page .svx-edit-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.svx-edit-page .svx-edit-card,.svx-edit-page .svx-edit-save-card{box-shadow:none;border:1px solid var(--product-border);border-radius:12px;background:var(--product-card)}
+.svx-edit-page .svx-edit-card{margin-bottom:12px}
+.svx-edit-page .svx-edit-section-icon{background:var(--product-card-soft);color:var(--product-text)}
+.svx-edit-page .svx-edit-input{border-color:var(--product-border);background:var(--product-card);color:var(--product-text);border-radius:8px}
+.svx-edit-page .svx-edit-input:focus-visible{border-color:#ff5961;outline:2px solid rgba(255,89,97,.12)}
+.svx-edit-page .svx-edit-choice.is-active{background:rgba(255,89,97,.07);border-color:#ff5961;color:var(--product-text)}
+.svx-edit-page .svx-edit-primary{background:#ff5961;color:white;border-color:#ff5961;box-shadow:none}
+.svx-edit-page .svx-edit-primary:hover{background:#ed4851}
+.svx-edit-page .svx-edit-save-card{display:flex;gap:10px;align-items:stretch;flex-direction:row-reverse}
+.svx-edit-page .svx-edit-save-card>*{flex:1;min-width:0}
+.svx-edit-page .svx-p05-tabs{margin:18px 0 16px}
+.svx-edit-page [hidden].svx-edit-layout,.svx-edit-page [hidden].svx-p05-online-placeholder{display:none!important}
+.svx-edit-page .svx-p05-online-placeholder{max-width:100%;width:100%}
+.svx-edit-page .svx-p05-edit-images-link{display:inline-flex;align-items:center;gap:5px;color:var(--product-text);text-decoration:none;font-size:12px;font-weight:700;margin-top:9px}
+.svx-edit-page .svx-p05-edit-image-actions{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:12px}
+.svx-edit-page .svx-p05-edit-image-actions p{font-size:12px;color:var(--product-muted);max-width:540px;line-height:1.5}
+.svx-edit-page .svx-p05-edit-image-actions button{flex-shrink:0}
+.svx-edit-page .svx-p05-edit-description{resize:vertical;min-height:88px}
+.svx-edit-page .svx-p05-online-placeholder .svx-product-input{background:var(--product-card);color:var(--product-text);border-color:var(--product-border)}
+.svx-edit-page .svx-edit-field:has(.svx-p05-category){min-width:0}
+.svx-edit-page .svx-p05-category{width:100%}
+.svx-edit-page .svx-edit-photo-action{display:none}
+.svx-edit-page .svx-edit-photo-help{display:none}
+.svx-edit-page .svx-edit-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root[data-theme="dark"] .svx-edit-page .svx-edit-hero-copy h1,:root[data-theme="dark"] .svx-edit-page .svx-edit-section-head h2{color:#fafafa}
+@media(max-width:680px){.svx-edit-page .svx-edit-save-card{flex-direction:column}.svx-edit-page .svx-p05-edit-image-actions{flex-direction:column;align-items:stretch}.svx-edit-page .svx-edit-summary{grid-template-columns:1fr}}

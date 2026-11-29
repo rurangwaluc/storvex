@@ -1,3 +1,4 @@
+import { getTenantDashboard } from "../../services/dashboardApi";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -238,7 +239,7 @@ function Icon({ type }) {
         </svg>
       );
 
- 
+
 
     case "employees":
       return (
@@ -338,13 +339,13 @@ const NAV_ITEMS = [
     section: "Stock",
     items: [
       {
-        to: "/app/inventory",
+        to: "/app/products",
         label: "Products",
         icon: "inventory",
         roles: ["OWNER", "MANAGER", "STOREKEEPER"],
       },
       {
-        to: "/app/inventory/reorder",
+        to: "/app/products?restock=1",
         label: "Restock",
         icon: "reorder",
         roles: ["OWNER", "MANAGER", "STOREKEEPER"],
@@ -658,10 +659,42 @@ export default function AppSidebar({
   onToggleCollapse,
 }) {
   const location = useLocation();
+
+  // STORVEX_SIDEBAR_05AO_R2
+  useEffect(() => {
+    if (location.pathname !== "/app" &&
+        location.pathname !== "/app/") return;
+
+    const resetNavigation = () => {
+      const sidebar = document.querySelector(".svx-sidebar");
+      if (!sidebar) return;
+
+      const nav = sidebar.querySelector("nav");
+      if (!nav) return;
+
+      nav.scrollTop = 0;
+
+      // Reset a scrollable navigation wrapper if present.
+      let parent = nav.parentElement;
+      while (parent && parent !== sidebar) {
+        if (parent.scrollHeight > parent.clientHeight + 1) {
+          parent.scrollTop = 0;
+        }
+        parent = parent.parentElement;
+      }
+    };
+
+    resetNavigation();
+    const frame = requestAnimationFrame(resetNavigation);
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname]);
+
   const [accountOpen, setAccountOpen] = useState(false);
   const [navSearch, setNavSearch] = useState("");
   const navigate = useNavigate();
   const [supportSummary, setSupportSummary] = useState(null);
+  // STORVEX_SIDEBAR_05AIC
+  const [sidebarSubscription, setSidebarSubscription] = useState(null);
   const supportBadgeCount = Number(supportSummary?.badgeCount || 0);
   const logoSrc = useThemeLogoSrc();
   useEffect(() => {
@@ -704,6 +737,41 @@ export default function AppSidebar({
 
   const roles = useMemo(() => getDecodedRoles(token), [token]);
   const primaryRole = roles[0] || null;
+
+  // Load subscription data only for the owner.
+  // The existing backend remains the source of truth.
+  useEffect(() => {
+    if (!roles.includes("OWNER")) {
+      setSidebarSubscription(null);
+      return;
+    }
+
+    let active=true;
+    getTenantDashboard({}, {})
+      .then((result) => {
+        if (!active) return;
+        const candidate =
+          result?.subscriptionSummary ??
+          result?.dashboard?.subscriptionSummary ??
+          result?.data?.subscriptionSummary ??
+          result?.data?.dashboard?.subscriptionSummary ??
+          result?.subscription ??
+          result?.dashboard?.subscription ??
+          result?.data?.subscription ??
+          result?.data?.dashboard?.subscription ??
+          null;
+        setSidebarSubscription(
+          candidate && typeof candidate === "object"
+            ? candidate : null
+        );
+      })
+      .catch(() => {
+        if (active) setSidebarSubscription(null);
+      });
+
+    return () => { active=false; };
+  }, [roles]);
+
   const filteredNav = useMemo(() => {
     return filterNavByRoles(NAV_ITEMS, roles);
   }, [roles]);
@@ -888,22 +956,7 @@ export default function AppSidebar({
 
 
         <nav ref={navigationRef} className="svx-sidebar-navigation relative min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:thin]">
-          {!effectiveCollapsed && (
-            <label className="svx-nav-search">
-              <span aria-hidden="true">⌕</span>
-              <input type="search" placeholder="Find a page..." aria-label="Find a navigation page"
-                ref={searchInputRef}
-                value={navSearch}
-                onChange={(event) => setNavSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && firstSearchItem) {
-                    event.preventDefault();
-                    handleNavigate(firstSearchItem.to);
-                    setNavSearch("");
-                  }
-                }} />
-            </label>
-          )}
+
           {navSearch.trim() && !visibleNav.length ? (
             <p className="svx-nav-no-results" role="status">No matching pages. Try another search.</p>
           ) : null}
@@ -929,11 +982,25 @@ export default function AppSidebar({
               </ul>
             </div>
           ))}
-        </nav>
+
+          <div className="svx-05ajb-support">
+            {bottomItems
+              .filter(item => item.to === "/app/support")
+              .map(item => (
+                <NavItemButton
+                  key={item.to}
+                  item={item}
+                  active={isItemActive(location.pathname,item.to)}
+                  collapsed={effectiveCollapsed}
+                  onClick={() => handleNavigate(item.to)}
+                />
+              ))}
+          </div>
+</nav>
 
         <div className="svx-sidebar-bottom relative border-t border-[var(--color-border)]/70 p-4">
           <div className="svx-sidebar-bottom-links">
-            {bottomItems.map((item) => {
+            {bottomItems.filter(item => item.to !== "/app/support").map((item) => {
               const active = isItemActive(location.pathname, item.to);
 
               return (
@@ -947,48 +1014,63 @@ export default function AppSidebar({
               );
             })}
           </div>
-          <div className="svx-account-dock">
-            {accountOpen && !effectiveCollapsed ? (
-              <div className="svx-account-dock-menu" role="group" aria-label="Business account">
-                <button type="button" onClick={() => { setAccountOpen(false); handleNavigate("/app/settings"); }}>
-                  <Icon type="settings" /> <span>Business settings</span>
-                </button>
-                <button type="button" onClick={() => { setAccountOpen(false); handleNavigate("/app/settings/security"); }}>
-                  <Icon type="settings" /> <span>Account &amp; security</span>
-                </button>
-                <button type="button" className="is-signout" onClick={() => { setAccountOpen(false); handleLogout(); }}>
-                  <Icon type="logout" /> <span>Sign out</span>
-                </button>
-              </div>
-            ) : null}
-            <button
-              type="button"
-              className="svx-account-dock-trigger"
-              aria-label={effectiveCollapsed ? "Business account and sign out" : "Business account menu"}
-              title={effectiveCollapsed ? "Business account" : undefined}
-              aria-expanded={accountOpen}
-              onClick={() => setAccountOpen(value => !value)}
-            >
-              <span className="svx-account-avatar" aria-hidden="true">
-                {businessLogo && !logoFailed ? (
-                  <img className="svx-business-logo" src={businessLogo} alt="" onError={() => setLogoFailed(true)} />
-                ) : dockBusinessName.slice(0, 1).toUpperCase()}
-              </span>
-              {!effectiveCollapsed && (
-                <span className="svx-account-dock-copy">
-                  <strong>{dockBusinessName}</strong>
-                  <small>{dockRole}</small>
+
+          {roles.includes("OWNER") && !effectiveCollapsed && (
+            <div className="svx-05aic-plan">
+              <div className="svx-05aic-plan-heading">
+                <span className="svx-05aic-plan-icon" aria-hidden="true">
+                  ♛
                 </span>
-              )}
-              {!effectiveCollapsed && <span className="svx-account-chevron" aria-hidden="true">⌄</span>}
-            </button>
-            {effectiveCollapsed && accountOpen && (
-              <div className="svx-account-dock-menu svx-account-dock-menu--compact" role="group" aria-label="Business account">
-                <button type="button" onClick={() => { setAccountOpen(false); handleNavigate("/app/settings"); }}>Settings</button>
-                <button type="button" className="is-signout" onClick={() => { setAccountOpen(false); handleLogout(); }}>Sign out</button>
+                <div>
+                  <span className="svx-05aic-overline">YOUR PLAN</span>
+                  <strong>
+                    {sidebarSubscription?.planKey
+                       ?.split("_")
+                       .map((word) =>
+                         word.charAt(0).toUpperCase() +
+                         word.slice(1).toLowerCase()
+                       )
+                       .join(" ") ||
+                     sidebarSubscription?.planName ||
+                     "Subscription"}
+                  </strong>
+                </div>
               </div>
-            )}
-          </div>
+
+              <div className="svx-05aic-plan-details">
+                {sidebarSubscription?.label ||
+                 sidebarSubscription?.status ? (
+                  <span>
+                    {sidebarSubscription.label ||
+                     sidebarSubscription.status}
+                  </span>
+                ) : null}
+
+                {Number.isFinite(
+                  Number(sidebarSubscription?.daysLeft)
+                ) && sidebarSubscription?.daysLeft != null ? (
+                  <span>
+                    {Number(sidebarSubscription.daysLeft)>0
+                      ? `${Number(sidebarSubscription.daysLeft)} days left`
+                      : "Review renewal"}
+                  </span>
+                ) : (
+                  <span>View plan details</span>
+                )}
+              </div>
+
+              <Link
+                to="/app/settings/billing"
+                onClick={onClose}
+                className="svx-05aic-plan-action"
+              >
+                Manage Subscription
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          )}
+
+
         </div>
       </aside>
     </>

@@ -83,6 +83,7 @@ function pageTitle(pathname) {
   const path = String(pathname || "");
 
   if (path === "/app") return "Dashboard";
+  if (path === "/app/marketplace" || path.startsWith("/app/marketplace/")) return "Marketplace";
   if (path.startsWith("/app/pos/drawer")) return "Cash drawer";
   if (path.startsWith("/app/pos/credit")) return "Customer credit";
   if (path.startsWith("/app/pos/sales")) return "Sales records";
@@ -93,7 +94,8 @@ function pageTitle(pathname) {
   if (/^\/app\/inventory\/[^/]+\/images/.test(path)) return "Product images";
   if (/^\/app\/inventory\/[^/]+\/edit/.test(path)) return "Edit product";
   if (/^\/app\/inventory\/[^/]+$/.test(path)) return "Product details";
-  if (path.startsWith("/app/inventory")) return "Stock overview";
+  if (path.startsWith("/app/products")) return "Products";
+  if (path.startsWith("/app/inventory")) return "Products";
   if (path.startsWith("/app/suppliers")) return "Suppliers";
   if (path.startsWith("/app/customers")) return "Customers";
   if (path.startsWith("/app/documents/warranties")) return "Warranties";
@@ -214,41 +216,60 @@ function ActionMenu({ open, onClose }) {
   );
 }
 
-function AccountMenu({ open, user, onClose, onLogout }) {
+// STORVEX_HEADER_05AN
+function AccountMenu({
+  open, user, businessName, onClose, onLogout
+}) {
   if (!open) return null;
 
-  const displayName = pickFirstNonEmpty(user.name, user.email, "Store owner");
-  const displayEmail = pickFirstNonEmpty(user.email, "Signed in");
+  const displayName = pickFirstNonEmpty(
+    user.name, user.email, "Account"
+  );
+  const displayRole = roleLabel(user.role);
 
   return (
-    <div className="svx-header-account-menu">
-      <div className="svx-header-account-head">
-        <div className="svx-header-account-avatar">{initials(displayName)}</div>
-
-        <div className="svx-header-account-copy">
-          <p>{displayName}</p>
-          <span>{roleLabel(user.role)}</span>
-          <small>{displayEmail}</small>
+    <div className="svx-header-account-menu svx-05an-menu"
+         role="group" aria-label="Account options">
+      <div className="svx-05an-identity">
+        <div className="svx-05an-user-avatar" aria-hidden="true">
+          {initials(displayName)}
+        </div>
+        <div className="svx-05an-user-copy">
+          <strong title={displayName}>{displayName}</strong>
+          <span>
+            {displayRole}
+            {businessName ? ` / ${businessName}` : ""}
+          </span>
         </div>
       </div>
 
-      <div className="svx-header-account-list">
-        <Link to="/app/settings/security" onClick={onClose} className="svx-header-account-item">
+      <div className="svx-05an-menu-section">
+        <Link to="/app/settings/security"
+          onClick={onClose}
+          className="svx-header-account-item">
           <SettingsIcon />
           <span>Account settings</span>
         </Link>
 
-        <Link to="/app/settings" onClick={onClose} className="svx-header-account-item">
+        <Link to="/app/settings"
+          onClick={onClose}
+          className="svx-header-account-item">
           <SettingsIcon />
           <span>Business settings</span>
         </Link>
 
-        <Link to="/app/settings/billing" onClick={onClose} className="svx-header-account-item">
+        <Link to="/app/settings/billing"
+          onClick={onClose}
+          className="svx-header-account-item">
           <BillingIcon />
-          <span>Billing</span>
+          <span>Billing &amp; subscription</span>
         </Link>
+      </div>
 
-        <button type="button" onClick={onLogout} className="svx-header-account-item is-danger">
+      <div className="svx-05an-signout-section">
+        <button type="button"
+          onClick={onLogout}
+          className="svx-header-account-item is-danger">
           <LogoutIcon />
           <span>Sign out</span>
         </button>
@@ -262,6 +283,7 @@ export default function AppHeader({
   onToggleTheme,
   onToggleMobileSidebar,
   onLogout,
+  businessName,
 }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -485,19 +507,32 @@ export default function AppHeader({
           </button>
 
           <div className="svx-header-account-wrap" ref={accountMenuRef}>
+
+
             <button
               type="button"
-              className="svx-header-profile"
+              className="svx-header-profile svx-05al-account-trigger"
               aria-label="Open profile menu"
+              aria-expanded={accountMenuOpen}
+              aria-haspopup="true"
               title={finalUserName}
               onClick={() => setAccountMenuOpen((prev) => !prev)}
             >
-              {initials(finalUserName)}
+              {/* STORVEX_HEADER_05AL */}
+              <span className="svx-05al-avatar" aria-hidden="true">
+                {initials(finalUserName)}
+              </span>
+              <span className="svx-05al-identity">
+                <strong>{businessName || finalUserName}</strong>
+                <small>{String(user?.role || "Account").toLowerCase()}</small>
+              </span>
+              <ChevronDownIcon />
             </button>
 
             <AccountMenu
               open={accountMenuOpen}
               user={user}
+              businessName={businessName}
               onClose={() => setAccountMenuOpen(false)}
               onLogout={handleLogout}
             />

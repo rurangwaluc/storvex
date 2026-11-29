@@ -6,7 +6,7 @@
 :root:not([data-theme="dark"]) {
   --svx-pcard-bg: #ffffff;
   --svx-pcard-media: #f4f7fa;
-  --svx-pcard-text: #132033;
+  --svx-pcard-text: #222222;
   --svx-pcard-muted: #68768a;
   --svx-pcard-soft: #8995a5;
   --svx-pcard-border: #b9d8f0;
@@ -473,7 +473,7 @@
   --svx-pcard-soft: #9297a0;
   --svx-pcard-border: #37383d;
   --svx-pcard-action-bg: #2d2e31;
-  --svx-pcard-action-border: #4a4d53;
+  --svx-pcard-action-border: #3a3a3a;
 }
 
 :root {
@@ -734,7 +734,7 @@ button.is-active {
   gap: 9px;
   align-items: end;
   min-width: 0;
-  margin-top: auto;
+  margin-top: 7px;
   padding-top: 15px;
   border-top: 1px solid var(--svx-pcard-border);
 }
@@ -1213,7 +1213,7 @@ button.is-active {
 }
 
 :root .svx-marketplace-product-card__checkout-row {
-  margin-top: auto;
+  margin-top: 7px;
   padding-top: 13px;
 }
 
@@ -1294,7 +1294,7 @@ button.is-active {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 9px;
-  margin-top: auto;
+  margin-top: 7px;
   padding-top: 16px;
   border-top: 1px solid var(--svx-pcard-border);
 }
@@ -1447,7 +1447,7 @@ button.is-active {
 :root .svx-commerce-product-card.svx-marketplace-product-card
 .svx-marketplace-product-card__content h3 {
   /* STORVEX WEB-01AS — consistent two-line title area */
-  min-height: 2.68em !important;
+  min-height: 0 !important;
   margin: 0 !important;
   /* STORVEX WEB-01AR — balanced product titles */
   font-size: 14px !important;
@@ -1623,3 +1623,316 @@ button.is-active {
     overflow-wrap: normal !important;
   }
 }
+
+
+/* STORVEX / COMPACT SHARED CARD ACTIONS */
+
+/* Wishlist, Compare and View:
+   one vertical group over the image. */
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__visual-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  z-index: 6;
+}
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__visual-actions
+.svx-marketplace-product-card__secondary-actions {
+  position: static !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  gap: 7px !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__visual-actions
+.svx-marketplace-product-card__secondary-actions > button {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__visual-actions
+.svx-marketplace-product-card__secondary-actions > button svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Reviews take space only when review data exists. */
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__rating {
+  min-height: 0 !important;
+  margin: 7px 0 0 !important;
+  padding: 0 !important;
+}
+
+/* Keep the three utility actions accessible on touch. */
+
+@media (max-width: 640px) {
+  :root .svx-commerce-product-card.svx-marketplace-product-card
+  .svx-marketplace-product-card__visual-actions {
+    gap: 6px !important;
+  }
+
+  :root .svx-commerce-product-card.svx-marketplace-product-card
+  .svx-marketplace-product-card__visual-actions
+  .svx-marketplace-product-card__secondary-actions {
+    gap: 6px !important;
+  }
+}
+
+/* STORVEX / COMPACT TITLE-TO-PRICE SPACING */
+
+/* Remove reserved space previously used by reviews. */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__content {
+  min-height: 0 !important;
+  flex-grow: 0 !important;
+  height: auto !important;
+}
+
+/* Keep product information close to the price. */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__content h3 {
+  margin-bottom: 0 !important;
+}
+
+/* Compact spacing above the purchase row. */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__checkout-row {
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+}
+
+/* Never reserve an empty review row. */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__meta-row:empty {
+  display: none !important;
+}
+
+/* STORVEX / REMOVE TITLE-PRICE SEPARATOR */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__checkout-row {
+  border-top: none !important;
+}
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__pricing {
+  border-top: none !important;
+}
+
+
+/* STORVEX / CARD COMPACT PRICE POLISH */
+
+/* Remove unnecessary vertical space. */
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__content {
+  min-height: 0 !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+  padding-bottom: 0 !important;
+}
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__content h3 {
+  margin-bottom: 0 !important;
+  line-height: 1.35;
+}
+
+/* Keep the price close to the title. */
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__checkout-row {
+  margin-top: 8px !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  gap: 8px;
+}
+
+/* Clear, prominent selling price. */
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__pricing {
+  min-width: 0;
+  border-top: 0 !important;
+}
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__price-line {
+  gap: 4px;
+}
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__price-line strong {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Original price remains secondary. */
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__price-line del {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  opacity: 0.55;
+  text-decoration-thickness: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Savings: small, readable and compact. */
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__pricing > small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Keep purchase controls proportionate. */
+
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__purchase-actions {
+  flex: 0 0 auto;
+  align-self: flex-end;
+}
+
+/* Small-screen refinement. */
+
+@media (max-width: 640px) {
+  :root .svx-commerce-product-card.svx-marketplace-product-card
+  .svx-marketplace-product-card__checkout-row {
+    margin-top: 7px !important;
+    gap: 6px;
+  }
+
+  :root .svx-commerce-product-card.svx-marketplace-product-card
+  .svx-marketplace-product-card__price-line strong {
+    font-size: 14px;
+  }
+}
+
+/* STORVEX / FINAL COMPACT CARD HEIGHT */
+
+/* Prevent cards from stretching vertically. */
+:root .svx-commerce-product-card.svx-marketplace-product-card {
+  height: fit-content !important;
+  min-height: 0 !important;
+  align-self: start !important;
+  justify-content: flex-start !important;
+}
+
+/* Product details should occupy only their content height. */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__content {
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  flex-grow: 0 !important;
+  flex-shrink: 0 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Remove extra spacing below product titles. */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__content h3 {
+  margin-bottom: 0 !important;
+}
+
+/* Price and Add to Cart immediately follow the title. */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__checkout-row {
+  margin-top: 7px !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  border-top: none !important;
+}
+
+/* Prevent the purchase area from adding empty height. */
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__pricing,
+:root .svx-commerce-product-card.svx-marketplace-product-card
+.svx-marketplace-product-card__purchase-actions {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  min-height: 0 !important;
+}
+
+/* Maintain compact padding at the bottom of cards. */
+:root .svx-commerce-product-card.svx-marketplace-product-card {
+  padding-bottom: 8px !important;
+}
+
+/* Responsive refinement. */
+@media (max-width: 640px) {
+  :root .svx-commerce-product-card.svx-marketplace-product-card
+  .svx-marketplace-product-card__checkout-row {
+    margin-top: 6px !important;
+  }
+}
+/* STORVEX REVIEWS-14 / approved product-title rating only */
+.svx-product-detail-page .svx-product-title-rating {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 11px;
+  padding: 3px 0;
+  width: fit-content;
+  color: inherit;
+  text-decoration: none;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.svx-product-detail-page .svx-product-title-rating__stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #f0a328;
+}
+.svx-product-detail-page .svx-product-title-rating strong { font-weight: 750; }
+.svx-product-detail-page .svx-product-title-rating > span:last-child { opacity: .72; }
+.svx-product-detail-page .svx-product-title-rating:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.svx-product-detail-page .svx-product-title-rating:focus-visible { outline: 2px solid #ff5c62; outline-offset: 4px; border-radius: 3px; }

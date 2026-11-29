@@ -1,0 +1,13 @@
+"use strict";
+const test=require('node:test');
+const a=require('node:assert/strict');
+const {SQL,loadCommittedSellerSplitEvidence}=require('./marketplaceM3CommittedSellerEvidence');
+const custody={attemptId:'attempt_123456789abc',reference:'reference_123456789abc',tenantId:'tenant_1',amount:'125000',commissionPolicyId:'policy_1',commissionRateBps:300};
+const restrictedDb={roleVerified:true,canPostFinancials:false,canTransfer:false};
+const make=fn=>loadCommittedSellerSplitEvidence({custody,restrictedDb,runRestricted:fn});
+test('only exact restricted attempt-bound SQL and two params',async()=>{let call;await a.rejects(make(async(_r,q)=>{call=q;return []}),/AUTHORITY_UNAVAILABLE/);a.equal(call.sql,SQL);a.deepEqual(call.params,[custody.attemptId,custody.reference]);});
+test('current review-only authority is rejected',async()=>{await a.rejects(make(async()=>[{evidence:{source:'RESTRICTED_POSTGRES_TENANT_OWNERSHIP',reviewOnly:true,checkoutAuthorized:false}}]),/AUTHORITY_UNAVAILABLE/);});
+test('missing function denies fail closed',async()=>{await a.rejects(make(async()=>{throw Error('function does not exist');}),/AUTHORITY_UNAVAILABLE/);});
+test('fake claimed verified authority without policy evidence rejected',async()=>{await a.rejects(make(async()=>[{evidence:{source:'RESTRICTED_POSTGRES_VERIFIED_SELLER_AUTHORITY',committed:true,reviewOnly:false,providerEvidenceVerified:true,feePolicyApproved:true,attemptId:custody.attemptId,reference:custody.reference}}]),/AUTHORITY_UNAVAILABLE/);});
+test('wrong restricted role rejected without query',async()=>{let count=0;await a.rejects(loadCommittedSellerSplitEvidence({custody,restrictedDb:{roleVerified:true,canPostFinancials:true,canTransfer:false},runRestricted:async()=>{count++}}),/AUTHORITY_UNAVAILABLE/);a.equal(count,0);});
+test('runtime keeps default review-only block and explicit opt-in',()=>{const fs=require('node:fs');const src=fs.readFileSync(require.resolve('./marketplaceBuyerCheckoutRuntime'),'utf8');a.match(src,/STORVEX_M3_COMMITTED_SELLER_AUTHORITY_ENABLED==='true'/);a.match(src,/if \(!\(env\.STORVEX_M3_COMMITTED_SELLER_AUTHORITY_ENABLED/);a.match(src,/MARKETPLACE_TEST_SELLER_SETTLEMENT_PENDING/);a.match(src,/loadCommittedSellerSplitEvidence/);});

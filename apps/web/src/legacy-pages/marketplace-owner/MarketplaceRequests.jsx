@@ -1,590 +1,528 @@
-import {
-  useInfiniteQuery,
-} from "@tanstack/react-query";
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+/* STORVEX_MP02R_RESPONSIVE_APPROVED */
+/* STORVEX_MP02_VISUAL_ACCEPTANCE_V3 */
+/* STORVEX_MP02_FINAL_ORDERS */
+
+import { useQuery } from "@tanstack/react-query";
+import { useEffect,useState } from "react";
 import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
+
+import {
+  ShoppingBag,Clock,CheckCircle2,ClipboardList,
+  Search,ChevronLeft,ChevronRight,
+  Package,Truck,Store,SlidersHorizontal,CalendarDays,MoreHorizontal,Copy,UserRound
+} from "lucide-react";
 
 import marketplaceQueryKeys from "../../lib/marketplaceQueryKeys";
+
 import {
-  listOwnerMarketplaceRequests,
+  listOwnerMarketplaceRequests
 } from "../../services/marketplaceOwnerApi";
+
+import PremiumFilterSelect from "../inventory/PremiumFilterSelect";
 import MarketplaceOwnerHeader from "./MarketplaceOwnerHeader";
 import "./MarketplaceOwner.css";
 
-const STATUS_FILTERS = [
-  {
-    value: "ALL",
-    label: "All",
-  },
-  {
-    value: "REQUESTED",
-    label: "New",
-  },
-  {
-    value: "CONFIRMED",
-    label: "Confirmed",
-  },
-  {
-    value: "PREPARING",
-    label: "Preparing",
-  },
-  {
-    value: "READY_FOR_PICKUP",
-    label: "Ready",
-  },
-  {
-    value: "OUT_FOR_DELIVERY",
-    label: "Delivery",
-  },
-  {
-    value: "DELIVERY_FAILED",
-    label: "Delivery failed",
-  },
-  {
-    value: "COMPLETED",
-    label: "Completed",
-  },
-  {
-    value: "REJECTED",
-    label: "Rejected",
-  },
-  {
-    value: "CANCELLED",
-    label: "Cancelled",
-  },
+const STATUS_OPTIONS=[
+  {value:"ALL",label:"All statuses"},
+  {value:"IN_PROGRESS",label:"In progress"},
+  {value:"REQUESTED",label:"New"},
+  {value:"CONFIRMED",label:"Confirmed"},
+  {value:"PREPARING",label:"Preparing"},
+  {value:"READY_FOR_PICKUP",label:"Ready for pickup"},
+  {value:"OUT_FOR_DELIVERY",label:"Out for delivery"},
+  {value:"DELIVERY_FAILED",label:"Delivery failed"},
+  {value:"COMPLETED",label:"Completed"},
+  {value:"REJECTED",label:"Rejected"},
+  {value:"CANCELLED",label:"Cancelled"}
 ];
 
-const DESKTOP_PAGE_SIZE = 4;
-const MOBILE_PAGE_SIZE = 3;
+const QUICK_FILTERS=[
+  {value:"ALL",label:"All orders"},
+  {value:"REQUESTED",label:"New"},
+  {value:"IN_PROGRESS",label:"In progress"},
+  {value:"COMPLETED",label:"Completed"},
+  {value:"CANCELLED",label:"Cancelled"}
+];
 
-function requestPageSize() {
-  if (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(max-width: 720px)")?.matches
-  ) {
-    return MOBILE_PAGE_SIZE;
+const METRICS=[
+  {key:"newRequests",label:"New orders",icon:ShoppingBag,kind:"new"},
+  {key:"activeRequests",label:"In progress",icon:Clock,kind:"progress"},
+  {key:"completedRequests",label:"Completed",icon:CheckCircle2,kind:"completed"},
+  {key:"totalRequests",label:"Total orders",icon:ClipboardList,kind:"total"}
+];
+
+function usePageSize(){
+  const [size,setSize]=useState(10);
+  useEffect(()=>{
+    const workspace=document.querySelector(".svx-mp02-orders .svx-market-owner-shell");
+    if(!workspace) return;
+    const update=()=>setSize(workspace.getBoundingClientRect().width<=880?5:10);
+    update();
+    const observer=new ResizeObserver(update);
+    observer.observe(workspace);
+    return ()=>observer.disconnect();
+  },[]);
+  return size;
+}
+
+function money(value,currency){
+  const number=Number(value);
+
+  if(value==null || !Number.isFinite(number)) return "—";
+
+  return `${currency||"RWF"} ${number.toLocaleString("en-US",{
+    maximumFractionDigits:2
+  })}`;
+}
+
+function OrderDate({value,timezone}){
+  if(!value) return <span>—</span>;
+
+  const date=new Date(value);
+
+  if(Number.isNaN(date.getTime())) return <span>—</span>;
+
+  let zone=timezone||"Africa/Kigali";
+
+  try{
+    new Intl.DateTimeFormat("en-GB",{timeZone:zone});
+  }catch{
+    zone="UTC";
   }
 
-  return DESKTOP_PAGE_SIZE;
-}
+  const day=new Intl.DateTimeFormat("en-GB",{
+    day:"2-digit",month:"short",year:"numeric",timeZone:zone
+  }).format(date);
 
-function cleanString(value) {
-  return String(value || "").trim();
-}
-
-function formatMoney(
-  value,
-  currency = "RWF",
-) {
-  const number = Number(value || 0);
-
-  return `${currency} ${Math.round(
-    Number.isFinite(number) ? number : 0,
-  ).toLocaleString("en-US")}`;
-}
-
-function formatDateTime(value) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-
-  return date.toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function statusLabel(value) {
-  const labels = {
-    REQUESTED: "New order request",
-    CONFIRMED: "Confirmed",
-    REJECTED: "Rejected",
-    CANCELLED: "Cancelled",
-    PREPARING: "Preparing",
-    READY_FOR_PICKUP: "Ready for pickup",
-    OUT_FOR_DELIVERY: "Out for delivery",
-    DELIVERY_FAILED: "Delivery not completed",
-    COMPLETED: "Completed",
-  };
+  const time=new Intl.DateTimeFormat("en-GB",{
+    hour:"2-digit",minute:"2-digit",hour12:false,timeZone:zone
+  }).format(date);
 
   return (
-    labels[cleanString(value).toUpperCase()] ||
-    "Unknown"
+    <time dateTime={date.toISOString()} title={zone}>
+      <CalendarDays className="svx-mp02r-date-icon" size={15} aria-hidden="true"/>
+      <strong>{day}</strong>
+      <span>{time}</span>
+    </time>
   );
 }
 
-function fulfilmentLabel(value) {
-  return cleanString(value).toUpperCase() ===
-    "DELIVERY"
-    ? "Delivery"
-    : "Pickup";
-}
+function ItemPhoto({item}){
+  const url=item?.productImageSnapshot;
+  const [failed,setFailed]=useState("");
 
-function RequestSkeleton() {
   return (
-    <div className="svx-market-owner-list">
-      {Array.from({
-        length:
-          typeof window !== "undefined" &&
-          window.matchMedia?.("(max-width: 720px)")?.matches
-            ? MOBILE_PAGE_SIZE
-            : DESKTOP_PAGE_SIZE,
-      }).map(
-        (_, index) => (
-          <div
-            key={index}
-            className="svx-market-owner-row is-loading"
-          >
-            <div className="svx-market-owner-skeleton is-wide" />
-            <div className="svx-market-owner-skeleton" />
-            <div className="svx-market-owner-skeleton" />
-            <div className="svx-market-owner-skeleton is-short" />
-          </div>
-        ),
+    <div className="svx-mp02-item-photo">
+      {url && url!==failed?(
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          onError={()=>setFailed(url)}
+        />
+      ):(
+        <Package size={20} strokeWidth={1.6}/>
       )}
     </div>
   );
 }
 
-function EmptyState({ query, status }) {
-  const filtering =
-    cleanString(query) ||
-    status !== "ALL";
+function Status({value}){
+  const label=STATUS_OPTIONS.find(
+    option=>option.value===value
+  )?.label||"Unknown";
 
   return (
-    <section className="svx-market-owner-empty">
-      <div aria-hidden="true">01</div>
-
-      <h2>
-        {filtering
-          ? "No matching requests"
-          : "No customer orders yet"}
-      </h2>
-
-      <p>
-        {filtering
-          ? "Change the search or status filter to see other requests."
-          : "New order requests will appear here as soon as customers submit them."}
-      </p>
-    </section>
+    <span className={
+      "svx-market-owner-status is-"+String(value||"").toLowerCase()
+    }>
+      {label}
+    </span>
   );
 }
 
-export default function MarketplaceRequests() {
-  const navigate = useNavigate();
-
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] =
-    useState("");
-  const [status, setStatus] =
-    useState("ALL");
-
-  const pageSize = useMemo(
-    () => requestPageSize(),
-    [],
+function Skeleton({count}){
+  return (
+    <div aria-busy="true" aria-label="Loading orders">
+      {Array.from({length:count},(_,index)=>(
+        <div key={index} className="svx-mp02-order-skeleton">
+          {Array.from({length:8},(_,column)=>(
+            <div key={column}>
+              <i/>
+              <i/>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   );
+}
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedQuery(
-        cleanString(query),
-      );
-    }, 250);
+export default function MarketplaceRequests(){
+  const navigate=useNavigate();
+  const responsiveSize=usePageSize();
 
-    return () =>
-      window.clearTimeout(timer);
-  }, [query]);
+  const [search,setSearch]=useState("");
+  const [term,setTerm]=useState("");
+  const [status,setStatus]=useState("ALL");
+  const [page,setPage]=useState(1);
+  const [period,setPeriod]=useState("ALL");
+  const [desktopSize,setDesktopSize]=useState(10);
+  const [copyNotice,setCopyNotice]=useState("");
+  const [filters,setFilters]=useState(false);
+  const size=responsiveSize===5?5:desktopSize;
 
-  const requestParams = useMemo(
-    () => ({
-      q:
-        debouncedQuery || undefined,
-      status:
-        status === "ALL"
-          ? undefined
-          : status,
-      take: pageSize,
-    }),
-    [
-      debouncedQuery,
-      pageSize,
-      status,
-    ],
-  );
+  useEffect(()=>{
+    const timer=setTimeout(()=>{
+      setTerm(search.trim());
+      setPage(1);
+    },250);
 
-  const requestsQuery = useInfiniteQuery({
-    queryKey:
-      marketplaceQueryKeys.ownerRequestList(
-        requestParams,
-      ),
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      listOwnerMarketplaceRequests({
-        ...requestParams,
-        skip: Number(pageParam || 0),
-      }),
-    getNextPageParam: (lastPage) =>
-      lastPage?.page?.hasMore
-        ? Number(
-            lastPage.page.nextSkip || 0,
-          )
-        : undefined,
-    staleTime: 30_000,
-    gcTime: 10 * 60_000,
-    retry: 1,
-    refetchOnWindowFocus: false,
+    return ()=>clearTimeout(timer);
+  },[search]);
+
+  useEffect(()=>{
+    setPage(1);
+  },[size]);
+
+  useEffect(()=>{
+    function closeMenus(event){
+      document.querySelectorAll(".svx-mp02-context[open]").forEach(menu=>{
+        if(event.type==="keydown"?event.key==="Escape":!menu.contains(event.target)) menu.open=false;
+      });
+    }
+    document.addEventListener("pointerdown",closeMenus);
+    document.addEventListener("keydown",closeMenus);
+    return ()=>{document.removeEventListener("pointerdown",closeMenus);document.removeEventListener("keydown",closeMenus);};
+  },[]);
+
+  function changeStatus(value){
+    setStatus(value);
+    setPage(1);
+  }
+
+  const params={
+    q:term||undefined,
+    status:status==="ALL"||status==="IN_PROGRESS"?undefined:status,
+    statusGroup:status==="IN_PROGRESS"?status:undefined,
+    period:period==="ALL"?undefined:period,
+    take:size,
+    skip:(page-1)*size
+  };
+
+  const result=useQuery({
+    queryKey:marketplaceQueryKeys.ownerRequestList(params),
+    queryFn:()=>listOwnerMarketplaceRequests(params),
+    staleTime:0,
+    retry:1,
+    refetchOnWindowFocus:false
   });
 
-  useEffect(() => {
-    if (!requestsQuery.isError) {
-      return;
-    }
+  // Keep the overview independent of the active list filter.
+  const overview=useQuery({
+    queryKey:marketplaceQueryKeys.ownerRequestList({take:1,skip:0}),
+    queryFn:()=>listOwnerMarketplaceRequests({take:1,skip:0}),
+    staleTime:0,
+    retry:1
+  });
 
-    console.error(requestsQuery.error);
+  const rows=result.data?.requests||[];
+  const total=Number(result.data?.page?.total||0);
+  const pages=Math.max(1,Math.ceil(total/size));
+  const summary=overview.data?.summary;
+  const loading=result.isPending||search.trim()!==term;
 
-    toast.error(
-      requestsQuery.error?.message ||
-        "Failed to load customer orders",
-    );
-  }, [
-    requestsQuery.error,
-    requestsQuery.isError,
-  ]);
+  useEffect(()=>{
+    if(result.data && page>pages) setPage(pages);
+  },[result.data,page,pages]);
 
-  const pages =
-    requestsQuery.data?.pages || [];
+  const first=total?(page-1)*size+1:0;
+  const last=total?Math.min((page-1)*size+rows.length,total):0;
 
-  const requests = useMemo(
-    () =>
-      pages.flatMap((result) =>
-        Array.isArray(result?.requests)
-          ? result.requests
-          : [],
-      ),
-    [pages],
-  );
-
-  const latestResult =
-    pages[pages.length - 1] || null;
-
-  const summary =
-    latestResult?.summary || {
-      newRequests: 0,
-      activeRequests: 0,
-      completedRequests: 0,
-      totalRequests: 0,
-    };
-
-  const page =
-    latestResult?.page || null;
-
-  const loading =
-    requestsQuery.isPending;
-
-  const loadingMore =
-    requestsQuery.isFetchingNextPage;
-
-  const shownLabel = useMemo(() => {
-    const count = requests.length;
-
-    return `${count} request${
-      count === 1 ? "" : "s"
-    } shown`;
-  }, [requests.length]);
+  const numberedPages=Array.from(
+    new Set([1,page-1,page,page+1,pages])
+  ).filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b);
 
   return (
-    <div className="svx-market-owner-page">
+    <div className="svx-market-owner-page svx-mp02-orders">
       <div className="svx-market-owner-shell">
-        <MarketplaceOwnerHeader />
+        <MarketplaceOwnerHeader/>
 
-        <section
-          className="svx-market-owner-summary"
-          aria-label="Customer order summary"
-        >
-          <article>
-            <span>New order requests</span>
-            <strong>
-              {summary.newRequests || 0}
-            </strong>
-            <p>Waiting for your review</p>
-          </article>
+        <div className="svx-mp02-section-heading">
+          <h2>Orders overview</h2>
+        </div>
 
-          <article>
-            <span>In progress</span>
-            <strong>
-              {summary.activeRequests || 0}
-            </strong>
-            <p>Confirmed or being prepared</p>
-          </article>
+        <section className="svx-market-owner-summary"
+          aria-label="Orders overview">
 
-          <article>
-            <span>Completed</span>
-            <strong>
-              {summary.completedRequests || 0}
-            </strong>
-            <p>Finished customer orders</p>
-          </article>
+          {METRICS.map(({key,label,icon:Icon,kind})=>(
+            <article
+              key={key}
+              className={"svx-mp02-metric is-"+kind}
+            >
+              <div className="svx-mp02-metric-icon">
+                <Icon size={23} strokeWidth={1.8}/>
+              </div>
 
-          <article>
-            <span>Total requests</span>
-            <strong>
-              {summary.totalRequests || 0}
-            </strong>
-            <p>Matching the current view</p>
-          </article>
+              <span>{label}</span>
+
+              <strong>
+                {overview.isPending?(
+                  <i className="svx-mp02-metric-skeleton"/>
+                ):overview.isError?"—":summary?.[key]??"—"}
+              </strong>
+            </article>
+          ))}
         </section>
 
         <section className="svx-market-owner-toolbar">
-          <div className="svx-market-owner-search">
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle
-                cx="11"
-                cy="11"
-                r="7"
-              />
-              <path d="m20 20-3.7-3.7" />
-            </svg>
 
-            <input
-              value={query}
-              onChange={(event) =>
-                setQuery(event.target.value)
-              }
-              placeholder="Search request, customer or product"
-              aria-label="Search customer orders"
-            />
+          <div className="svx-mp02-toolbar-row">
+
+            <div className="svx-market-owner-search">
+              <Search size={18}/>
+              <input
+                value={search}
+                onChange={e=>setSearch(e.target.value)}
+                placeholder="Search orders, customers or products..."
+                aria-label="Search orders"
+              />
+            </div>
+
+            <div className="svx-mp02-period">
+              <PremiumFilterSelect label="Date range" value={period}
+                options={[{value:"ALL",label:"All time"},{value:"7",label:"Last 7 days"},{value:"30",label:"Last 30 days"},{value:"90",label:"Last 90 days"}]}
+                onChange={value=>{setPeriod(value);setPage(1);}}/>
+            </div>
+            <button
+              type="button"
+              className="svx-mp02-filter-toggle"
+              aria-expanded={filters}
+              onClick={()=>setFilters(value=>!value)}
+            >
+              <SlidersHorizontal size={16}/>
+              Filters
+            </button>
           </div>
 
-          <label className="svx-market-owner-mobile-filter">
-            <span>Status</span>
+          {filters&&(
+            <div className="svx-mp02-filter-panel">
+              <PremiumFilterSelect
+                label="Order status"
+                value={status}
+                options={STATUS_OPTIONS}
+                onChange={changeStatus}
+              />
 
-            <select
-              value={status}
-              onChange={(event) =>
-                setStatus(event.target.value)
-              }
-            >
-              {STATUS_FILTERS.map(
-                (filter) => (
-                  <option
-                    key={filter.value}
-                    value={filter.value}
-                  >
-                    {filter.label}
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
+              <button type="button"
+                onClick={()=>{
+                  changeStatus("ALL");
+                  setSearch("");
+                  setTerm("");
+                  setPeriod("ALL");
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
 
-          <div
-            className="svx-market-owner-filters"
-            aria-label="Order status filters"
-          >
-            {STATUS_FILTERS.map(
-              (filter) => (
-                <button
-                  key={filter.value}
-                  type="button"
-                  className={
-                    status === filter.value
-                      ? "is-active"
-                      : ""
-                  }
-                  onClick={() =>
-                    setStatus(filter.value)
-                  }
-                >
-                  {filter.label}
-                </button>
-              ),
+          <div className="svx-mp02-quick-filters">
+            {QUICK_FILTERS.map(filter=>(
+              <button
+                key={filter.value}
+                type="button"
+                aria-pressed={status===filter.value}
+                className={status===filter.value?"is-active":""}
+                onClick={()=>changeStatus(filter.value)}
+              >
+                {filter.label}
+              </button>
+            ))}
+
+            {!QUICK_FILTERS.some(x=>x.value===status)&&(
+              <button
+                type="button"
+                className="is-active"
+                onClick={()=>changeStatus("ALL")}
+              >
+                {STATUS_OPTIONS.find(x=>x.value===status)?.label} ×
+              </button>
             )}
           </div>
         </section>
 
-        <section className="svx-market-owner-register">
-          <header>
-            <div>
-              <span>Customer orders</span>
-              <h2>Request register</h2>
+        <span className="svx-mp02-sr-only" role="status">{copyNotice}</span>
+        <section className="svx-mp02-order-table">
+
+          <div className="svx-mp02-order-head" aria-hidden="true">
+            <span>Order #</span>
+            <span>Customer</span>
+            <span>Items</span>
+            <span>Fulfilment</span>
+            <span>Total</span>
+            <span>Status</span>
+            <span>Date &amp; time</span>
+            <span>Actions</span>
+          </div>
+
+          {loading?(
+            <Skeleton count={size}/>
+          ):result.isError?(
+            <div className="svx-market-owner-empty" role="alert">
+              <h2>Unable to load orders</h2>
+              <button type="button" onClick={()=>result.refetch()}>
+                Try again
+              </button>
             </div>
-
-            <p>{shownLabel}</p>
-          </header>
-
-          {!loading && requests.length ? (
-            <div
-              className="svx-market-owner-table-head"
-              aria-hidden="true"
-            >
-              <span>Request</span>
-              <span>Customer</span>
-              <span>Items</span>
-              <span>Fulfilment</span>
-              <span>Total</span>
-              <span>Status</span>
-              <span></span>
+          ):rows.length===0?(
+            <div className="svx-market-owner-empty">
+              <ShoppingBag size={32}/>
+              <h2>No matching orders</h2>
+              <p>New customer orders will appear here.</p>
             </div>
-          ) : null}
+          ):(
+            rows.map(order=>{
+              const item=order.items?.[0];
+              const count=Number(order._count?.items||0);
+              const delivery=order.fulfilmentMethod==="DELIVERY";
+              const FulfilmentIcon=delivery?Truck:Store;
 
-          {loading ? (
-            <RequestSkeleton />
-          ) : requests.length ? (
-            <div className="svx-market-owner-list">
-              {requests.map((request) => {
-                const firstItem =
-                  request.items?.[0];
-                const extraItems =
-                  Number(
-                    request?._count?.items || 0,
-                  ) - 1;
+              return (
+                <div className="svx-mp02-row-wrap" key={order.id}>
+                <button
+                  type="button"
+                  className="svx-mp02-order-row"
+                  onClick={()=>navigate(
+                    `/app/marketplace/requests/${order.id}`
+                  )}
+                >
+                  <div className="svx-mp02-order-reference">
+                    <ItemPhoto item={item}/>
+                    <strong>{order.requestNumber}</strong>
+                  </div>
 
-                return (
+                  <div className="svx-mp02-customer">
+                    <UserRound className="svx-mp02r-customer-icon" size={15} aria-hidden="true"/>
+                    <strong>{order.customerName||"—"}</strong>
+                    <span>
+                      {order.customerPhone||order.customerEmail||"—"}
+                    </span>
+                  </div>
+
+                  <div className="svx-mp02-order-item">
+                    <div>
+                      <strong>
+                        {item?.productTitleSnapshot||"Order items"}
+                      </strong>
+                      <span>
+                        {item?`${item.quantity} requested`:"No preview"}
+                        {count>1?` / +${count-1} more`:""}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="svx-mp02-fulfilment">
+                    <FulfilmentIcon size={15}/>
+                    <strong>{delivery?"Delivery":"Store pickup"}</strong>
+                  </div>
+
+                  <div className="svx-mp02-order-total">
+                    <strong>{money(order.total,order.currency)}</strong>
+                  </div>
+
+                  <div className="svx-mp02-order-status">
+                    <Status value={order.status}/>
+                  </div>
+
+                  <div className="svx-mp02-order-date">
+                    <OrderDate
+                      value={order.submittedAt}
+                      timezone={order.sellerTimezone}
+                    />
+                    <ChevronRight className="svx-mp02r-date-arrow" size={17} aria-hidden="true"/>
+                  </div>
+
+
+                </button>
+                <details className="svx-mp02-context">
+                  <summary aria-label={`Actions for ${order.requestNumber}`}><MoreHorizontal size={17}/></summary>
+                  <div className="svx-mp02-context-panel">
+                    <button type="button" onClick={()=>navigate(`/app/marketplace/requests/${order.id}`)}>Open order</button>
+                    <button type="button" onClick={async event=>{
+                      const details=event.currentTarget.closest("details");
+                      try {await navigator.clipboard.writeText(String(order.requestNumber));setCopyNotice("Order reference copied");}
+                      catch {setCopyNotice("Unable to copy order reference");}
+                      if(details) details.open=false;
+                    }}><Copy size={14}/> Copy reference</button>
+                  </div>
+                </details>
+                </div>
+              );
+            })
+          )}
+
+          {!loading&&!result.isError&&total>0&&(
+            <footer className="svx-mp02-pagination">
+
+              <span>
+                Showing {first}–{last} of {total} orders
+              </span>
+
+              <div className="svx-mp02-footer-controls">
+                {responsiveSize!==5&&<div className="svx-mp02-page-size">
+                  <PremiumFilterSelect label="Rows per page" value={String(desktopSize)}
+                    options={[{value:"5",label:"5"},{value:"10",label:"10"}]}
+                    onChange={value=>{setDesktopSize(Number(value));setPage(1);}}/>
+                </div>}
+              {pages>1&&(
+                <div className="svx-mp02-page-controls">
+
                   <button
-                    key={request.id}
                     type="button"
-                    className="svx-market-owner-row"
-                    onClick={() =>
-                      navigate(
-                        `/app/marketplace/requests/${request.id}`,
-                      )
-                    }
+                    aria-label="Previous page"
+                    disabled={page===1}
+                    onClick={()=>setPage(n=>n-1)}
                   >
-                    <div className="svx-market-owner-request-cell">
-                      <strong>
-                        {request.requestNumber}
-                      </strong>
-                      <span>
-                        {formatDateTime(
-                          request.submittedAt,
-                        )}
-                      </span>
-                    </div>
-
-                    <div>
-                      <strong>
-                        {request.customerName}
-                      </strong>
-                      <span>
-                        {request.customerPhone ||
-                          request.customerEmail ||
-                          "No contact saved"}
-                      </span>
-                    </div>
-
-                    <div>
-                      <strong>
-                        {firstItem?.productTitleSnapshot ||
-                          "Request items"}
-                      </strong>
-                      <span>
-                        {firstItem
-                          ? `${firstItem.quantity} requested`
-                          : "No item preview"}
-                        {extraItems > 0
-                          ? ` and ${extraItems} more`
-                          : ""}
-                      </span>
-                    </div>
-
-                    <div>
-                      <strong>
-                        {fulfilmentLabel(
-                          request.fulfilmentMethod,
-                        )}
-                      </strong>
-                      <span>
-                        {request.deliveryCoverage ===
-                        "OUTSIDE_KIGALI"
-                          ? "Outside Kigali"
-                          : request.deliveryCoverage ===
-                              "KIGALI"
-                            ? "Kigali"
-                            : "Store pickup"}
-                      </span>
-                    </div>
-
-                    <div>
-                      <strong>
-                        {formatMoney(
-                          request.total,
-                          request.currency,
-                        )}
-                      </strong>
-                      <span>
-                        {request?._count?.items || 0}{" "}
-                        item
-                        {Number(
-                          request?._count?.items ||
-                            0,
-                        ) === 1
-                          ? ""
-                          : "s"}
-                      </span>
-                    </div>
-
-                    <div className="svx-market-owner-row-action">
-                      <span
-                        className={`svx-market-owner-status is-${cleanString(
-                          request.status,
-                        ).toLowerCase()}`}
-                      >
-                        {statusLabel(
-                          request.status,
-                        )}
-                      </span>
-
-                      <span className="svx-market-owner-open">
-                        <span>Open</span>
-                        <svg
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="m9 18 6-6-6-6" />
-                        </svg>
-                      </span>
-                    </div>
+                    <ChevronLeft size={16}/>
                   </button>
-                );
-              })}
 
-              {page?.hasMore ? (
-                <div className="svx-market-owner-load-more">
+                  <div className="svx-mp02-page-numbers">
+                    {numberedPages.map((number,index)=>(
+                      <span key={number}>
+                        {index>0&&number-numberedPages[index-1]>1&&(
+                          <small>…</small>
+                        )}
+                        <button
+                          type="button"
+                          aria-current={page===number?"page":undefined}
+                          className={page===number?"is-active":""}
+                          onClick={()=>setPage(number)}
+                        >
+                          {number}
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+
+                  <span className="svx-mp02-mobile-page">
+                    Page {page} of {pages}
+                  </span>
+
                   <button
                     type="button"
-                    disabled={loadingMore}
-                    onClick={() =>
-                      void requestsQuery.fetchNextPage()
-                    }
+                    aria-label="Next page"
+                    disabled={page>=pages}
+                    onClick={()=>setPage(n=>n+1)}
                   >
-                    {loadingMore
-                      ? "Loading requests..."
-                      : "Load more requests"}
+                    <ChevronRight size={16}/>
                   </button>
                 </div>
-              ) : null}
-            </div>
-          ) : (
-            <EmptyState
-              query={query}
-              status={status}
-            />
+              )}
+              </div>
+            </footer>
           )}
+
         </section>
       </div>
     </div>

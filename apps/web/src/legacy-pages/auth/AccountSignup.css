@@ -17,7 +17,7 @@
   padding: 22px;
   background: var(--signup-background);
   color: var(--signup-text);
-  font-family: "Archivo", "Source Sans 3", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 :root.dark .svx-signup {

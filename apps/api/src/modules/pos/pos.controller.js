@@ -506,19 +506,30 @@ const SUPPORTED_AUDIT_ENTITIES = new Set([
   "PAYMENT",
 ]);
 
-async function writeAuditLog(db, { tenantId, userId, branchId, entity, action, entityId, metadata }) {
+// STORVEX_S05_REQUIRED_REFUND_AUDIT
+async function writeAuditLog(db, { tenantId, userId, branchId, entity, action, entityId, metadata, required = false }) {
   try {
     if (!SUPPORTED_AUDIT_ACTIONS.has(String(action || ""))) {
+      if (required) {
+        throw new Error("REQUIRED_AUDIT_ACTION_UNSUPPORTED");
+      }
       console.warn("writeAuditLog skipped: unsupported AuditAction", action);
       return;
     }
 
     if (!SUPPORTED_AUDIT_ENTITIES.has(String(entity || ""))) {
+      if (required) {
+        throw new Error("REQUIRED_AUDIT_ENTITY_UNSUPPORTED");
+      }
       console.warn("writeAuditLog skipped: unsupported AuditEntity", entity);
       return;
     }
 
-    await db.auditLog.create({
+    if (required && (!tenantId || !userId || !entityId)) {
+      throw new Error("REQUIRED_AUDIT_IDENTITY_MISSING");
+    }
+
+    const audit = await db.auditLog.create({
       data: {
         tenantId,
         userId: userId || null,
@@ -529,7 +540,15 @@ async function writeAuditLog(db, { tenantId, userId, branchId, entity, action, e
         metadata: metadata || null,
       },
     });
+
+    if (required && !audit?.id) {
+      throw new Error("REQUIRED_AUDIT_RECORD_MISSING");
+    }
+
+    return audit;
   } catch (err) {
+    if (required) throw err;
+
     console.error("writeAuditLog error:", err);
   }
 }
@@ -695,27 +714,33 @@ async function tryDecrementBranchInventoryTx(tx, { tenantId, branchId, productId
     return { usedBranchInventory: false };
   }
 
-  const updated = await tx.branchInventory.updateMany({
-    where: {
-      tenantId,
-      branchId,
-      productId,
-      qtyOnHand: { gte: qty },
-    },
-    data: {
-      qtyOnHand: { decrement: qty },
-    },
-  });
+  // STORVEX_RESERVATION_POS_SAFETY_V1
+  // Lock and decrement only units not already held for an order.
+  // The database condition is checked atomically with the update.
+  const updated = await tx.$queryRaw`
+    UPDATE "BranchInventory"
+       SET "qtyOnHand" = "qtyOnHand" - ${qty},
+           "updatedAt" = NOW()
+     WHERE "tenantId" = ${tenantId}
+       AND "branchId" = ${branchId}
+       AND "productId" = ${productId}
+       AND "qtyReserved" >= 0
+       AND "qtyOnHand" - "qtyReserved" >= ${qty}
+    RETURNING "id"
+  `;
 
-  if (!updated || updated.count !== 1) {
+  if (updated.length !== 1) {
     throw new Error(`INSUFFICIENT_BRANCH_STOCK:${productId}`);
   }
 
   return { usedBranchInventory: true };
 }
 
-async function tryIncrementBranchInventoryTx(tx, { tenantId, branchId, productId, qty }) {
+async function tryIncrementBranchInventoryTx(tx, { tenantId, branchId, productId, qty, requireExact = false }) {
   if (!branchId || !tx.branchInventory || typeof tx.branchInventory.findFirst !== "function") {
+    if (requireExact) {
+      throw new Error("REFUND_PRODUCT_RESTORE_FAILED");
+    }
     return { usedBranchInventory: false };
   }
 
@@ -731,10 +756,13 @@ async function tryIncrementBranchInventoryTx(tx, { tenantId, branchId, productId
   });
 
   if (!existing) {
+    if (requireExact) {
+      throw new Error("REFUND_PRODUCT_RESTORE_FAILED");
+    }
     return { usedBranchInventory: false };
   }
 
-  await tx.branchInventory.updateMany({
+  const updated = await tx.branchInventory.updateMany({
     where: {
       tenantId,
       branchId,
@@ -744,6 +772,10 @@ async function tryIncrementBranchInventoryTx(tx, { tenantId, branchId, productId
       qtyOnHand: { increment: qty },
     },
   });
+
+  if (requireExact && updated.count !== 1) {
+    throw new Error("REFUND_PRODUCT_RESTORE_FAILED");
+  }
 
   return { usedBranchInventory: true };
 }
@@ -1330,16 +1362,39 @@ async function createSale(req, res) {
           }
         }
 
+        // STORVEX_S04D4_HISTORICAL_COSTING
+        const costing = (await import("../inventory/inventoryCostTransaction.cjs")).default;
+        const historicalCosts = [];
+
         for (const item of items) {
           const pid = String(item.productId);
           const qty = toInt(item.quantity);
 
-          await tryDecrementBranchInventoryTx(tx, {
-            tenantId,
-            branchId,
-            productId: pid,
-            qty,
-          });
+          if (costing.COSTING_ACTIVE) {
+            const movement = await costing.applyMovement(tx, {
+              tenantId,
+              branchId,
+              productId: pid,
+            }, {
+              type: "SALE_ISSUE",
+              quantity: qty,
+            });
+
+            historicalCosts.push({
+              unitCostSnapshot: movement.unitCostSnapshot,
+              costValueSnapshot: movement.costValueDelta.replace(/^-/, ""),
+              costEvidenceSource: movement.costEvidenceSource,
+            });
+          } else {
+            await tryDecrementBranchInventoryTx(tx, {
+              tenantId,
+              branchId,
+              productId: pid,
+              qty,
+            });
+
+            historicalCosts.push(null);
+          }
 
           const updated = await tx.product.updateMany({
             where: {
@@ -1441,13 +1496,14 @@ async function createSale(req, res) {
 
         const createdItems = [];
 
-        for (const row of itemRows) {
+        for (const [index, row] of itemRows.entries()) {
           const it = await tx.saleItem.create({
             data: {
               saleId: sale.id,
               productId: row.productId,
               quantity: row.quantity,
               price: row.price,
+              ...(historicalCosts[index] || {}),
             },
             select: {
               id: true,
@@ -2439,6 +2495,12 @@ async function getSaleReceipt(req, res) {
             note: true,
             reason: true,
             createdAt: true,
+            items: {
+              select: {
+                productId: true,
+                quantity: true,
+              },
+            },
           },
         },
 
@@ -2484,8 +2546,72 @@ async function getSaleReceipt(req, res) {
 
     const store = await getReceiptStoreProfile(tenantId, sale.branch);
 
+    // STORVEX_S05_RETURN_INTEGRITY
+    const refundedByProduct = new Map();
+
+    for (const refund of sale.refunds || []) {
+      for (const item of refund.items || []) {
+        const pid = String(item.productId);
+        refundedByProduct.set(
+          pid,
+          (refundedByProduct.get(pid) || 0) +
+            Number(item.quantity || 0)
+        );
+      }
+    }
+
+    const returnProducts = new Map();
+
+    for (const item of sale.items || []) {
+      const pid = String(item.productId);
+      const quantity = Number(item.quantity || 0);
+      const price = Number(item.price || 0);
+      const existing = returnProducts.get(pid);
+
+      if (existing) {
+        existing.soldQuantity += quantity;
+        if (existing.price !== price) {
+          existing.priceAmbiguous = true;
+        }
+      } else {
+        returnProducts.set(pid, {
+          id: item.id,
+          productId: item.productId,
+          product: decoratePosProduct(item.product),
+          soldQuantity: quantity,
+          price,
+          priceAmbiguous: false,
+        });
+      }
+    }
+
+    const returnItems = Array.from(
+      returnProducts.values(),
+      item => {
+        const refundedQuantity =
+          refundedByProduct.get(String(item.productId)) || 0;
+
+        const remainingQuantity = Math.max(
+          0, item.soldQuantity - refundedQuantity
+        );
+
+        const eligible = !sale.isDraft &&
+          !sale.isCancelled &&
+          !item.priceAmbiguous;
+
+        return {
+          ...item,
+          refundedQuantity,
+          remainingQuantity,
+          quantity: eligible ? remainingQuantity : 0,
+          eligible,
+        };
+      }
+    );
+
     const decoratedSale = {
       ...sale,
+      returnItems,
       items: Array.isArray(sale.items)
         ? sale.items.map((item) => ({
             ...item,
@@ -2672,6 +2798,19 @@ async function cancelSale(req, res) {
 
     const result = await prisma.$transaction(
       async (tx) => {
+        // STORVEX_S04D4D_CANCELLATION_COST
+        const costing = (
+          await import("../inventory/inventoryCostTransaction.cjs")
+        ).default;
+
+        // Serialize cancellation and refund requests for this sale.
+        await tx.$queryRaw`
+          SELECT "id" FROM "Sale"
+          WHERE "id" = ${saleId}
+            AND "tenantId" = ${tenantId}
+          FOR UPDATE
+        `;
+
         const sale = await tx.sale.findFirst({
           where: applyBranchScope(
             { id: saleId, tenantId, ...saleDraftWhereFalse() },
@@ -2691,6 +2830,11 @@ async function cancelSale(req, res) {
               select: {
                 productId: true,
                 quantity: true,
+                ...(costing.COSTING_ACTIVE ? {
+                  id: true,
+                  costValueSnapshot: true,
+                  costEvidenceSource: true,
+                } : {}),
               },
             },
             refunds: { select: { id: true }, take: 1 },
@@ -2726,12 +2870,35 @@ async function cancelSale(req, res) {
         }
 
         for (const it of sale.items) {
-          await tryIncrementBranchInventoryTx(tx, {
-            tenantId,
-            branchId: sale.branchId || null,
-            productId: it.productId,
-            qty: it.quantity,
-          });
+          if (costing.COSTING_ACTIVE) {
+            if (
+              !sale.branchId ||
+              it.costValueSnapshot == null ||
+              !it.costEvidenceSource
+            ) {
+              throw new Error("ORIGINAL_SALE_COST_REQUIRED");
+            }
+
+            const originalCost =
+              it.costValueSnapshot.toFixed(6);
+
+            await costing.applyMovement(tx, {
+              tenantId,
+              branchId: sale.branchId,
+              productId: it.productId,
+            }, {
+              type: "EXACT_COST_RECOVERY",
+              quantity: it.quantity,
+              recoveredCost: originalCost,
+            });
+          } else {
+            await tryIncrementBranchInventoryTx(tx, {
+              tenantId,
+              branchId: sale.branchId || null,
+              productId: it.productId,
+              qty: it.quantity,
+            });
+          }
 
           const updated = await tx.product.updateMany({
             where: { id: it.productId, tenantId, isActive: true },
@@ -2862,6 +3029,14 @@ async function cancelSale(req, res) {
       });
     }
 
+    if (msg === "ORIGINAL_SALE_COST_REQUIRED" ||
+        msg === "OPENING_COST_EVIDENCE_REQUIRED") {
+      return res.status(409).json({
+        code: msg,
+        message: "Verified historical inventory cost is required.",
+      });
+    }
+
     console.error("cancelSale error:", err);
     return res.status(500).json({ message: "Failed to cancel sale" });
   }
@@ -2883,12 +3058,44 @@ async function createSaleRefund(req, res) {
       return res.status(400).json({ message: "Refund items are required" });
     }
 
+    // STORVEX_S04D4E_REFUND_COST
+    const costing = (
+      await import("../inventory/inventoryCostTransaction.cjs")
+    ).default;
+
+    const costEngine = (
+      await import("../inventory/inventoryCostEngine.cjs")
+    ).default;
+
+    const seenProducts = new Set();
+
     for (const it of items) {
       if (!it?.productId) {
         return res.status(400).json({ message: "Each refund item must have productId" });
       }
+      const pid = String(it.productId);
+
+      if (seenProducts.has(pid)) {
+        return res.status(400).json({
+          code: "DUPLICATE_REFUND_PRODUCT",
+          message: "Combine quantities for the same product."
+        });
+      }
+
+      seenProducts.add(pid);
+
+      // STORVEX_S05_RETURN_CONDITION
+      if (!["SELLABLE", "DAMAGED", "NOT_RETURNED"].includes(
+            it.returnCondition
+          )) {
+        return res.status(400).json({
+          code: "RETURN_CONDITION_REQUIRED",
+          message: "Choose the condition of each returned product."
+        });
+      }
+
       const q = Number(it.quantity);
-      if (!Number.isInteger(q) || q <= 0) {
+      if (!Number.isSafeInteger(q) || q <= 0 || q > 2147483647) {
         return res.status(400).json({ message: "quantity must be a positive integer" });
       }
     }
@@ -2907,6 +3114,14 @@ async function createSaleRefund(req, res) {
 
     const result = await prisma.$transaction(
       async (tx) => {
+        // Serialize refunds against cancellation and other refunds.
+        await tx.$queryRaw`
+          SELECT "id" FROM "Sale"
+          WHERE "id" = ${saleId}
+            AND "tenantId" = ${tenantId}
+          FOR UPDATE
+        `;
+
         const sale = await tx.sale.findFirst({
           where: applyBranchScope(
             { id: saleId, tenantId, ...saleDraftWhereFalse() },
@@ -2923,7 +3138,15 @@ async function createSaleRefund(req, res) {
             refundedTotal: true,
             isCancelled: true,
             items: {
-              select: { productId: true, quantity: true, price: true },
+              select: {
+                productId: true,
+                quantity: true,
+                price: true,
+                ...(costing.COSTING_ACTIVE ? {
+                  costValueSnapshot: true,
+                  costEvidenceSource: true,
+                } : {}),
+              },
             },
             refunds: {
               select: {
@@ -2946,13 +3169,64 @@ async function createSaleRefund(req, res) {
           throw e;
         }
 
+        const [returnSchema] = await tx.$queryRaw`
+          SELECT EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'SaleRefundItem'
+              AND column_name = 'returnCondition'
+          ) AS ready
+        `;
+
+        if (!returnSchema?.ready && (
+          costing.COSTING_ACTIVE ||
+          items.some(it => it.returnCondition !== "SELLABLE")
+        )) {
+          throw new Error("RETURN_CONDITION_STORAGE_REQUIRED");
+        }
+
+        const mixedPriceProducts = new Set();
         const soldQty = new Map();
         const priceByProduct = new Map();
+        const originalCostByProduct = new Map();
+        const unknownCostProducts = new Set();
+
+        function toMicros(value) {
+          const match = /^(\d+)\.(\d{6})$/.exec(value);
+          if (!match) throw new Error("INVALID_HISTORICAL_COST");
+          return BigInt(match[1]) * 1000000n + BigInt(match[2]);
+        }
+
+        function fromMicros(value) {
+          return String(value / 1000000n) + "." +
+            String(value % 1000000n).padStart(6, "0");
+        }
 
         for (const it of sale.items) {
           const pid = String(it.productId);
           soldQty.set(pid, (soldQty.get(pid) || 0) + Number(it.quantity || 0));
-          priceByProduct.set(pid, Number(it.price || 0));
+          const originalPrice = Number(it.price || 0);
+          if (priceByProduct.has(pid) &&
+              priceByProduct.get(pid) !== originalPrice) {
+            mixedPriceProducts.add(pid);
+          }
+          priceByProduct.set(pid, originalPrice);
+
+          if (costing.COSTING_ACTIVE) {
+            if (it.costValueSnapshot == null ||
+                !it.costEvidenceSource) {
+              unknownCostProducts.add(pid);
+            } else {
+              const amount = toMicros(
+                it.costValueSnapshot.toFixed(6)
+              );
+
+              originalCostByProduct.set(
+                pid,
+                (originalCostByProduct.get(pid) || 0n) + amount
+              );
+            }
+          }
         }
 
         const refundedQty = new Map();
@@ -2988,10 +3262,43 @@ async function createSaleRefund(req, res) {
         for (const reqIt of items) {
           const pid = String(reqIt.productId);
           const q = Number(reqIt.quantity);
+          if (mixedPriceProducts.has(pid)) {
+            throw new Error("REFUND_ORIGINAL_PRICE_AMBIGUOUS");
+          }
           const price = Number(priceByProduct.get(pid) || 0);
 
           refundTotal += price * q;
-          refundItemRows.push({ productId: pid, quantity: q, price });
+          const row = {
+            productId: pid, quantity: q, price,
+            returnCondition: reqIt.returnCondition,
+          };
+
+          if (costing.COSTING_ACTIVE) {
+
+            if (row.returnCondition === "SELLABLE") {
+              if (unknownCostProducts.has(pid) ||
+                  !originalCostByProduct.has(pid) ||
+                  !sale.branchId) {
+                throw new Error("ORIGINAL_SALE_COST_REQUIRED");
+              }
+
+              row.recoveredCostValue = costEngine.allocateRecovery({
+                originalQty: soldQty.get(pid),
+                originalCost: fromMicros(
+                  originalCostByProduct.get(pid)
+                ),
+                previouslyReturnedQty: refundedQty.get(pid) || 0,
+                returnQty: q,
+              });
+
+              row.costEvidenceSource = "ORIGINAL_SALE_COST";
+            } else {
+              row.recoveredCostValue = "0.000000";
+              row.costEvidenceSource = "NO_SELLABLE_STOCK_RECOVERY";
+            }
+          }
+
+          refundItemRows.push(row);
         }
 
         const paidSoFar = Number(sale.amountPaid || 0);
@@ -3027,27 +3334,130 @@ async function createSaleRefund(req, res) {
         });
 
         for (const row of refundItemRows) {
-          await tx.saleRefundItem.create({
+          const savedRefundItem = await tx.saleRefundItem.create({
             data: {
               refundId: refund.id,
               productId: row.productId,
               quantity: row.quantity,
               price: row.price,
+              ...(costing.COSTING_ACTIVE ? {
+                recoveredCostValue: row.recoveredCostValue,
+                returnCondition: row.returnCondition,
+                costEvidenceSource: row.costEvidenceSource,
+              } : {}),
             },
             select: { id: true },
           });
 
-          await tryIncrementBranchInventoryTx(tx, {
-            tenantId,
-            branchId: sale.branchId || null,
-            productId: row.productId,
-            qty: row.quantity,
-          });
+          if (returnSchema.ready && !costing.COSTING_ACTIVE) {
+            const saved = await tx.$executeRaw`
+              UPDATE "SaleRefundItem"
+              SET "returnCondition" = ${row.returnCondition}
+              WHERE "id" = ${savedRefundItem.id}
+                AND "refund_id" = ${refund.id}
+            `;
+            if (saved !== 1) {
+              throw new Error("RETURN_CONDITION_STORAGE_FAILED");
+            }
+          }
 
-          await tx.product.updateMany({
-            where: { id: row.productId, tenantId, isActive: true },
-            data: { stockQty: { increment: row.quantity } },
-          });
+          if (row.returnCondition === "SELLABLE") {
+            // STORVEX_S05_RETURN_STOCK_MOVEMENT
+
+            let beforeQty = null;
+            let historicalMovement = null;
+
+            if (sale.branchId) {
+              const rows = await tx.$queryRaw`
+                SELECT "qtyOnHand"
+                FROM "BranchInventory"
+                WHERE "tenantId" = ${tenantId}
+                  AND "branchId" = ${sale.branchId}
+                  AND "productId" = ${row.productId}
+                FOR UPDATE
+              `;
+
+              if (rows.length !== 1) {
+                throw new Error("REFUND_PRODUCT_RESTORE_FAILED");
+              }
+
+              beforeQty = Number(rows[0].qtyOnHand);
+            }
+
+            if (costing.COSTING_ACTIVE) {
+              historicalMovement = await costing.applyMovement(tx, {
+                tenantId,
+                branchId: sale.branchId,
+                productId: row.productId,
+              }, {
+                type: "EXACT_COST_RECOVERY",
+                quantity: row.quantity,
+                recoveredCost: row.recoveredCostValue,
+              });
+            } else {
+              await tryIncrementBranchInventoryTx(tx, {
+                tenantId,
+                branchId: sale.branchId || null,
+                productId: row.productId,
+                qty: row.quantity,
+                requireExact: Boolean(sale.branchId),
+              });
+            }
+
+            const restored = await tx.product.updateMany({
+              where: { id: row.productId, tenantId, isActive: true },
+              data: { stockQty: { increment: row.quantity } },
+            });
+
+            if (restored.count !== 1) {
+              throw new Error("REFUND_PRODUCT_RESTORE_FAILED");
+            }
+
+            if (sale.branchId) {
+              const branchStock = await tx.branchInventory.findFirst({
+                where: {
+                  tenantId,
+                  branchId: sale.branchId,
+                  productId: row.productId,
+                },
+                select: { qtyOnHand: true },
+              });
+
+              const afterQty = Number(branchStock?.qtyOnHand);
+
+              if (
+                !Number.isSafeInteger(beforeQty) ||
+                !Number.isSafeInteger(afterQty) ||
+                beforeQty < 0 ||
+                afterQty !== beforeQty + row.quantity
+              ) {
+                throw new Error("REFUND_PRODUCT_RESTORE_FAILED");
+              }
+
+              await tx.stockAdjustment.create({
+                data: {
+                  tenantId,
+                  branchId: sale.branchId,
+                  productId: row.productId,
+                  type: "RESTOCK",
+                  reason: "CUSTOMER_RETURN",
+                  delta: row.quantity,
+                  beforeQty,
+                  afterQty,
+                  createdById: userId,
+                  note: `Customer return / Sale ${sale.id} / Refund ${refund.id}`,
+                  ...(historicalMovement ? {
+                    unitCostSnapshot: historicalMovement.unitCostSnapshot,
+                    costValueBefore: historicalMovement.costValueBefore,
+                    costValueDelta: historicalMovement.costValueDelta,
+                    costValueAfter: historicalMovement.costValueAfter,
+                    costEvidenceSource: historicalMovement.costEvidenceSource,
+                  } : {}),
+                },
+                select: { id: true },
+              });
+            }
+          }
         }
 
         const updatedSale = await tx.sale.update({
@@ -3088,6 +3498,29 @@ async function createSaleRefund(req, res) {
           });
         }
 
+        await writeAuditLog(tx, {
+          required: true,
+          tenantId,
+          userId,
+          branchId: sale.branchId || null,
+          entity: "SALE",
+          action: "ADD_PAYMENT",
+          entityId: saleId,
+          metadata: {
+            event: "SALE_REFUNDED",
+            refundId: refund.id,
+            total: refundTotal,
+            method: refundMethod,
+            note: cleanNote,
+            reason: cleanReason,
+            returnItems: refundItemRows.map(row => ({
+              productId: row.productId,
+              quantity: row.quantity,
+              returnCondition: row.returnCondition,
+            })),
+          },
+        });
+
         return {
           refund,
           sale: updatedSale,
@@ -3095,6 +3528,11 @@ async function createSaleRefund(req, res) {
           auditMeta: {
             branchId: sale.branchId || null,
             refundId: refund.id,
+            returnItems: refundItemRows.map(row => ({
+              productId: row.productId,
+              quantity: row.quantity,
+              returnCondition: row.returnCondition,
+            })),
             total: refundTotal,
             method: refundMethod,
             note: cleanNote,
@@ -3107,19 +3545,6 @@ async function createSaleRefund(req, res) {
         timeout: 20000,
       },
     );
-
-    await writeAuditLog(prisma, {
-      tenantId,
-      userId,
-      branchId: result.auditMeta.branchId,
-      entity: "SALE",
-      action: "ADD_PAYMENT",
-      entityId: saleId,
-      metadata: {
-        event: "SALE_REFUNDED",
-        ...result.auditMeta,
-      },
-    });
 
     return res.status(201).json({
       message: "Refund created",
@@ -3154,10 +3579,36 @@ async function createSaleRefund(req, res) {
       return res.status(400).json({ message: "Refund total exceeds the amount paid so far" });
     }
 
+    if (msg === "RETURN_CONDITION_STORAGE_REQUIRED" ||
+        msg === "RETURN_CONDITION_STORAGE_FAILED") {
+      return res.status(409).json({
+        code: msg,
+        message: "Return condition recording is not available yet.",
+      });
+    }
+
+    if (msg === "REFUND_ORIGINAL_PRICE_AMBIGUOUS") {
+      return res.status(409).json({
+        code: msg,
+        message: "This product requires a line-specific refund because it was sold at different prices.",
+      });
+    }
+
     if (msg === "CASH_DRAWER_CLOSED_FOR_BRANCH") {
       return res.status(409).json({
         message: "Cash drawer is closed for this sale branch",
         code: "CASH_DRAWER_CLOSED",
+      });
+    }
+
+    if ([
+      "ORIGINAL_SALE_COST_REQUIRED",
+      "OPENING_COST_EVIDENCE_REQUIRED",
+      "REFUND_PRODUCT_RESTORE_FAILED"
+    ].includes(msg)) {
+      return res.status(409).json({
+        code: msg,
+        message: "Verified inventory recovery is required."
       });
     }
 

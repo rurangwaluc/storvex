@@ -1144,14 +1144,14 @@
   --svx-hero-blue: #39a3ff;
   --svx-hero-green: #85d446;
   --svx-hero-yellow: #f2cb53;
-  border-color: #363b42;
+  border-color: #3a3a3a;
   background: #1f1f1f;
 }
 
 :root[data-theme="dark"] .svx-shop .svx-featured-store__identity,
 :root[data-theme="dark"] .svx-shop .svx-featured-store__products-area,
 :root[data-theme="dark"] .svx-shop .svx-featured-store__info {
-  border-color: #363b42;
+  border-color: #3a3a3a;
 }
 
 :root[data-theme="dark"] .svx-shop .svx-featured-store__products-area {
@@ -1161,7 +1161,7 @@
 :root[data-theme="dark"] .svx-shop .svx-featured-store__logo,
 :root[data-theme="dark"] .svx-shop .svx-featured-store__product,
 :root[data-theme="dark"] .svx-shop .svx-featured-store__controls > button {
-  border-color: #42474e;
+  border-color: #3a3a3a;
   background: #282a2d;
 }
 
@@ -1430,17 +1430,17 @@
 :root[data-theme="dark"] .svx-shop .svx-featured-store__progress span { background: #96a7b6; }
 
 :root[data-theme="dark"] .svx-shop .svx-featured-store {
-  border-color: #383c42; background: #202123; color: #f2f4f7;
+  border-color: #3a3a3a; background: #202123; color: #f2f4f7;
 }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__identity,
 :root[data-theme="dark"] .svx-shop .svx-featured-store__products-area,
-:root[data-theme="dark"] .svx-shop .svx-featured-store__info { border-color: #383c42; }
+:root[data-theme="dark"] .svx-shop .svx-featured-store__info { border-color: #3a3a3a; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__products-area { background: #242628; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__label,
 :root[data-theme="dark"] .svx-shop .svx-featured-store__products-title,
 :root[data-theme="dark"] .svx-shop .svx-featured-store__info-label { color: #aab3bd; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__logo {
-  border-color: #464b51; background: #2a2d30; color: #b9c7d3;
+  border-color: #3a3a3a; background: #2a2d30; color: #b9c7d3;
 }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__name h2 { color: #f8f9fb; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__store-caption { color: #a7b0bb; }
@@ -1450,16 +1450,16 @@
 :root[data-theme="dark"] .svx-shop .svx-featured-store__info-list svg { color: #a3aeb9; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__info-list span:nth-child(2) svg { color: #d1ae5d; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__visit {
-  background: #2a2d30; border-color: #474c53; color: #aad4fb;
+  background: #2a2d30; border-color: #3a3a3a; color: #aad4fb;
 }
-:root[data-theme="dark"] .svx-shop .svx-featured-store__visit:hover { background: #32363b; border-color: #75899b; }
+:root[data-theme="dark"] .svx-shop .svx-featured-store__visit:hover { background: #363636; border-color: #75899b; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__product {
-  background: #292c2f; border-color: #464b51;
+  background: #292c2f; border-color: #3a3a3a;
 }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__product:hover { border-color: #8396a8; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__info-list strong { color: #dce2e8; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__controls > button {
-  background: #292c2f; border-color: #484d54; color: #d5dde5;
+  background: #292c2f; border-color: #3a3a3a; color: #d5dde5;
 }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__controls > button:hover { border-color: #8594a2; color: #fff; }
 :root[data-theme="dark"] .svx-shop .svx-featured-store__dots button.is-active { background: #55abf6; }

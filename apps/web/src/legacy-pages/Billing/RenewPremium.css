@@ -15,7 +15,7 @@
   background: var(--rq-bg);
   min-width: 0;
   min-height: 100vh;
-  font-family: "Archivo", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 .svx-renew-premium.is-dark {
   --rq-bg: #171717;

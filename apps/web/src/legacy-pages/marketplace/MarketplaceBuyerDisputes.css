@@ -1,5 +1,6 @@
 /* WEB-04: buyer issue reporting; scoped to existing marketplace order surfaces. */
 .svx-web04-issue { border-top: 1px solid var(--svx-border, #d9dee5); padding: 14px 18px 18px; }
+.svx-web04-issue-prompt { margin: 0 0 10px; font-weight: 700; line-height: 1.4; }
 .svx-web04-issue-toggle { display: inline-flex; align-items: center; gap: 8px; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; font: inherit; font-weight: 650; padding: 10px 14px; }
 .svx-web04-issue-toggle:focus-visible, .svx-web04-issue button:focus-visible, .svx-web04-tracking-help a:focus-visible { outline: 2px solid #1687e4; outline-offset: 3px; }
 .svx-web04-issue-form { display: grid; gap: 10px; max-width: 540px; padding: 16px 0 2px; }

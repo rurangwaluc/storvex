@@ -1,0 +1,23 @@
+'use strict';
+const test=require('node:test'); const assert=require('node:assert/strict');
+const {createWeb05AdjustmentExpectedLoader}=require('./marketplaceWeb05AdjustmentExpectedLoader');
+const at=new Date('2026-11-10T09:00:00Z');
+const good={refundId:'r1',tenantId:'t1',transactionId:'tx1',providerRefundId:'123',providerRefundReference:'flw-r1',amount:5000n,currency:'RWF',refundStatus:'SUCCEEDED',completedAt:at,provider:'FLUTTERWAVE',providerTransactionId:'456',transactionCurrency:'RWF',paymentAmount:5000n,commissionPolicyId:'policy1',commissionRateBps:500,commissionApprovedAt:at,commissionBaseAmount:5000n,commissionBaseKind:'ITEM_SUBTOTAL',policyStatus:'APPROVED',policyRateBps:500,policyApprovedAt:at,policyBase:'ITEM_SUBTOTAL'};
+const role={role:'storvex_web05_adjustment_ingest',superuser:false,bypass_rls:false,can_login:false};
+function make(data=good,roleRecord=role){let calls=0;const tx={$queryRaw:async()=>{calls++;return calls===1?[roleRecord]:data===null?[]:[data]}};return {tx,load:createWeb05AdjustmentExpectedLoader(tx),calls:()=>calls};}
+const req={kind:'REFUND',tenantId:'t1',recordId:'r1'};
+test('correct refund expectation, never an authorization',async()=>{const m=make();const v=await m.load(req);assert.equal(v.amount,'5000');assert.equal(v.status,'AWAITING_PROVIDER_CHECK');assert.equal(v.kind,'REFUND');assert.equal(v.releaseAuthorized,undefined);assert.equal(m.calls(),2);});
+test('fee bearer absent fails without touching DB',async()=>{const m=make();await assert.rejects(m.load({...req,kind:'FEE'}),/WEB05_APPROVED_FEE_BEARER_MISSING/);assert.equal(m.calls(),0);});
+test('unexpected role denied before SELECT',async()=>{const m=make(good,{...role,role:'storvex_user'});await assert.rejects(m.load(req),/WEB05_RESTRICTED_ROLE_REQUIRED/);assert.equal(m.calls(),1);});
+test('LOGIN role is denied even with correct role name',async()=>{const m=make(good,{...role,can_login:true});await assert.rejects(m.load(req),/WEB05_RESTRICTED_ROLE_REQUIRED/);assert.equal(m.calls(),1);});
+test('superuser denied',async()=>{await assert.rejects(make(good,{...role,superuser:true}).load(req),/WEB05_RESTRICTED_ROLE_REQUIRED/);});
+test('cross-tenant record denied',async()=>{await assert.rejects(make({...good,tenantId:'t2'}).load(req),/WEB05_EXPECTED_UNAVAILABLE/);});
+test('missing record denied',async()=>{await assert.rejects(make(null).load(req),/WEB05_EXPECTED_UNAVAILABLE/);});
+test('unapproved policy denied',async()=>{await assert.rejects(make({...good,policyStatus:'DRAFT'}).load(req),/WEB05_EXPECTED_UNAVAILABLE/);});
+test('2.5pct policy denied',async()=>{await assert.rejects(make({...good,commissionRateBps:250}).load(req),/WEB05_EXPECTED_UNAVAILABLE/);});
+test('mismatched approval snapshot denied',async()=>{await assert.rejects(make({...good,commissionApprovedAt:new Date('2026-11-01')}).load(req),/WEB05_EXPECTED_UNAVAILABLE/);});
+test('refund amount above verified payment denied',async()=>{await assert.rejects(make({...good,amount:6000n}).load(req),/WEB05_EXPECTED_UNAVAILABLE/);});
+test('refund not finally settled locally denied',async()=>{await assert.rejects(make({...good,refundStatus:'REQUESTED'}).load(req),/WEB05_EXPECTED_UNAVAILABLE/);});
+test('provider ID required',async()=>{await assert.rejects(make({...good,providerRefundId:null}).load(req),/WEB05_EXPECTED_UNAVAILABLE/);});
+test('invalid tenant ID rejected before DB',async()=>{const m=make();await assert.rejects(m.load({...req,tenantId:'t1;DROP'}),/WEB05_EXPECTED_UNAVAILABLE/);assert.equal(m.calls(),0);});
+test('different transaction object denied',async()=>{const m=make();await assert.rejects(m.load({...req,tx:{}}),/WEB05_TRANSACTION_CONTEXT_CHANGED/);assert.equal(m.calls(),0);});

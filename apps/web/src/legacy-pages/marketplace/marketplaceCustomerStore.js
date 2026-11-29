@@ -28,6 +28,7 @@ export const MARKETPLACE_CUSTOMER_STORAGE =
 
 const EMPTY_STATE = {
   cart: [],
+  cartExcluded: [],
   wishlist: [],
   compare: [],
 };
@@ -168,6 +169,7 @@ function normalizeState(value) {
 
   return {
     cart,
+    cartExcluded: Array.from(new Set((Array.isArray(source.cartExcluded) ? source.cartExcluded : []).filter(key => cart.some(item => item.key === key)))),
     wishlist,
     compare,
   };
@@ -278,6 +280,7 @@ export function syncMarketplaceProductSnapshots(products) {
   }
 
   writeMarketplaceCustomerState({
+    ...current,
     cart: syncItems(current.cart),
     wishlist: syncItems(current.wishlist),
     compare: syncItems(current.compare),
@@ -285,8 +288,9 @@ export function syncMarketplaceProductSnapshots(products) {
 }
 
 export function useMarketplaceCustomerStore() {
+  // Use the same initial snapshot during SSR and hydration.
   const [state, setState] = useState(() =>
-    readMarketplaceCustomerState(),
+    normalizeState(EMPTY_STATE),
   );
 
   useEffect(() => {
@@ -314,6 +318,8 @@ export function useMarketplaceCustomerStore() {
       sync,
     );
     window.addEventListener("storage", sync);
+    // Load persisted cart/wishlist/compare only after hydration.
+    sync();
 
     return () => {
       window.removeEventListener(
@@ -384,6 +390,7 @@ export function useMarketplaceCustomerStore() {
         }),
       }));
 
+      if (addedQuantity > 0) openMarketplaceCustomerPanel("cart");
       return {
         ok: true,
         reason: null,
@@ -564,6 +571,10 @@ export function useMarketplaceCustomerStore() {
     }));
   }, [commit]);
 
+  const setCartExcluded = useCallback((updater) => {
+    commit(current => ({...current, cartExcluded: typeof updater === "function" ? updater(current.cartExcluded) : updater}));
+  }, [commit]);
+
   const cartCount = useMemo(
     () =>
       state.cart.reduce(
@@ -590,6 +601,7 @@ export function useMarketplaceCustomerStore() {
     ...state,
     cartCount,
     cartSubtotal,
+    setCartExcluded,
     addToCart,
     removeFromCart,
     updateCartQuantity,

@@ -664,9 +664,6 @@
     padding: 24px 21px;
   }
 
-  .svx-price-plan-growth {
-    order: -1;
-  }
 
   .svx-price-plan-business {
     width: auto;
@@ -783,5 +780,366 @@
   .svx-price-error button,
   .svx-price-final-action > a {
     transition: none;
+  }
+}
+\n
+/* STORVEX_PRICING_03D
+   Public-only alignment with approved onboarding cards.
+   Inherits public homepage theme tokens.
+*/
+.svx-price-page .svx-price-plan.svx-price-reference {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--landing-card-soft);
+  box-shadow: none;
+  transform: none;
+  overflow: hidden;
+}
+
+.svx-price-page .svx-price-reference.is-recommended {
+  border: 0;
+  transform: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .055);
+}
+
+.svx-price-page .svx-price-reference-top {
+  display: flex;
+  flex-direction: column;
+  min-height: 262px;
+  padding: 22px 20px 19px;
+  border-radius: 18px;
+  background: var(--landing-card);
+}
+
+.svx-price-page .svx-price-reference-audience {
+  margin: 0 0 8px;
+  color: var(--landing-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.svx-price-page .svx-price-reference-top h2 {
+  margin: 0;
+  color: var(--landing-text);
+  font-family: var(--landing-heading-font);
+  font-size: clamp(24px, 2vw, 28px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+.svx-price-page .svx-price-reference-description {
+  margin: 10px 0 0;
+  color: var(--landing-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.svx-price-page .svx-price-reference-value {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.svx-price-page .svx-price-reference-value strong {
+  color: var(--landing-text);
+  font-family: var(--landing-heading-font);
+  font-size: clamp(27px, 2.3vw, 33px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.svx-price-page .svx-price-reference-value span {
+  color: var(--landing-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.svx-price-page .svx-price-reference-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  margin-top: 17px;
+  padding: 10px 15px;
+  border-radius: 999px;
+  background: var(--landing-card-soft);
+  color: var(--landing-text);
+  border: 1px solid var(--landing-border);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.svx-price-page .svx-price-reference-action.is-primary {
+  background: var(--landing-primary);
+  border-color: var(--landing-primary);
+  color: #fff;
+}
+
+.svx-price-page .svx-price-reference-action:focus-visible {
+  outline: 2px solid var(--landing-primary);
+  outline-offset: 3px;
+}
+
+.svx-price-page .svx-price-reference-bottom {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 22px 20px 20px;
+}
+
+.svx-price-page .svx-price-reference-label {
+  margin: 0 0 15px;
+  color: var(--landing-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.svx-price-page .svx-price-reference-more {
+  margin-top: 20px;
+}
+
+.svx-price-page .svx-price-reference-features {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svx-price-page .svx-price-reference-features .svx-price-feature {
+  align-items: flex-start;
+  color: var(--landing-text);
+}
+
+.svx-price-page .svx-price-reference-features .svx-price-feature p {
+  margin: 0;
+  color: var(--landing-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.svx-price-page .svx-price-reference-features .svx-price-feature > span {
+  background: var(--landing-text);
+  color: var(--landing-card);
+}
+
+.svx-price-page .svx-price-reference-footnote {
+  margin-top: auto;
+  padding-top: 22px;
+  color: var(--landing-muted);
+  text-align: center;
+  font-size: 10px;
+}
+
+.svx-price-page .svx-price-reference-badge {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 18px;
+  padding: 5px 11px;
+  border-radius: 0 0 10px 10px;
+  background: var(--landing-primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .svx-price-page .svx-price-plan.svx-price-reference {
+    min-height: 0;
+  }
+  .svx-price-page .svx-price-reference-top {
+    min-height: 250px;
+  }
+}
+
+
+/* STORVEX_PRICING_03I
+   Approved homepage palette / public Pricing only.
+   No onboarding or shared component changes.
+*/
+.svx-price-page {
+  --landing-bg: #ffffff;
+  --landing-hero-bg: #ffffff;
+  --landing-card: #ffffff;
+  --landing-card-soft: #f5f5f5;
+  --landing-text: #101420;
+  --landing-muted: #5b626a;
+  --landing-muted-2: #606775;
+  --landing-border: #e9ebed;
+  --landing-primary: #ff5961;
+  --landing-primary-dark: #ea4853;
+  --landing-primary-soft: #fff0f1;
+  --svx-price-blue: #168df7;
+  --svx-price-lime: #e4f449;
+}
+
+:root[data-theme="dark"] .svx-price-page {
+  --landing-bg: #111213;
+  --landing-hero-bg: #111213;
+  --landing-card: #242526;
+  --landing-card-soft: #1b1c1d;
+  --landing-text: #f7f8f9;
+  --landing-muted: #b6babf;
+  --landing-muted-2: #aab0b9;
+  --landing-border: #323438;
+  --landing-primary: #ff5961;
+  --landing-primary-dark: #ff7077;
+  --landing-primary-soft: #362326;
+  --svx-price-blue: #168df7;
+  --svx-price-lime: #e4f449;
+}
+
+/* Match the approved onboarding card composition. */
+.svx-price-page .svx-price-grid
+.svx-price-plan.svx-price-reference {
+  background: var(--landing-card-soft);
+  border: 0;
+  border-radius: 24px;
+  transform: none;
+  box-shadow: none;
+}
+
+.svx-price-page .svx-price-grid
+.svx-price-plan.svx-price-reference.is-recommended {
+  background: var(--landing-card-soft);
+  border: 0;
+  transform: none;
+}
+
+.svx-price-page .svx-price-reference-top {
+  background: var(--landing-card);
+}
+
+.svx-price-page .svx-price-reference-bottom {
+  background: var(--landing-card-soft);
+}
+
+.svx-price-page .svx-price-reference-action.is-primary,
+.svx-price-page .svx-price-reference-badge {
+  background: #ff5961;
+  border-color: #ff5961;
+  color: #ffffff;
+}
+
+.svx-price-page .svx-price-reference-action.is-primary:hover {
+  background: #ea4853;
+  border-color: #ea4853;
+}
+
+.svx-price-page .svx-price-reference-action:not(.is-primary) {
+  background: var(--landing-card);
+  border-color: var(--landing-border);
+  color: var(--landing-text);
+}
+
+.svx-price-page .svx-price-reference-action:not(.is-primary):hover {
+  border-color: #ff5961;
+  color: #ff5961;
+}
+
+.svx-price-page .svx-price-reference-features
+.svx-price-feature > span {
+  background: var(--landing-text);
+  color: var(--landing-card);
+}
+
+.svx-price-page .svx-price-reference-action:focus-visible {
+  outline-color: var(--svx-price-blue);
+}
+
+/* Respect the homepage's dark footer surface. */
+:root[data-theme="dark"]
+.svx-price-page > .svx-locked-footer {
+  background: #111213;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svx-price-page .svx-price-reference-action {
+    transition: none;
+  }
+}
+
+
+/* STORVEX_PRICING_03O
+   Mobile readability and natural plan order.
+   Public Pricing only.
+*/
+@media (max-width: 760px) {
+  .svx-price-page .svx-price-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .svx-price-page .svx-price-grid
+  .svx-price-plan.svx-price-reference {
+    order: 0;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+  }
+
+  .svx-price-page .svx-price-reference-top {
+    min-height: 0;
+    padding: 22px 19px 20px;
+  }
+
+  .svx-price-page .svx-price-reference-description {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .svx-price-page .svx-price-reference-value {
+    margin-top: 18px;
+  }
+
+  .svx-price-page .svx-price-reference-value span {
+    font-size: 12px;
+  }
+
+  .svx-price-page .svx-price-reference-bottom {
+    padding: 21px 19px 22px;
+  }
+
+  .svx-price-page .svx-price-reference-features
+  .svx-price-feature p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .svx-price-page .svx-price-reference-label {
+    font-size: 11px;
+  }
+
+  .svx-price-page .svx-price-reference-action {
+    min-height: 46px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 390px) {
+  .svx-price-page .svx-price-reference-top {
+    padding-inline: 17px;
+  }
+
+  .svx-price-page .svx-price-reference-bottom {
+    padding-inline: 17px;
   }
 }

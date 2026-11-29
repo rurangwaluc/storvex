@@ -1,0 +1,20 @@
+/* Buyer account mobile navigation. Desktop sidebar remains unchanged. */
+.ba01 .ba-mobile-nav { display:none; }
+@media (max-width:900px) {
+  .ba01 .ba01-side { padding:0 12px; overflow:visible; position:relative; }
+  .ba01 .ba01-side > .ba01-nav, .ba01 .ba01-side > .ba01-signout { display:none; }
+  .ba01 .ba01-profile { padding:12px 2px; gap:10px; }
+  .ba01 .ba01-avatar { flex-basis:36px; height:36px; font-size:16px; }
+  .ba01 .ba-mobile-nav { display:block; position:relative; min-width:0; }
+  .ba01 .ba-mobile-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.8fr); gap:0; }
+  .ba01 .ba-mobile-strip > button { display:flex; align-items:center; justify-content:center; gap:3px; min-width:0; min-height:48px; padding:8px 2px; border:0; border-bottom:2px solid transparent; background:none; color:var(--svx-account20-text); font-size:12px; font-weight:500; white-space:nowrap; border-radius:0; }
+  .ba01 .ba-mobile-strip > button[aria-current=page] { color:var(--ba-accent); border-bottom-color:var(--ba-accent); font-weight:700; }
+  .ba01 .ba-mobile-strip svg { flex-shrink:0; }
+  .ba01 .ba-mobile-more[hidden] { display:none!important; }
+  .ba01 .ba-mobile-more { position:absolute; top:calc(100% + 4px); right:0; width:min(280px,100%); z-index:30; padding:6px; display:grid; gap:2px; background:var(--svx-account20-surface); border:1px solid var(--svx-account20-border); border-radius:10px; }
+  .ba01 .ba-mobile-more > button { display:flex; align-items:center; gap:10px; min-height:44px; padding:10px; border:0; border-radius:6px; background:transparent; color:var(--svx-account20-text); text-align:left; font-size:13px; }
+  .ba01 .ba-mobile-more > button span { flex:1; min-width:0; }
+  .ba01 .ba-mobile-more > button[aria-current=page] { background:var(--ba-selected); color:var(--ba-accent); font-weight:700; }
+  .ba01 .ba-mobile-more > .ba-mobile-logout { color:#e34b59; border-top:1px solid var(--svx-account20-border); border-radius:0; }
+}
+@media (max-width:360px) { .ba01 .ba-mobile-strip > button { font-size:11px; } .ba01 .ba01-side { padding:0 8px; } }

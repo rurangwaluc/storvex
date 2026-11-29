@@ -237,7 +237,15 @@ function normalizeRefundPayload(payload = {}) {
     ),
     note: cleanString(payload.note),
     reason: cleanString(payload.reason),
-    items: normalizeRefundItems(payload.items),
+    items: normalizeRefundItems(payload.items).map(item => ({
+      ...item,
+      returnCondition: cleanString(
+        (payload.items || []).find(
+          original =>
+            cleanString(original.productId) === item.productId
+        )?.returnCondition
+      ).toUpperCase(),
+    })),
   });
 }
 

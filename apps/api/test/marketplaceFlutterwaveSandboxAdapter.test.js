@@ -12,5 +12,29 @@ test("sends only server RWF amount and never splits",async()=>{let calls=0;const
 test("rejects cross tenant and untrusted authorization before transport",async()=>{let n=0;for(const x of [{...args,context:{...context,tenantId:"tenantB"}},{...args,context:{...context,serverAuthorized:false}},{...args,context:{...context,financialOperationsEnabled:true}}])await assert.rejects(createSandboxCheckout({...x,transport:async()=>{n++;return ok()}}));assert.equal(n,0);});
 test("rejects client-controlled splits, non-RWF and invalid gross",async()=>{for(const v of [{...intent,subaccounts:[{id:"RS_HACK"}]},{...intent,currency:"USD"},{...intent,amount:1.4},{...intent,collectionMode:"SELLER_COLLECTED"}])await assert.rejects(createSandboxCheckout({...args,intent:v,transport:ok}));});
 test("rejects redirect manipulation and provider URL injection",async()=>{for(const redirectUrl of ["http://storvex.rw/marketplace/payment/return","https://evil.com/marketplace/payment/return","https://storvex.rw/marketplace/payment/return?next=evil"])await assert.rejects(createSandboxCheckout({...args,redirectUrl,transport:ok}));await assert.rejects(createSandboxCheckout({...args,transport:async()=>({ok:true,json:async()=>({status:"success",data:{link:"https://evil.com"}})})}));});
+test("accepts Flutterwave current exact hosted checkout origin",async()=>{const link="https://checkout.flutterwave.com/v3/hosted/pay/flwlnk-test";const result=await createSandboxCheckout({...args,transport:async()=>({ok:true,json:async()=>({status:"success",data:{link}})})});assert.equal(result.checkoutUrl,link);});
+
+test("accepts genuine TEST v2 hosted checkout path",async()=>{
+ const link="https://checkout-v2.dev-flutterwave.com/v3/hosted/pay/flwlnk-test";
+ const result=await createSandboxCheckout({...args,transport:async()=>({
+  ok:true,json:async()=>({status:"success",data:{link}})
+ })});
+ assert.equal(result.checkoutUrl,link);
+});
+
+test("rejects unsafe TEST v2 hosted checkout URLs",async()=>{
+ for(const link of [
+  "https://checkout-v2.dev-flutterwave.com/v3/hosted/pay/",
+  "https://checkout-v2.dev-flutterwave.com/v3/hosted/pay/token/extra",
+  "https://checkout-v2.dev-flutterwave.com/v3/hosted/pay/token?next=evil",
+  "https://checkout-v2.dev-flutterwave.com/v3/hosted/pay/token#fragment",
+  "https://checkout-v2.dev-flutterwave.com.evil.example/v3/hosted/pay/token"
+ ]) {
+  await assert.rejects(createSandboxCheckout({...args,transport:async()=>({
+   ok:true,json:async()=>({status:"success",data:{link}})
+  })}));
+ }
+});
+test("rejects Flutterwave checkout lookalike origin",async()=>{await assert.rejects(createSandboxCheckout({...args,transport:async()=>({ok:true,json:async()=>({status:"success",data:{link:"https://checkout.flutterwave.com.evil.example/v3/hosted/pay-test"}})})}));});
 test("verification inspection cannot authorize payment or ledger credit",async()=>{const v=await inspectSandboxTransaction({id:123,env,transport:async(url)=>{assert.equal(url,"https://api.flutterwave.com/v3/transactions/123/verify");return{ok:true,json:async()=>({data:{status:"successful"}})}}});assert.equal(v.finalized,false);assert.equal(v.credited,false);});
 test("no implicit network connection",async()=>{await assert.rejects(createSandboxCheckout(args));await assert.rejects(inspectSandboxTransaction({id:123,env}));});

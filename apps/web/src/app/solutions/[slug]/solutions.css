@@ -201,3 +201,1535 @@
 @media (prefers-reduced-motion: reduce) {
   .seo-page *, .seo-page *::before, .seo-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* STORVEX_SOLUTIONS_04C
+   Consistent premium design across seven existing solutions.
+   Scoped to Solutions. No homepage or Pricing changes.
+*/
+.seo-page {
+  --seo-accent: #168df7;
+  --seo-accent-soft: #eaf4ff;
+  --seo-coral: #ff5961;
+  --seo-coral-hover: #ea4853;
+  --landing-bg: #ffffff;
+  --landing-card: #ffffff;
+  --landing-soft: #f7f7f7;
+  --landing-text: #12151b;
+  --landing-muted: #5b626a;
+  --landing-border: #e9ebed;
+  --landing-primary: #ff5961;
+  --landing-primary-dark: #ea4853;
+  --landing-card-soft: #f7f7f7;
+  background: var(--landing-bg);
+  color: var(--landing-text);
+}
+
+:root[data-theme="dark"] .seo-page {
+  --seo-accent: #168df7;
+  --seo-accent-soft: rgba(22,141,247,.12);
+  --landing-bg: #111213;
+  --landing-card: #242526;
+  --landing-soft: #1b1c1d;
+  --landing-text: #f7f8f9;
+  --landing-muted: #b6babf;
+  --landing-border: #323438;
+  --landing-primary: #ff5961;
+  --landing-primary-dark: #ff7077;
+  --landing-card-soft: #1b1c1d;
+}
+
+/* Consistent brand language, regardless of solution category. */
+.seo-page[class*="seo-page--"] {
+  --seo-accent: #168df7;
+}
+
+.seo-page .seo-shell {
+  width: min(calc(100% - 48px), 1200px);
+  margin-inline: auto;
+}
+
+.seo-page .seo-hero {
+  padding-top: 116px;
+  padding-bottom: 84px;
+  background: var(--landing-bg);
+}
+
+.seo-page .seo-hero h1 {
+  color: var(--landing-text);
+  font-family: var(--landing-heading-font);
+  font-size: clamp(42px, 4.5vw, 64px);
+  font-weight: 800;
+  line-height: 1.055;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.seo-page .seo-section-label,
+.seo-page .seo-kicker {
+  color: var(--seo-accent);
+  font-weight: 800;
+}
+
+.seo-page .seo-button {
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 750;
+  box-shadow: none;
+}
+
+.seo-page .seo-button--primary {
+  background: var(--seo-coral);
+  border-color: var(--seo-coral);
+  color: #ffffff;
+}
+
+.seo-page .seo-button--primary:hover {
+  background: var(--seo-coral-hover);
+  border-color: var(--seo-coral-hover);
+}
+
+.seo-page .seo-button--secondary {
+  background: var(--landing-card);
+  border-color: var(--landing-border);
+  color: var(--landing-text);
+}
+
+.seo-page .seo-proof,
+.seo-page .seo-connected__cards article,
+.seo-page .seo-related > a {
+  background: var(--landing-card);
+  border: 1px solid var(--landing-border);
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+.seo-page .seo-proof {
+  overflow: hidden;
+}
+
+.seo-page .seo-problem,
+.seo-page .seo-section--soft {
+  background: var(--landing-soft);
+  border-color: var(--landing-border);
+}
+
+.seo-page .seo-section h2,
+.seo-page .seo-problem h2 {
+  color: var(--landing-text);
+  font-family: var(--landing-heading-font);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.seo-page .seo-outcomes,
+.seo-page .seo-steps {
+  border-color: var(--landing-border);
+}
+
+.seo-page .seo-time {
+  background: var(--landing-soft);
+  color: var(--landing-text);
+  border-block: 1px solid var(--landing-border);
+}
+
+.seo-page .seo-time p {
+  color: var(--landing-muted);
+}
+
+.seo-page .seo-time span,
+.seo-page .seo-time svg {
+  color: var(--seo-accent);
+}
+
+.seo-page a:focus-visible {
+  outline: 3px solid var(--seo-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .seo-page .seo-hero {
+    padding-top: 96px;
+    padding-bottom: 65px;
+  }
+
+  .seo-page .seo-hero__grid {
+    gap: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .seo-page .seo-shell {
+    width: calc(100% - 32px);
+  }
+
+  .seo-page .seo-hero {
+    padding-top: 88px;
+    padding-bottom: 48px;
+  }
+
+  .seo-page .seo-hero h1 {
+    font-size: clamp(34px, 9vw, 43px);
+    line-height: 1.08;
+  }
+
+  .seo-page .seo-hero__copy > p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .seo-page .seo-button {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .seo-page .seo-proof,
+  .seo-page .seo-connected__cards article,
+  .seo-page .seo-related > a {
+    border-radius: 15px;
+  }
+}
+
+
+/* STORVEX_SOLUTIONS_04E
+   Final structural polish for existing Solutions.
+   Preserve content, routes, homepage and onboarding.
+*/
+
+/* Hero composition */
+.seo-page .seo-hero__grid {
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.seo-page .seo-hero__copy {
+  min-width: 0;
+}
+
+.seo-page .seo-hero__copy > p {
+  max-width: 590px;
+  color: var(--landing-muted);
+  line-height: 1.65;
+}
+
+.seo-page .seo-proof {
+  min-width: 0;
+  background: var(--landing-card);
+  border-color: var(--landing-border);
+  border-radius: 20px;
+}
+
+/* Business benefits */
+.seo-page .seo-outcomes {
+  gap: 0;
+  border-color: var(--landing-border);
+}
+
+.seo-page .seo-outcomes article {
+  min-width: 0;
+}
+
+.seo-page .seo-outcomes h3 {
+  color: var(--landing-text);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.seo-page .seo-outcomes p {
+  color: var(--landing-muted);
+  line-height: 1.65;
+}
+
+/* Workflow hierarchy */
+.seo-page .seo-steps li {
+  min-width: 0;
+}
+
+.seo-page .seo-steps li > span {
+  background: var(--seo-accent-soft);
+  color: #168df7;
+  border-color: color-mix(
+    in srgb, #168df7 25%, transparent
+  );
+  border-radius: 11px;
+}
+
+.seo-page .seo-steps h3 {
+  color: var(--landing-text);
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.seo-page .seo-steps p {
+  color: var(--landing-muted);
+  line-height: 1.65;
+}
+
+/* Connected operations */
+.seo-page .seo-connected__cards {
+  gap: 12px;
+}
+
+.seo-page .seo-connected__cards article {
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 14px;
+  padding: 22px;
+  border-radius: 16px;
+  transition: border-color 160ms ease;
+}
+
+.seo-page .seo-connected__cards svg {
+  color: #168df7;
+}
+
+.seo-page .seo-connected__cards h3 {
+  color: var(--landing-text);
+  font-weight: 750;
+}
+
+.seo-page .seo-connected__cards p {
+  color: var(--landing-muted);
+  line-height: 1.6;
+}
+
+/* Related solutions */
+.seo-page .seo-related {
+  gap: 16px;
+}
+
+.seo-page .seo-related > a {
+  min-width: 0;
+  min-height: 190px;
+  border-radius: 17px;
+  padding: 24px;
+  background: var(--landing-card);
+  border-color: var(--landing-border);
+  transform: none;
+}
+
+.seo-page .seo-related > a:hover {
+  transform: none;
+  border-color: #168df7;
+  background: var(--landing-card);
+}
+
+.seo-page .seo-related h3 {
+  color: var(--landing-text);
+  line-height: 1.35;
+  font-weight: 750;
+}
+
+.seo-page .seo-related small {
+  color: var(--landing-text);
+}
+
+/* Final CTA — approved homepage brand language */
+.seo-page .seo-cta {
+  padding-top: 6px;
+  padding-bottom: 72px;
+  background: var(--landing-bg);
+}
+
+.seo-page .seo-cta__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: clamp(28px, 4.5vw, 52px);
+  border: 1px solid var(--landing-border);
+  border-radius: 22px;
+  background: var(--landing-soft);
+  color: var(--landing-text);
+}
+
+.seo-page .seo-cta__inner > div:first-child {
+  min-width: 0;
+}
+
+.seo-page .seo-cta span {
+  color: #168df7;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.seo-page .seo-cta h2 {
+  max-width: 690px;
+  color: var(--landing-text);
+  font-family: var(--landing-heading-font);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+
+.seo-page .seo-cta p {
+  max-width: 600px;
+  color: var(--landing-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.seo-page .seo-cta .seo-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.seo-page .seo-cta .seo-button--light {
+  background: #ff5961;
+  border-color: #ff5961;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.seo-page .seo-cta .seo-button--light:hover {
+  background: #ea4853;
+  border-color: #ea4853;
+}
+
+.seo-page .seo-cta .seo-button--outline {
+  background: var(--landing-card);
+  border-color: var(--landing-border);
+  color: var(--landing-text);
+}
+
+.seo-page .seo-cta .seo-button--outline:hover {
+  border-color: #168df7;
+  background: var(--landing-card);
+}
+
+@media (max-width: 900px) {
+  .seo-page .seo-cta__inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .seo-page .seo-cta .seo-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .seo-page .seo-hero__grid {
+    gap: 28px;
+  }
+
+  .seo-page .seo-connected__cards article {
+    padding: 18px;
+  }
+
+  .seo-page .seo-related > a {
+    min-height: 0;
+    padding: 21px;
+  }
+
+  .seo-page .seo-cta {
+    padding-bottom: 42px;
+  }
+
+  .seo-page .seo-cta__inner {
+    padding: 25px 20px;
+    border-radius: 17px;
+    gap: 24px;
+  }
+
+  .seo-page .seo-cta h2 {
+    font-size: clamp(27px, 8vw, 36px);
+  }
+
+  .seo-page .seo-cta .seo-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .seo-page .seo-cta .seo-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seo-page .seo-related > a,
+  .seo-page .seo-connected__cards article {
+    transition: none;
+  }
+}
+
+
+/* STORVEX_INVENTORY_04M / CONSOLIDATED */
+/* STORVEX_INVENTORY_04N
+   Consolidated Inventory design. Other Solutions unchanged.
+*/
+.seo-page .svx-inv-editorial {
+  --iv-bg:#fff;
+  --iv-soft:#f6f6f6;
+  --iv-card:#fff;
+  --iv-text:#12151b;
+  --iv-muted:#626971;
+  --iv-line:#e7e8eb;
+  --iv-action:#ff5961;
+  background:var(--iv-bg);
+  color:var(--iv-text);
+}
+:root[data-theme="dark"] .seo-page .svx-inv-editorial {
+  --iv-bg:#111213;
+  --iv-soft:#1b1c1d;
+  --iv-card:#242526;
+  --iv-text:#f7f8f9;
+  --iv-muted:#b6babf;
+  --iv-line:#323438;
+}
+.seo-page .svx-inv-editorial * {box-sizing:border-box}
+.seo-page .svx-inv-shell {
+  width:min(1120px,calc(100% - 48px));
+  margin-inline:auto;
+}
+.seo-page .svx-inv-editorial h1,
+.seo-page .svx-inv-editorial h2,
+.seo-page .svx-inv-editorial h3 {
+  color:var(--iv-text);
+  font-family:var(--landing-heading-font,inherit);
+  letter-spacing:-.035em;
+  text-wrap:balance;
+}
+.seo-page .svx-inv-eyebrow {
+  display:block;
+  color:var(--iv-muted);
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.seo-page .svx-inv-hero {
+  padding:48px 0 42px;
+  background:var(--iv-bg);
+}
+.seo-page .svx-inv-hero .seo-breadcrumbs {
+  margin:0 0 25px;
+  font-size:12px;
+}
+.seo-page .svx-inv-hero-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(28px,4vw,56px);
+}
+.seo-page .svx-inv-hero h1 {
+  max-width:520px;
+  margin:12px 0 14px;
+  font-size:clamp(32px,3.3vw,44px);
+  font-weight:800;
+  line-height:1.13;
+}
+.seo-page .svx-inv-hero h1 span {display:block}
+.seo-page .svx-inv-hero-copy > p {
+  max-width:490px;
+  margin:0;
+  color:var(--iv-muted);
+  font-size:14px;
+  line-height:1.65;
+}
+.seo-page .svx-inv-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+  margin-top:20px;
+}
+.seo-page .svx-inv-actions a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:42px;
+  padding:10px 15px;
+  border:1px solid var(--iv-line);
+  border-radius:9px;
+  font-size:12px;
+  font-weight:750;
+  text-decoration:none;
+}
+.seo-page .svx-inv-primary {
+  background:var(--iv-action);
+  border-color:var(--iv-action)!important;
+  color:#fff;
+}
+.seo-page .svx-inv-secondary {
+  background:var(--iv-card);
+  color:var(--iv-text);
+}
+.seo-page .svx-inv-editorial a:focus-visible {
+  outline:2px solid var(--iv-action);
+  outline-offset:3px;
+}
+.seo-page .svx-inv-audience {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  margin-top:16px;
+  color:var(--iv-muted);
+  font-size:11px;
+}
+.seo-page .svx-inv-audience span {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.seo-page .svx-inv-audience svg,
+.seo-page .svx-inv-activity-row > svg,
+.seo-page .svx-inv-connection-list svg {
+  color:var(--iv-action);
+}
+.seo-page .svx-inv-showcase {
+  min-width:0;
+  overflow:hidden;
+  border:1px solid var(--iv-line);
+  border-radius:15px;
+  background:var(--iv-card);
+}
+.seo-page .svx-inv-showcase-bar,
+.seo-page .svx-inv-showcase-foot {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:11px 17px;
+  color:var(--iv-muted);
+  font-size:10px;
+}
+.seo-page .svx-inv-showcase-bar {
+  border-bottom:1px solid var(--iv-line);
+}
+.seo-page .svx-inv-showcase-bar strong {color:var(--iv-text)}
+.seo-page .svx-inv-showcase-foot {
+  border-top:1px solid var(--iv-line);
+}
+.seo-page .svx-inv-showcase-body {padding:17px 18px 5px}
+.seo-page .svx-inv-showcase-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.seo-page .svx-inv-showcase-heading small {
+  font-size:10px;
+  color:var(--iv-muted);
+}
+.seo-page .svx-inv-showcase-heading h2 {
+  margin:5px 0 0;
+  font-size:18px;
+  line-height:1.25;
+}
+.seo-page .svx-inv-status {
+  flex-shrink:0;
+  padding:5px 8px;
+  border-radius:6px;
+  background:#e4f449;
+  color:#17191b;
+  font-size:10px;
+  font-weight:750;
+}
+.seo-page .svx-inv-activity-row {
+  display:grid;
+  grid-template-columns:22px minmax(0,1fr) 17px;
+  align-items:center;
+  gap:11px;
+  padding:11px 0;
+  border-top:1px solid var(--iv-line);
+}
+.seo-page .svx-inv-activity-index {
+  color:var(--iv-muted);
+  font-size:10px;
+}
+.seo-page .svx-inv-activity-row strong {font-size:12px}
+.seo-page .svx-inv-activity-row p {
+  margin:3px 0 0;
+  color:var(--iv-muted);
+  font-size:11px;
+  line-height:1.5;
+}
+.seo-page .svx-inv-overview {
+  padding:40px 0;
+  background:var(--iv-soft);
+  border-block:1px solid var(--iv-line);
+}
+.seo-page .svx-inv-overview-grid,
+.seo-page .svx-inv-connection-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(25px,5vw,65px);
+}
+.seo-page .svx-inv-overview h2,
+.seo-page .svx-inv-connection h2 {
+  max-width:490px;
+  margin:11px 0 12px;
+  font-size:clamp(24px,2.4vw,31px);
+  line-height:1.2;
+  font-weight:750;
+}
+.seo-page .svx-inv-overview-copy > p,
+.seo-page .svx-inv-connection-grid > div > p {
+  max-width:480px;
+  margin:0;
+  color:var(--iv-muted);
+  font-size:13px;
+  line-height:1.65;
+}
+.seo-page .svx-inv-overview-list article {
+  display:grid;
+  grid-template-columns:22px minmax(0,1fr);
+  gap:11px;
+  padding:12px 0;
+  border-bottom:1px solid var(--iv-line);
+}
+.seo-page .svx-inv-overview-list > .svx-inv-eyebrow {
+  margin-bottom:3px;
+}
+.seo-page .svx-inv-overview-list article > span {
+  color:var(--iv-muted);
+  font-size:10px;
+}
+.seo-page .svx-inv-overview-list h3,
+.seo-page .svx-inv-connection-list h3 {
+  margin:0;
+  font-size:14px;
+  font-weight:750;
+}
+.seo-page .svx-inv-overview-list p,
+.seo-page .svx-inv-connection-list p {
+  margin:4px 0 0;
+  color:var(--iv-muted);
+  font-size:12px;
+  line-height:1.6;
+}
+.seo-page .svx-inv-connection {
+  padding:38px 0 32px;
+  background:var(--iv-bg);
+}
+.seo-page .svx-inv-connection-list article {
+  display:grid;
+  grid-template-columns:20px minmax(0,1fr);
+  gap:11px;
+  padding:12px 0;
+  border-bottom:1px solid var(--iv-line);
+}
+.seo-page .svx-inv-related {
+  padding:24px 0 30px;
+  background:var(--iv-bg);
+}
+.seo-page .svx-inv-related-head h2 {
+  margin:9px 0 18px;
+  font-size:clamp(23px,2.3vw,29px);
+  font-weight:750;
+}
+.seo-page .svx-inv-related-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.seo-page .svx-inv-related-grid > a {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:125px;
+  padding:16px;
+  border:1px solid var(--iv-line);
+  border-radius:11px;
+  background:var(--iv-card);
+}
+.seo-page .svx-inv-related-grid span {
+  color:var(--iv-muted);
+  font-size:10px;
+  text-transform:uppercase;
+}
+.seo-page .svx-inv-related-grid h3 {
+  margin:13px 0;
+  font-size:14px;
+  line-height:1.4;
+}
+.seo-page .svx-inv-related-grid small {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-top:auto;
+  color:var(--iv-action);
+  font-size:11px;
+  font-weight:750;
+}
+.seo-page .svx-inv-closing {
+  padding:8px 0 40px;
+  background:var(--iv-bg);
+}
+.seo-page .svx-inv-closing-panel {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding:27px;
+  background:var(--iv-soft);
+  border:1px solid var(--iv-line);
+  border-radius:14px;
+}
+.seo-page .svx-inv-closing-panel h2 {
+  max-width:490px;
+  margin:9px 0;
+  font-size:clamp(23px,2.3vw,30px);
+  font-weight:750;
+  line-height:1.2;
+}
+.seo-page .svx-inv-closing-panel p {
+  margin:0;
+  max-width:490px;
+  color:var(--iv-muted);
+  font-size:12px;
+}
+.seo-page .svx-inv-closing-panel .svx-inv-actions {
+  flex-shrink:0;
+  margin:0;
+}
+@media(max-width:900px) {
+  .seo-page .svx-inv-hero-grid,
+  .seo-page .svx-inv-overview-grid,
+  .seo-page .svx-inv-connection-grid {
+    grid-template-columns:1fr;
+    gap:24px;
+  }
+  .seo-page .svx-inv-closing-panel {
+    flex-direction:column;
+    align-items:stretch;
+  }
+}
+@media(max-width:600px) {
+  .seo-page .svx-inv-shell {width:calc(100% - 32px)}
+  .seo-page .svx-inv-hero {padding:65px 0 32px}
+  .seo-page .svx-inv-hero .seo-breadcrumbs {margin-bottom:18px}
+  .seo-page .svx-inv-hero h1 {font-size:clamp(30px,8vw,38px)}
+  .seo-page .svx-inv-hero-copy > p {font-size:14px}
+  .seo-page .svx-inv-actions {
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .seo-page .svx-inv-actions a {width:100%}
+  .seo-page .svx-inv-showcase-body {padding:15px 14px 5px}
+  .seo-page .svx-inv-showcase-heading {flex-wrap:wrap}
+  .seo-page .svx-inv-overview,
+  .seo-page .svx-inv-connection {padding:30px 0}
+  .seo-page .svx-inv-related {padding:22px 0}
+  .seo-page .svx-inv-related-grid {
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .seo-page .svx-inv-related-grid > a {min-height:105px}
+  .seo-page .svx-inv-closing {padding:6px 0 30px}
+  .seo-page .svx-inv-closing-panel {padding:20px}
+}
+
+
+/* STORVEX_SOLUTIONS_04O
+   Six business-operations Solutions only.
+   Inventory Management is intentionally excluded.
+*/
+.seo-page--operations {
+  --seo-accent:#ff5961;
+  --seo-accent-soft:#fff0f1;
+}
+
+:root[data-theme="dark"] .seo-page--operations {
+  --seo-accent:#ff5961;
+  --seo-accent-soft:#362326;
+}
+
+/* Consistent page width */
+.seo-page--operations .seo-shell {
+  width:min(1120px,calc(100% - 48px));
+  margin-inline:auto;
+}
+
+/* Compact, balanced hero */
+.seo-page--operations .seo-hero {
+  padding:70px 0 54px;
+}
+
+.seo-page--operations .seo-hero__grid {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(28px,4vw,55px);
+}
+
+.seo-page--operations .seo-hero h1 {
+  max-width:540px;
+  margin-bottom:17px;
+  font-size:clamp(34px,3.6vw,48px);
+  font-weight:750;
+  line-height:1.13;
+  letter-spacing:-.045em;
+}
+
+.seo-page--operations .seo-hero__copy > p {
+  max-width:490px;
+  font-size:15px;
+  line-height:1.65;
+}
+
+.seo-page--operations .seo-kicker,
+.seo-page--operations .seo-section-label {
+  color:var(--landing-muted);
+  font-size:11px;
+  letter-spacing:.075em;
+  font-weight:750;
+}
+
+.seo-page--operations .seo-user-list {
+  margin-top:17px;
+}
+
+.seo-page--operations .seo-user-list svg {
+  color:#ff5961;
+}
+
+/* Product demonstration */
+.seo-page--operations .seo-proof {
+  border:1px solid var(--landing-border);
+  border-radius:15px;
+  box-shadow:none;
+}
+
+.seo-page--operations .seo-proof__row {
+  border-color:var(--landing-border);
+}
+
+.seo-page--operations .seo-proof__number,
+.seo-page--operations .seo-proof__row > svg {
+  color:#ff5961;
+}
+
+/* Section hierarchy */
+.seo-page--operations .seo-problem {
+  padding:45px 0;
+}
+
+.seo-page--operations .seo-section {
+  padding-block:56px;
+}
+
+.seo-page--operations .seo-section h2,
+.seo-page--operations .seo-problem h2 {
+  max-width:620px;
+  font-size:clamp(25px,2.7vw,35px);
+  font-weight:750;
+  line-height:1.19;
+  letter-spacing:-.035em;
+}
+
+.seo-page--operations .seo-section__head {
+  margin-bottom:25px;
+}
+
+.seo-page--operations .seo-outcomes h3 {
+  margin-top:20px;
+  font-size:17px;
+}
+
+.seo-page--operations .seo-outcomes p,
+.seo-page--operations .seo-workflow p,
+.seo-page--operations .seo-connected p {
+  font-size:14px;
+  line-height:1.65;
+}
+
+/* Workflow */
+.seo-page--operations .seo-workflow {
+  gap:clamp(25px,4vw,55px);
+}
+
+.seo-page--operations .seo-steps li {
+  min-height:0;
+}
+
+.seo-page--operations .seo-steps h3 {
+  font-size:17px;
+  font-weight:750;
+}
+
+.seo-page--operations .seo-steps li > span {
+  color:#ff5961;
+  background:var(--seo-accent-soft);
+  border-color:var(--landing-border);
+}
+
+/* Connected business operations */
+.seo-page--operations .seo-connected {
+  gap:clamp(28px,4vw,56px);
+}
+
+.seo-page--operations .seo-connected__cards {
+  gap:9px;
+}
+
+.seo-page--operations .seo-connected__cards article {
+  padding:17px 19px;
+  border-radius:13px;
+}
+
+.seo-page--operations .seo-connected__cards h3 {
+  font-size:15px;
+}
+
+.seo-page--operations .seo-connected__cards svg {
+  color:#ff5961;
+}
+
+/* Supporting time-saving section */
+.seo-page--operations .seo-time {
+  padding:35px 0;
+  background:var(--landing-card-soft);
+  color:var(--landing-text);
+  border-block:1px solid var(--landing-border);
+}
+
+.seo-page--operations .seo-time h2 {
+  color:var(--landing-text);
+  font-size:clamp(24px,2.6vw,33px);
+}
+
+.seo-page--operations .seo-time span,
+.seo-page--operations .seo-time svg {
+  color:#ff5961;
+}
+
+.seo-page--operations .seo-time p {
+  color:var(--landing-muted);
+  font-size:14px;
+}
+
+/* Related solutions */
+.seo-page--operations .seo-related {
+  gap:12px;
+}
+
+.seo-page--operations .seo-related > a {
+  min-height:150px;
+  padding:19px;
+  border-radius:13px;
+}
+
+.seo-page--operations .seo-related span {
+  color:var(--landing-muted);
+  font-size:10px;
+}
+
+.seo-page--operations .seo-related h3 {
+  margin:15px 0;
+  font-size:16px;
+  line-height:1.4;
+}
+
+/* Final action */
+.seo-page--operations .seo-cta {
+  padding-bottom:48px;
+}
+
+.seo-page--operations .seo-cta__inner {
+  padding:clamp(24px,3vw,38px);
+  gap:25px;
+  border-radius:16px;
+  background:var(--landing-card-soft);
+}
+
+.seo-page--operations .seo-cta h2 {
+  font-size:clamp(25px,2.7vw,35px);
+  font-weight:750;
+}
+
+.seo-page--operations .seo-cta p {
+  font-size:14px;
+}
+
+.seo-page--operations .seo-cta span {
+  color:var(--landing-muted);
+}
+
+/* Primary and secondary actions */
+.seo-page--operations .seo-button--primary,
+.seo-page--operations .seo-cta .seo-button--light {
+  background:#ff5961;
+  border-color:#ff5961;
+  color:#fff;
+}
+
+.seo-page--operations .seo-button--secondary,
+.seo-page--operations .seo-cta .seo-button--outline {
+  background:var(--landing-card);
+  border-color:var(--landing-border);
+  color:var(--landing-text);
+}
+
+.seo-page--operations a:focus-visible {
+  outline:2px solid #ff5961;
+  outline-offset:3px;
+}
+
+/* Responsive layout */
+@media(max-width:900px) {
+  .seo-page--operations .seo-hero__grid {
+    grid-template-columns:1fr;
+    gap:28px;
+  }
+  .seo-page--operations .seo-hero {
+    padding:65px 0 42px;
+  }
+}
+
+@media(max-width:600px) {
+  .seo-page--operations .seo-shell {
+    width:calc(100% - 32px);
+  }
+  .seo-page--operations .seo-hero {
+    padding:72px 0 36px;
+  }
+  .seo-page--operations .seo-hero h1 {
+    font-size:clamp(31px,8vw,39px);
+  }
+  .seo-page--operations .seo-problem,
+  .seo-page--operations .seo-section {
+    padding-block:37px;
+  }
+  .seo-page--operations .seo-time {
+    padding-block:29px;
+  }
+  .seo-page--operations .seo-cta {
+    padding-bottom:35px;
+  }
+  .seo-page--operations .seo-cta__inner {
+    padding:23px 20px;
+  }
+  .seo-page--operations .seo-related > a {
+    min-height:0;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .seo-page--operations .seo-related > a {
+    transition:none;
+  }
+}
+
+
+/* STORVEX_SOLUTIONS_04P_U
+   Compact challenge and benefits / six Solutions only.
+*/
+.seo-page--operations .seo-ops-brief {
+  padding:40px 0;
+  background:var(--landing-card-soft);
+  border-block:1px solid var(--landing-border);
+}
+.seo-page--operations .seo-ops-brief__grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(28px,4vw,56px);
+  align-items:start;
+}
+.seo-page--operations .seo-ops-brief h2 {
+  margin:10px 0 12px;
+  font-size:clamp(23px,2.4vw,31px);
+  line-height:1.2;
+  font-weight:750;
+  letter-spacing:-.035em;
+  color:var(--landing-text);
+}
+.seo-page--operations .seo-ops-brief p {
+  color:var(--landing-muted);
+  font-size:14px;
+  line-height:1.65;
+}
+.seo-page--operations .seo-ops-brief ol {
+  list-style:none;
+  margin:12px 0 0;
+  padding:0;
+}
+.seo-page--operations .seo-ops-brief li {
+  display:grid;
+  grid-template-columns:23px minmax(0,1fr);
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--landing-border);
+}
+.seo-page--operations .seo-ops-brief li > span {
+  color:var(--landing-muted);
+  font-size:11px;
+}
+.seo-page--operations .seo-ops-brief li h3 {
+  margin:0 0 5px;
+  color:var(--landing-text);
+  font-size:15px;
+  font-weight:750;
+}
+.seo-page--operations .seo-ops-brief li p {
+  margin:0;
+  font-size:13px;
+}
+@media(max-width:900px) {
+  .seo-page--operations .seo-ops-brief__grid {
+    grid-template-columns:1fr;
+    gap:24px;
+  }
+}
+@media(max-width:600px) {
+  .seo-page--operations .seo-ops-brief {
+    padding:32px 0;
+  }
+}
+
+/* STORVEX_SOLUTIONS_04Q
+   Final compact density / six operations pages only.
+*/
+.seo-page--operations .seo-hero {
+  padding-top:38px;
+  padding-bottom:38px;
+}
+.seo-page--operations .seo-hero__grid {
+  gap:32px;
+}
+.seo-page--operations .seo-hero h1 {
+  font-size:clamp(32px,3.4vw,45px);
+  line-height:1.12;
+}
+.seo-page--operations .seo-proof {
+  margin-block:0;
+}
+.seo-page--operations .seo-ops-brief {
+  padding-block:28px;
+}
+.seo-page--operations .seo-ops-brief__grid {
+  gap:30px;
+}
+.seo-page--operations .seo-ops-brief h2 {
+  font-size:clamp(23px,2.2vw,29px);
+}
+.seo-page--operations .seo-ops-brief li {
+  padding-block:8px;
+}
+.seo-page--operations .seo-section {
+  padding-block:30px;
+}
+.seo-page--operations .seo-section__head {
+  margin-bottom:16px;
+}
+.seo-page--operations .seo-section h2 {
+  font-size:clamp(24px,2.3vw,30px);
+  line-height:1.2;
+}
+.seo-page--operations .seo-workflow {
+  gap:22px;
+  align-items:center;
+}
+.seo-page--operations .seo-steps {
+  margin-top:14px;
+}
+.seo-page--operations .seo-steps li {
+  padding-block:12px;
+}
+.seo-page--operations .seo-connected {
+  gap:28px;
+  align-items:center;
+}
+.seo-page--operations .seo-connected__cards {
+  gap:7px;
+}
+.seo-page--operations .seo-connected__cards article {
+  padding:12px 15px;
+}
+.seo-page--operations .seo-related {
+  gap:10px;
+}
+.seo-page--operations .seo-related > a {
+  min-height:112px;
+  padding:15px;
+}
+.seo-page--operations .seo-related h3 {
+  margin:9px 0;
+}
+.seo-page--operations .seo-cta {
+  padding-top:14px;
+  padding-bottom:24px;
+}
+.seo-page--operations .seo-cta__inner {
+  padding:22px 25px;
+  gap:16px;
+}
+.seo-page--operations .seo-cta h2 {
+  font-size:clamp(23px,2.3vw,30px);
+}
+@media(max-width:900px) {
+  .seo-page--operations .seo-hero {
+    padding-block:28px;
+  }
+  .seo-page--operations .seo-ops-brief__grid,
+  .seo-page--operations .seo-workflow,
+  .seo-page--operations .seo-connected {
+    gap:20px;
+  }
+}
+@media(max-width:600px) {
+  .seo-page--operations .seo-hero {
+    padding-top:48px;
+    padding-bottom:26px;
+  }
+  .seo-page--operations .seo-ops-brief {
+    padding-block:24px;
+  }
+  .seo-page--operations .seo-section {
+    padding-block:26px;
+  }
+  .seo-page--operations .seo-cta__inner {
+    padding:19px;
+  }
+}
+
+/* STORVEX_SOLUTIONS_04S
+   Workflow introduction directly above steps.
+   Six Solutions only; Inventory excluded.
+*/
+.seo-page--operations .seo-workflow {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:0;
+}
+
+.seo-page--operations .seo-workflow__intro {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  width:100%;
+  max-width:none;
+  gap:0;
+  margin:0 0 18px;
+  padding:0;
+}
+
+.seo-page--operations .seo-workflow__intro .seo-section-label {
+  margin:0 0 8px;
+}
+
+.seo-page--operations .seo-workflow__intro h2 {
+  max-width:720px;
+  margin:0 0 9px;
+  font-size:clamp(24px,2.4vw,31px);
+  line-height:1.18;
+}
+
+.seo-page--operations .seo-workflow__intro p {
+  max-width:760px;
+  margin:0;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.seo-page--operations .seo-workflow > .seo-steps {
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding-top:0;
+  align-self:stretch;
+}
+
+@media(max-width:600px) {
+  .seo-page--operations .seo-workflow__intro {
+    margin-bottom:14px;
+  }
+  .seo-page--operations .seo-workflow__intro h2 {
+    font-size:24px;
+  }
+}
+
+/* STORVEX_SOLUTIONS_04T
+   Professional related-solutions composition.
+   Six operations pages only.
+*/
+.seo-page--operations .seo-section:has(.seo-related) {
+  padding-top:30px;
+  padding-bottom:22px;
+}
+
+.seo-page--operations .seo-section:has(.seo-related)
+.seo-section__head--row {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  margin-bottom:18px;
+}
+
+.seo-page--operations .seo-section:has(.seo-related)
+.seo-section__head h2 {
+  max-width:640px;
+  margin:8px 0 0;
+  font-size:clamp(23px,2.25vw,30px);
+  line-height:1.18;
+  letter-spacing:-.035em;
+}
+
+.seo-page--operations .seo-section:has(.seo-related)
+.seo-section__head--row > a {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin:0 0 3px;
+  color:#ff5961;
+  font-size:12px;
+  font-weight:750;
+  white-space:nowrap;
+  text-decoration:none;
+}
+
+.seo-page--operations .seo-related {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  align-items:stretch;
+}
+
+.seo-page--operations .seo-related > a {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:0;
+  min-width:0;
+  min-height:145px;
+  padding:19px 20px;
+  border:1px solid var(--landing-border);
+  border-radius:12px;
+  background:var(--landing-card);
+  box-shadow:none;
+  text-decoration:none;
+  transition:border-color .18s ease,
+             transform .18s ease;
+}
+
+.seo-page--operations .seo-related > a:hover {
+  border-color:#ff5961;
+  transform:translateY(-2px);
+}
+
+.seo-page--operations .seo-related > a > span {
+  margin:0 0 12px;
+  color:var(--landing-muted);
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+}
+
+.seo-page--operations .seo-related > a h3 {
+  margin:0 0 16px;
+  color:var(--landing-text);
+  font-size:15px;
+  font-weight:750;
+  line-height:1.4;
+  letter-spacing:-.015em;
+}
+
+.seo-page--operations .seo-related > a > :last-child {
+  margin-top:auto;
+}
+
+.seo-page--operations .seo-related > a:focus-visible {
+  outline:2px solid #ff5961;
+  outline-offset:3px;
+}
+
+@media(max-width:800px) {
+  .seo-page--operations .seo-related {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px) {
+  .seo-page--operations .seo-section:has(.seo-related) {
+    padding-block:25px 18px;
+  }
+  .seo-page--operations .seo-related {
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .seo-page--operations .seo-related > a {
+    min-height:120px;
+    padding:16px;
+  }
+  .seo-page--operations .seo-related > a h3 {
+    margin-bottom:12px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .seo-page--operations .seo-related > a {
+    transition:none;
+  }
+}
+
+/* STORVEX_SOLUTIONS_04V
+   Consistent Related Solutions buttons across all seven pages.
+*/
+.seo-page .seo-related > a > :last-child,
+.seo-page .svx-inv-related-grid > a > small {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  align-self:flex-start;
+  width:fit-content;
+  min-height:36px;
+  margin-top:auto;
+  padding:9px 13px;
+  border:1px solid #ff5961;
+  border-radius:8px;
+  background:transparent;
+  color:#ff5961;
+  font-size:12px;
+  font-weight:750;
+  line-height:1.2;
+  text-decoration:none;
+  transition:background-color .18s ease,color .18s ease;
+}
+
+.seo-page .seo-related > a:hover > :last-child,
+.seo-page .seo-related > a:focus-visible > :last-child,
+.seo-page .svx-inv-related-grid > a:hover > small,
+.seo-page .svx-inv-related-grid > a:focus-visible > small {
+  background:#ff5961;
+  color:#fff;
+}
+
+.seo-page .seo-related > a > :last-child svg,
+.seo-page .svx-inv-related-grid > a > small svg {
+  width:14px;
+  height:14px;
+  flex-shrink:0;
+}
+
+.seo-page .seo-related > a,
+.seo-page .svx-inv-related-grid > a {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+
+.seo-page .seo-related > a h3,
+.seo-page .svx-inv-related-grid > a h3 {
+  margin-bottom:16px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .seo-page .seo-related > a > :last-child,
+  .seo-page .svx-inv-related-grid > a > small {
+    transition:none;
+  }
+}

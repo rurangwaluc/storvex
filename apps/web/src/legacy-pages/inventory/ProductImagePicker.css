@@ -1,0 +1,28 @@
+/* STORVEX_P05_PRODUCT_IMAGES_V1 */
+.svx-p05-images-card{padding:20px;border:1px solid #e3e7ed;border-radius:14px;background:#fff;color:#1f2630;font-family:"Plus Jakarta Sans",sans-serif}
+.svx-p05-images-heading{margin-bottom:16px}
+.svx-p05-images-heading h2{font-size:17px;font-weight:800;line-height:1.3;margin:0}
+.svx-p05-images-heading span{font-size:12px;font-weight:500;color:#727b87}
+.svx-p05-images-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:245px;gap:9px;padding:20px 12px;border:1.5px dashed #c7cfd9;border-radius:11px;text-align:center;background:transparent;transition:border-color .15s,background .15s}
+.svx-p05-images-drop.is-dragging{border-color:#ff5961;background:rgba(255,89,97,.06)}
+.svx-p05-images-drop>svg{color:#7e8a9b}
+.svx-p05-images-drop strong{font-size:13px;font-weight:750}
+.svx-p05-images-drop p{font-size:11px;line-height:1.5;color:#687487;margin:0}
+.svx-p05-images-drop button{border:1px solid #d5dce4;border-radius:9px;background:#fff;padding:10px 16px;color:#242b34;font:700 12px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.svx-p05-images-drop button:hover:not(:disabled){border-color:#ff5961}
+.svx-p05-images-drop button:focus-visible,.svx-p05-images-thumb button:focus-visible,.svx-p05-images-more:focus-visible{outline:2px solid #ff5961;outline-offset:2px}
+.svx-p05-images-drop button:disabled{opacity:.45;cursor:not-allowed}
+.svx-p05-images-drop small{font-size:10px;color:#788394;line-height:1.5}
+.svx-p05-images-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:13px}
+.svx-p05-images-thumb{position:relative;aspect-ratio:1;border:1px solid #dce2e8;border-radius:9px;overflow:hidden;background:#f4f6f8}
+.svx-p05-images-thumb img{width:100%;height:100%;object-fit:cover}
+.svx-p05-images-thumb button{position:absolute;right:3px;top:3px;display:grid;place-items:center;width:22px;height:22px;border:0;border-radius:6px;background:rgba(15,18,22,.75);color:#fff;cursor:pointer}
+.svx-p05-images-main{position:absolute;bottom:3px;left:3px;padding:2px 5px;border-radius:4px;background:#e4f449;color:#171717;font-size:9px;font-weight:800}
+.svx-p05-images-more{display:grid;place-items:center;aspect-ratio:1;border:1px dashed #c7cfd9;border-radius:9px;background:transparent;color:#687487;cursor:pointer}
+:is(.dark,[data-theme="dark"],[data-mode="dark"]) .svx-p05-images-card{background:#222326;border-color:#414247;color:#f3f3f4}
+:is(.dark,[data-theme="dark"],[data-mode="dark"]) .svx-p05-images-drop{border-color:#55575b}
+:is(.dark,[data-theme="dark"],[data-mode="dark"]) .svx-p05-images-drop.is-dragging{border-color:#ff5961;background:rgba(255,89,97,.08)}
+:is(.dark,[data-theme="dark"],[data-mode="dark"]) .svx-p05-images-drop button{background:#303135;border-color:#52545b;color:#fff}
+:is(.dark,[data-theme="dark"],[data-mode="dark"]) .svx-p05-images-drop p,
+:is(.dark,[data-theme="dark"],[data-mode="dark"]) .svx-p05-images-heading span{color:#b6bac2}
+@media(max-width:600px){.svx-p05-images-card{padding:15px}.svx-p05-images-drop{min-height:210px}}

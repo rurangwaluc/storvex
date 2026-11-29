@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {webcrypto} from 'node:crypto';import {requestJournal,verifyRequestReceipt} from '../legacy-pages/marketplace/marketplaceGuestRequestSubmission.mjs';
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v)}};
+const payload={storeSlug:'a',clientRequestId:'review-id',reviewFingerprint:'abc',fulfilmentMethod:'PICKUP',items:[{productSlug:'x',quantity:1}]};
+const quote={currency:'RWF',subtotal:100,deliveryFee:0,total:100};
+const receipt={request:{seller:{slug:'a',name:'A'},requestNumber:'A-1',trackingToken:'a'.repeat(48),currency:'RWF',paymentMethod:'SELLER_APPROVED_OTHER',fulfilmentMethod:'PICKUP',subtotal:100,deliveryFee:0,total:100,items:[{productSlugSnapshot:'x',quantity:1}]}};
+test('retry keeps original identity across fresh review ids',async()=>{const st=storage();const a=await requestJournal(st,webcrypto,'a',null,payload);const b=await requestJournal(st,webcrypto,'a',null,{...payload,clientRequestId:'new'});assert.equal(a.id,b.id)});
+test('changed payload and account fail closed',async()=>{const st=storage();await requestJournal(st,webcrypto,'a',null,payload);await assert.rejects(requestJournal(st,webcrypto,'a','buyer',payload));await assert.rejects(requestJournal(st,webcrypto,'a',null,{...payload,reviewFingerprint:'other'}))});
+test('receipt binds seller items totals and no online payment',()=>{assert.equal(verifyRequestReceipt(receipt,quote,payload).number,'A-1');for(const patch of [{seller:{slug:'b'}},{total:101},{paymentMethod:'FLUTTERWAVE_ONLINE'},{items:[]},{trackingToken:'bad'}])assert.throws(()=>verifyRequestReceipt({request:{...receipt.request,...patch}},quote,payload));});

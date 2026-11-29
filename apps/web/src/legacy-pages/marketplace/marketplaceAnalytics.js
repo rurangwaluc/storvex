@@ -1,6 +1,9 @@
 import {
   recordMarketplaceAnalyticsEvent,
 } from "../../services/marketplaceApi";
+import { buildApiUrl } from "../../services/apiClient";
+import { getMarketplaceCustomerToken } from "../../services/marketplaceCustomerAuth";
+import { currentGuestJourneyGeneration, guestJourneyFor, rememberGuestJourney, queueGuestTracking } from "../../services/marketplaceGuestJourney";
 
 const MARKETPLACE_VISITOR_KEY =
   "storvex_marketplace_visitor_v1";
@@ -60,6 +63,28 @@ export function getMarketplaceVisitorId() {
   }
 }
 
+// An owner can also shop at other businesses. Exclude only server-verified
+// activity on their own published product. No URL flag or cached role is trusted.
+async function verifyOwnListing(storeSlug, productSlug) {
+  if (typeof window === "undefined" || !productSlug) return false;
+  let token = "";
+  try { token = window.localStorage.getItem("tenantToken") || window.localStorage.getItem("token") || ""; }
+  catch { return false; }
+  if (!token) return false;
+  const query = new URLSearchParams({mode:"owner-preview",storeSlug,productSlug});
+  const response = await fetch(buildApiUrl("/store/marketplace-products?" + query), {
+    method:"GET", headers:{Accept:"application/json",Authorization:`Bearer ${token}`},
+    cache:"no-store", signal:AbortSignal.timeout(8000),
+  });
+  // An unauthenticated or non-owner visitor still uses public tracking.
+  if (response.status===401 || response.status===403) return false;
+  // Do not silently classify an unverifiable session as an independent buyer.
+  if (!response.ok) throw new Error("Owner preview verification unavailable");
+  const result = await response.json();
+  if (typeof result?.ownListing !== "boolean") throw new Error("Owner preview verification invalid");
+  return result.ownListing;
+}
+
 export async function trackMarketplaceActivity(
   payload = {},
 ) {
@@ -78,15 +103,26 @@ export async function trackMarketplaceActivity(
     };
   }
 
+  const token = getMarketplaceCustomerToken();
+  const version = currentGuestJourneyGeneration();
+  const execute = async () => {
   try {
-    return await recordMarketplaceAnalyticsEvent({
-      ...payload,
-      storeSlug,
-      eventType,
-      visitorId:
-        getMarketplaceVisitorId(),
-    });
-  } catch {
+    if (version !== currentGuestJourneyGeneration() || token !== getMarketplaceCustomerToken()) return {recorded:false,skipped:true};
+    if (await verifyOwnListing(storeSlug, cleanString(payload.productSlug))) {
+      return {recorded:false,skipped:true,ownerPreview:true};
+    }
+    if (version !== currentGuestJourneyGeneration() || token !== getMarketplaceCustomerToken()) return {recorded:false,skipped:true};
+    const event = {...payload,storeSlug,eventType,visitorId:getMarketplaceVisitorId()};
+    if (token) return await recordMarketplaceAnalyticsEvent(event,{token});
+    const result=await recordMarketplaceAnalyticsEvent({...event,guestJourney:true,journeyToken:guestJourneyFor(storeSlug)},{token:""});
+    rememberGuestJourney(storeSlug,result,version);
+    return result;
+  } catch (error) {
+    if (process.env.NODE_ENV === "development") {
+      console.warn("[Marketplace analytics] Event recording failed", {
+        eventType, status: error?.status || 0, code: error?.code || null,
+      });
+    }
     /*
      * Analytics must never interrupt customer shopping.
      * The action remains successful even when tracking
@@ -97,25 +133,13 @@ export async function trackMarketplaceActivity(
       failed: true,
     };
   }
+  };
+  return token ? execute() : queueGuestTracking(execute);
 }
 
 export function trackMarketplaceActivityQuietly(
   payload = {},
 ) {
-  /*
-   * Browser extensions can intercept local development fetches
-   * and surface failed analytics requests as unhandled errors.
-   * Analytics remains enabled in deployed environments.
-   */
-  if (
-    typeof window !== "undefined" &&
-    ["localhost", "127.0.0.1"].includes(
-      window.location.hostname,
-    )
-  ) {
-    return;
-  }
-
   void trackMarketplaceActivity(payload).catch(
     () => undefined,
   );

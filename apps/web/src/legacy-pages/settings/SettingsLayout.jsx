@@ -28,12 +28,6 @@ const NAV_ITEMS = [
     roles: ["OWNER", "MANAGER"],
   },
   {
-    key: "marketplace",
-    label: "Marketplace",
-    to: "/app/settings/marketplace",
-    roles: ["OWNER"],
-  },
-  {
     key: "members",
     label: "Team",
     to: "/app/settings/members",
@@ -76,10 +70,6 @@ function currentKeyFromPath(pathname) {
 
   if (pathname.includes("/app/settings/branches")) {
     return "branches";
-  }
-
-  if (pathname.includes("/app/settings/marketplace")) {
-    return "marketplace";
   }
 
   if (pathname.includes("/app/settings/members")) {

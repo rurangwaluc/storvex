@@ -22,6 +22,53 @@ BEGIN
  END LOOP;
 END $role$;
 
+-- Ledger authorization: fail-closed replacement for the two blanket
+-- RESTRICTIVE FOR ALL TO PUBLIC policies. A PUBLIC restrictive policy
+-- always vetoes even a named-owner permissive policy. PostgreSQL's
+-- default-deny applies to roles with no permissive policies.
+-- Do NOT relax this preflight without a separate policy/ACL review.
+DO $ledger_preflight$
+DECLARE t text; n integer;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['MarketplaceLedgerEvent','MarketplaceLedgerEntry'] LOOP
+    SELECT count(*) INTO n FROM pg_catalog.pg_policies
+      WHERE schemaname='public' AND tablename=t;
+    IF n<>1 OR NOT EXISTS (
+      SELECT 1 FROM pg_catalog.pg_policies
+      WHERE schemaname='public' AND tablename=t
+        AND policyname=t||'_default_deny'
+        AND permissive='RESTRICTIVE' AND cmd='ALL'
+        AND roles=ARRAY['public']::name[]
+        AND qual='false' AND with_check='false'
+    ) THEN
+      RAISE EXCEPTION 'BE08_LEDGER_UNREVIEWED_RLS_POLICY: %',t;
+    END IF;
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='public' AND c.relname=t
+        AND c.relrowsecurity AND c.relforcerowsecurity
+    ) THEN RAISE EXCEPTION 'BE08_LEDGER_FORCE_RLS_REQUIRED: %',t; END IF;
+  END LOOP;
+END $ledger_preflight$;
+
+DROP POLICY "MarketplaceLedgerEvent_default_deny" ON public."MarketplaceLedgerEvent";
+DROP POLICY "MarketplaceLedgerEntry_default_deny" ON public."MarketplaceLedgerEntry";
+REVOKE ALL ON public."MarketplaceLedgerEvent",public."MarketplaceLedgerEntry" FROM PUBLIC;
+GRANT SELECT,INSERT,UPDATE ON public."MarketplaceLedgerEvent" TO storvex_marketplace_ledger_owner;
+GRANT SELECT,INSERT ON public."MarketplaceLedgerEntry" TO storvex_marketplace_ledger_owner;
+CREATE POLICY "be08_ledger_event_select" ON public."MarketplaceLedgerEvent"
+  FOR SELECT TO storvex_marketplace_ledger_owner USING (true);
+CREATE POLICY "be08_ledger_event_insert" ON public."MarketplaceLedgerEvent"
+  FOR INSERT TO storvex_marketplace_ledger_owner WITH CHECK (true);
+CREATE POLICY "be08_ledger_event_update" ON public."MarketplaceLedgerEvent"
+  FOR UPDATE TO storvex_marketplace_ledger_owner USING (true) WITH CHECK (true);
+CREATE POLICY "be08_ledger_entry_select" ON public."MarketplaceLedgerEntry"
+  FOR SELECT TO storvex_marketplace_ledger_owner USING (true);
+CREATE POLICY "be08_ledger_entry_insert" ON public."MarketplaceLedgerEntry"
+  FOR INSERT TO storvex_marketplace_ledger_owner WITH CHECK (true);
+
+-- Execution stays restricted to existing NOLOGIN executor; no HTTP mount.
 -- Source records need row locks but must not be writable by the worker.
 -- Their guarded UPDATE privilege is available only to the NOLOGIN
 -- protected owner; direct executor access remains absent.
@@ -79,6 +126,17 @@ CREATE POLICY "be08_intent_owner_lock"
  ON public."MarketplacePaymentIntent"
  FOR UPDATE TO storvex_marketplace_ledger_owner
  USING (true) WITH CHECK (true);
+
+
+-- WEB-05: the posting owner may read ONLY trusted immutable payment receipts;
+-- the executor has no table privilege. Keep forced RLS in effect.
+GRANT SELECT ON public."MarketplaceWeb05PaymentReceiptCustody"
+ TO storvex_marketplace_ledger_owner;
+DROP POLICY IF EXISTS "be08_web05_receipt_owner_read"
+ ON public."MarketplaceWeb05PaymentReceiptCustody";
+CREATE POLICY "be08_web05_receipt_owner_read"
+ ON public."MarketplaceWeb05PaymentReceiptCustody"
+ FOR SELECT TO storvex_marketplace_ledger_owner USING (true);
 
 -- This reviewed posting boundary requires immutable source records.
 -- DB administrators must install it only after the trusted verified
@@ -146,6 +204,26 @@ BEGIN
  'approvedAt',to_char(i."commissionApprovedAt",'YYYY-MM-DD"T"HH24:MI:SS.MS'));
  IF v."commissionSnapshot"::jsonb IS DISTINCT FROM snapshot THEN
   RAISE EXCEPTION 'BE08_SNAPSHOT_MISMATCH' USING ERRCODE='42501'; END IF;
+
+ -- WEB-05 custody is mandatory before either NEW or DUPLICATE ledger posting.
+ -- This row is immutable, has a tenant-linked FK and can only be written by
+ -- the restricted, provider-requery custody workflow. Never trust the
+ -- verified-transaction row alone as proof of provider payment.
+ IF NOT EXISTS (
+   SELECT 1 FROM public."MarketplaceWeb05PaymentReceiptCustody" c
+   WHERE c."tenantId"=p_tenant
+     AND c."transactionId"=p_verified
+     AND c."provider"='FLUTTERWAVE'
+     AND c."providerTransactionId"=v."providerTransactionId"
+     AND c."currency"=v."currency"
+     AND c."amount"=v."amount"
+     AND c."verificationMethod"='PROVIDER_REQUERY'
+     AND c."releaseAuthorized"=false
+     AND c."verifiedAt" IS NOT NULL
+     AND c."payloadSha256" ~ '^[0-9a-f]{64}$'
+ ) THEN
+   RAISE EXCEPTION 'BE08_WEB05_PAYMENT_CUSTODY_REQUIRED' USING ERRCODE='42501';
+ END IF;
  SELECT * INTO prior FROM public."MarketplaceLedgerEvent"
  WHERE "tenantId"=p_tenant AND "verifiedTransactionId"=p_verified;
  IF prior."id" IS NOT NULL THEN

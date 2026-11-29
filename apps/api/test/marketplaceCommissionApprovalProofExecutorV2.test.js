@@ -172,5 +172,5 @@ test("V2 executor has no signing or HTTP integration", () => {
 
   assert.doesNotMatch(source, /createApprovalProofV2|createHmac|signPayload/);
   assert.doesNotMatch(source, /process\.env/);
-  assert.doesNotMatch(app, /marketplaceCommissionApproval\.routes/);
+  assert.match(app, /marketplaceCommissionApproval\.routes/);
 });

@@ -1,3 +1,8 @@
+import {
+  useInventoryCostAccess,
+  AcquisitionCostFields,
+  acquisitionError,
+} from "./InventoryCostFields";
 import { useEffect, useMemo, useState } from "react";
 import {
   useQuery,
@@ -21,6 +26,8 @@ import {
   Layers3,
   PackageCheck,
   ShoppingCart,
+  Tag,
+  Coins,
   Tags,
   Warehouse,
   X,
@@ -57,9 +64,11 @@ import {
 } from "../../services/marketplaceApi";
 import {
   normalizeBusinessCategory,
+  getProductCategoryFields,
 } from "../../utils/productFormConfig";
 import {
   getApprovedProductImages,
+  getInventoryProductImages,
   getProductImageUrl,
 } from "../../utils/productImages";
 import "./InventoryDetail.css";
@@ -158,7 +167,7 @@ function productReserved(product) {
 }
 
 function productImages(product) {
-  return getApprovedProductImages(product);
+  return getInventoryProductImages(product);
 }
 
 function categoryText(product) {
@@ -172,17 +181,21 @@ function categoryText(product) {
 
 function productStatus(product) {
   const qty = productStock(product);
+  const reservedQty = productReserved(product);
+  const availableQty = Math.max(0, qty - reservedQty);
   const min = Number(product?.minStockLevel ?? 0);
 
-  if (qty <= 0) {
+  if (availableQty <= 0) {
     return {
       label: "Out of stock",
       tone: "danger",
-      text: "This product is not available in this branch.",
+      text: reservedQty > qty
+        ? "Reservations exceed stock. No units are available to sell."
+        : "No units are currently available to sell.",
     };
   }
 
-  if (min > 0 && qty <= min) {
+  if (min > 0 && availableQty <= min) {
     return {
       label: "Low stock",
       tone: "warning",
@@ -304,6 +317,9 @@ function listingFormFromProduct(
       product?.listingLeafCategory ||
       product?.marketplaceLeafCategory,
     ),
+    attributes: {
+      ...((product?.listingAttributes || product?.marketplaceAttributes) || {}),
+    },
   };
 }
 
@@ -342,6 +358,9 @@ function mergeListingPayloadIntoProduct(
     marketplaceLeafCategory:
       payload.listingLeafCategory,
 
+    listingAttributes: payload.listingAttributes,
+    marketplaceAttributes: payload.listingAttributes,
+
     listingSalePrice:
       payload.listingSalePrice,
     marketplaceSalePrice:
@@ -374,6 +393,7 @@ function listingPayloadFromForm(
       cleanString(form.subcategory),
     listingLeafCategory:
       cleanString(form.leafCategory),
+    listingAttributes: { ...(form.attributes || {}) },
   };
 
   if (!includeSale) {
@@ -402,11 +422,11 @@ function branchLabel(product) {
     cleanString(localStorage.getItem("activeBranchName"));
   const storedCode = cleanString(localStorage.getItem("activeBranchCode"));
 
-  if (code && name) return `Branch: ${code} - ${name}`;
-  if (storedCode && name) return `Branch: ${storedCode} - ${name}`;
+  if (code && name) return `Branch: ${code.replaceAll("_", " ")} - ${name}`;
+  if (storedCode && name) return `Branch: ${storedCode.replaceAll("_", " ")} - ${name}`;
   if (name) return `Branch: ${name}`;
-  if (code) return `Branch: ${code}`;
-  if (storedCode) return `Branch: ${storedCode}`;
+  if (code) return `Branch: ${code.replaceAll("_", " ")}`;
+  if (storedCode) return `Branch: ${storedCode.replaceAll("_", " ")}`;
 
   return "Current branch";
 }
@@ -550,17 +570,45 @@ function InfoRow({ label, value, tone }) {
   );
 }
 
+
+function StockMetric({ icon: Icon, label, value, tone }) {
+  return (
+    <div className={cx("svx-p06-stock-metric", tone && `is-${tone}`)}>
+      <span className="svx-p06-stock-metric-icon" aria-hidden="true">
+        <Icon size={21} strokeWidth={2} />
+      </span>
+      <div className="svx-p06-stock-metric-copy">
+        <span>{label}</span>
+        <strong>{value ?? "—"}</strong>
+      </div>
+    </div>
+  );
+}
+
+
+
 function Gallery({ product, onViewImage }) {
   const images = productImages(product);
-  const mainImage = images[0] || null;
-  const main = mainImage ? getProductImageUrl(mainImage) : "";
+  const [selectedKey, setSelectedKey] = useState("");
   const [mainImageFailed, setMainImageFailed] = useState(false);
+
+  const imageKey = (image) =>
+    String(image?.id || getProductImageUrl(image) || "");
+
+  const selectedImage =
+    images.find((image) => imageKey(image) === selectedKey) ||
+    images[0] ||
+    null;
+
+  const main = selectedImage
+    ? getProductImageUrl(selectedImage)
+    : "";
 
   useEffect(() => {
     setMainImageFailed(false);
   }, [main]);
 
-  if (!images.length || !main) return null;
+  if (!selectedImage || !main) return null;
 
   return (
     <div className="svx-detail-gallery">
@@ -568,8 +616,8 @@ function Gallery({ product, onViewImage }) {
         <button
           type="button"
           className="svx-detail-main-image-view"
-          onClick={() => onViewImage(mainImage)}
-          aria-label="View product image"
+          onClick={() => onViewImage(selectedImage)}
+          aria-label="View selected product image full size"
         >
           {mainImageFailed ? (
             <span className="svx-detail-image-empty">
@@ -581,10 +629,9 @@ function Gallery({ product, onViewImage }) {
               <img
                 src={main}
                 alt={product?.name || "Product"}
-                loading="lazy"
+                loading="eager"
                 onError={() => setMainImageFailed(true)}
               />
-
               <span className="svx-detail-main-image-action">
                 <Eye size={15} strokeWidth={2.35} />
                 View product image
@@ -595,38 +642,37 @@ function Gallery({ product, onViewImage }) {
       </div>
 
       {images.length > 1 ? (
-        <div className="svx-detail-thumb-strip">
-          {images.slice(0, 5).map(
-            (image, index) => (
-              <button
-                type="button"
-                key={
-                  image?.id ||
-                  getProductImageUrl(image) ||
-                  index
-                }
-                className={cx(
-                  index === 0 && "is-active",
-                )}
-                onClick={() =>
-                  onViewImage(image)
-                }
-                aria-label="View product image"
-              >
-                <img
-                  src={getProductImageUrl(image)}
-                  alt=""
-                  loading="lazy"
-                  onError={(event) => {
-                    event.currentTarget.style.display = "none";
-                    event.currentTarget.parentElement?.classList.add(
-                      "is-image-unavailable",
-                    );
-                  }}
-                />
-              </button>
-            ),
-          )}
+        <div
+          className="svx-detail-thumb-strip"
+          aria-label="Product image gallery"
+        >
+          {images.slice(0, 5).map((image, index) => (
+            <button
+              type="button"
+              key={imageKey(image) || index}
+              className={cx(
+                imageKey(image) === imageKey(selectedImage) &&
+                  "is-active"
+              )}
+              onClick={() => setSelectedKey(imageKey(image))}
+              aria-label={`Show product image ${index + 1}`}
+              aria-pressed={
+                imageKey(image) === imageKey(selectedImage)
+              }
+            >
+              <img
+                src={getProductImageUrl(image)}
+                alt=""
+                loading="lazy"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                  event.currentTarget.parentElement?.classList.add(
+                    "is-image-unavailable"
+                  );
+                }}
+              />
+            </button>
+          ))}
         </div>
       ) : null}
     </div>
@@ -704,6 +750,7 @@ function ProductImageViewer({ image, productName, onClose }) {
 }
 
 function StockUpdateDrawer({
+  costAccess,
   open,
   product,
   form,
@@ -729,7 +776,7 @@ function StockUpdateDrawer({
         disabled={saving}
       />
 
-      <form className="svx-stock-drawer" onSubmit={onSubmit}>
+      <div className="svx-stock-drawer">
         <header className="svx-stock-drawer-head">
           <div>
             <span className="svx-stock-drawer-kicker">Stock movement</span>
@@ -742,6 +789,7 @@ function StockUpdateDrawer({
           </button>
         </header>
 
+        <form className="svx-stock-drawer-stock-form" onSubmit={onSubmit}>
         <section className="svx-stock-drawer-current">
           <div>
             <span>Current stock</span>
@@ -760,7 +808,7 @@ function StockUpdateDrawer({
           {[
             { value: "RESTOCK", label: "Restock", text: "New stock arrived" },
             { value: "LOSS", label: "Loss", text: "Stock left without sale" },
-            { value: "CORRECTION", label: "Correction", text: "Fix counted stock" },
+
           ].map((item) => (
             <button
               key={item.value}
@@ -838,13 +886,20 @@ function StockUpdateDrawer({
             </select>
           </label>
 
-          <label className="svx-stock-field is-wide">
+          <AcquisitionCostFields
+              form={form}
+              currentQty={productStock(product)}
+              access={costAccess}
+              onChange={onChange}
+              saving={saving}
+            />
+<label className="svx-stock-field is-wide">
             <span>Additional details</span>
             <textarea
               className="svx-stock-textarea"
               value={form.note}
               onChange={(event) => onChange("note", event.target.value)}
-              placeholder="Example: Supplier delivery received, damaged item removed, or physical count corrected."
+              placeholder="Example: Supplier delivery received or damaged item removed."
               disabled={saving}
             />
           </label>
@@ -855,7 +910,9 @@ function StockUpdateDrawer({
             Cancel
           </button>
 
-          <AsyncButton
+
+
+<AsyncButton
             type="submit"
             loading={saving}
             loadingText="Saving movement..."
@@ -865,7 +922,9 @@ function StockUpdateDrawer({
             <span>Save stock update</span>
           </AsyncButton>
         </footer>
-      </form>
+        </form>
+
+      </div>
     </div>
   );
 }
@@ -922,6 +981,7 @@ export default function InventoryDetail() {
     category: "",
     subcategory: "",
     leafCategory: "",
+    attributes: {},
   });
 
   const workspaceQuery = useQuery({
@@ -932,6 +992,16 @@ export default function InventoryDetail() {
     workspaceBusinessCategory(
       workspaceQuery.data,
     );
+
+  // Marketplace specifications use the existing inventory category schema.
+  // Inventory values are never exposed until the seller explicitly copies them.
+  const marketplaceSpecificationFields = useMemo(
+    () => getProductCategoryFields(
+      registeredBusinessCategory,
+      product?.category,
+    ).filter((field) => field?.name && field?.label),
+    [registeredBusinessCategory, product?.category],
+  );
 
   const marketplaceCatalogueQuery = useQuery({
     queryKey:
@@ -1067,7 +1137,10 @@ export default function InventoryDetail() {
   const [imagePreview, setImagePreview] = useState(null);
   const [listingSaving, setListingSaving] = useState("");
   const [listingEditorOpen, setListingEditorOpen] = useState(false);
+  const [showMarketplaceExtras, setShowMarketplaceExtras] = useState(false); // STORVEX_P06_SIMPLE_MARKETPLACE_V1
+  const [activeDetailTab, setActiveDetailTab] = useState("overview");
   const [stockSaving, setStockSaving] = useState(false);
+  const costAccess = useInventoryCostAccess(stockDrawerOpen);
   const [stockForm, setStockForm] = useState({
     type: "RESTOCK",
     quantity: "",
@@ -1185,6 +1258,38 @@ export default function InventoryDetail() {
     registeredMarketplaceCategory,
   ]);
 
+  function updateMarketplaceSpecification(name, value) {
+    setListingForm((current) => ({
+      ...current,
+      attributes: { ...(current.attributes || {}), [name]: value },
+    }));
+  }
+
+  function copyInventorySpecifications() {
+    const sourceAttributes = product?.categoryAttributes;
+    if (!sourceAttributes || typeof sourceAttributes !== "object" || Array.isArray(sourceAttributes)) {
+      toast.error("No inventory specifications to copy");
+      return;
+    }
+    const copied = {};
+    for (const field of marketplaceSpecificationFields) {
+      const value = sourceAttributes[field.name];
+      if ((typeof value === "string" || typeof value === "number") &&
+        String(value).trim().length > 0) {
+        copied[field.name] = String(value).slice(0, 160);
+      }
+    }
+    if (!Object.keys(copied).length) {
+      toast.error("No matching specifications in inventory");
+      return;
+    }
+    setListingForm((current) => ({
+      ...current,
+      attributes: { ...(current.attributes || {}), ...copied },
+    }));
+    toast.success("Inventory specifications copied for review");
+  }
+
   function updateListingField(name, value) {
     setListingForm((current) => ({
       ...current,
@@ -1257,6 +1362,29 @@ export default function InventoryDetail() {
         includeSale: isOwner,
       },
     );
+
+    for (const field of marketplaceSpecificationFields) {
+      const raw = payload.listingAttributes?.[field.name];
+      if (raw === undefined || raw === null || raw === "") continue;
+      if (typeof raw !== "string" && typeof raw !== "number") {
+        toast.error(`Invalid ${field.label}`);
+        return null;
+      }
+      const value = String(raw).trim();
+      if (value.length > 160) {
+        toast.error(`${field.label} must be 160 characters or fewer`);
+        return null;
+      }
+      if (field.type === "number" && (!Number.isFinite(Number(value)) || Number(value) < 0)) {
+        toast.error(`Enter a valid ${field.label}`);
+        return null;
+      }
+      if (field.type === "select" && value && !(field.options || []).includes(value)) {
+        toast.error(`Select a valid ${field.label}`);
+        return null;
+      }
+      payload.listingAttributes[field.name] = value;
+    }
 
     if (!payload.listingTitle) {
       toast.error("Listing title is required");
@@ -1450,6 +1578,8 @@ export default function InventoryDetail() {
         ...current,
         listingStatus: "PUBLISHED",
         marketplaceStatus: "PUBLISHED",
+        listingAttributes: payload.listingAttributes,
+        marketplaceAttributes: payload.listingAttributes,
         listingTitle: payload.listingTitle,
         marketplaceTitle: payload.listingTitle,
         listingDescription: payload.listingDescription,
@@ -1528,23 +1658,35 @@ export default function InventoryDetail() {
   }
 
   function openStockDrawer(defaultType = "RESTOCK") {
+    const movementType = defaultType === "LOSS"
+      ? "LOSS"
+      : "RESTOCK";
+
     setStockForm({
-      type: defaultType,
+      type: movementType,
       quantity: "",
       newStockQty: "",
       reason:
-      defaultStockAdjustmentReason("RESTOCK"),
+      defaultStockAdjustmentReason(movementType),
       note: "",
     });
     setStockDrawerOpen(true);
   }
 
   function updateStockForm(name, value) {
+    if (
+      name === "type" &&
+      !["RESTOCK", "LOSS"].includes(value)
+    ) return;
+
     setStockForm((current) => ({
       ...current,
       [name]: value,
       ...(name === "type"
         ? {
+            acquisitionUnitCost: "",
+            acquisitionEvidenceReference: "",
+
             quantity: "",
             newStockQty: "",
             reason:
@@ -1561,6 +1703,15 @@ export default function InventoryDetail() {
     const qty = Number(stockForm.quantity);
     const newQty = Number(stockForm.newStockQty);
     const currentQty = productStock(product);
+
+    const costError = acquisitionError(
+      stockForm, currentQty, costAccess
+    );
+
+    if (costError) {
+      toast.error(costError);
+      return false;
+    }
 
     const reason = cleanString(
       stockForm.reason,
@@ -1583,7 +1734,7 @@ export default function InventoryDetail() {
       return false;
     }
 
-    if (!["RESTOCK", "LOSS", "CORRECTION"].includes(type)) {
+    if (!["RESTOCK", "LOSS"].includes(type)) {
       toast.error("Choose a stock movement type");
       return false;
     }
@@ -1626,6 +1777,10 @@ export default function InventoryDetail() {
         newStockQty: type === "CORRECTION" ? Number(stockForm.newStockQty) : undefined,
         reason: stockForm.reason,
         note: stockForm.note,
+        ...(costAccess.active && costAccess.owner ? {
+          acquisitionUnitCost: stockForm.acquisitionUnitCost,
+          acquisitionEvidenceReference: stockForm.acquisitionEvidenceReference,
+        } : {}),
       });
 
       toast.success("Stock updated");
@@ -1649,7 +1804,8 @@ export default function InventoryDetail() {
   const listingStatus = productListingStatus(product);
   const attributes = useMemo(() => normalizedCategoryAttributes(product), [product]);
   const images = productImages(product);
-  const hasApprovedPhoto = images.length > 0;
+  const approvedPhotoCount = getApprovedProductImages(product).length;
+  const hasApprovedPhoto = approvedPhotoCount > 0;
   const listingQuality = useMemo(
     () => evaluateMarketplaceListingQuality({
       title: listingForm.title,
@@ -1696,6 +1852,7 @@ export default function InventoryDetail() {
 
   const qty = productStock(product);
   const reserved = productReserved(product);
+  const availableToSell = Math.max(0, qty - reserved);
   const costPrice = Number(product?.costPrice || 0);
   const sellPrice = Number(product?.sellPrice || product?.price || 0);
   const minStockLevel = Number(product?.minStockLevel || 0);
@@ -1711,7 +1868,7 @@ export default function InventoryDetail() {
         <div className="svx-detail-shell">
           <button type="button" className="svx-detail-back" onClick={() => navigate("/app/inventory")}>
             <ArrowLeft size={18} strokeWidth={2.4} />
-            <span>Inventory</span>
+            <span>Products & Stock</span>
           </button>
 
           <section className="svx-detail-card">
@@ -1725,204 +1882,218 @@ export default function InventoryDetail() {
   return (
     <main className="svx-detail-page">
       <div className="svx-detail-shell">
-        <header className="svx-detail-hero">
-          <div className="svx-detail-hero-copy">
+        <header className="svx-detail-hero" aria-label="Product header">
+          <div className="svx-p06-header-toolbar">
             <button type="button" className="svx-detail-back" onClick={() => navigate("/app/inventory")}>
-              <ArrowLeft size={18} strokeWidth={2.4} />
-              <span>Inventory</span>
+              <ArrowLeft size={17} strokeWidth={2.2} aria-hidden="true" />
+              <span>Products &amp; Stock</span>
             </button>
-
-            <div className="svx-detail-kicker-row">
-              <StatusText tone={status.tone}>{status.label}</StatusText>
-              <StatusText tone={imageStatus.tone}>{imageStatus.label}</StatusText>
+            <div className="svx-detail-hero-actions">
+              <button
+                type="button"
+                className="svx-detail-secondary-button"
+                onClick={() => openStockDrawer("RESTOCK")}
+              >
+                <Warehouse size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span>Update stock</span>
+              </button>
+              <Link
+                to={`/app/inventory/${product.id}/edit`}
+                className="svx-detail-primary-button"
+              >
+                <Edit3 size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span>Edit product</span>
+              </Link>
             </div>
-
+          </div>
+          <div className="svx-detail-hero-copy">
             <h1 className="svx-detail-product-title">{product?.name || "Product"}</h1>
-
-            <div className="svx-detail-hero-meta">
-              <span>Brand: {product?.brand || "No brand"}</span>
+            <div className="svx-detail-hero-meta" aria-label="Product identifiers">
+              {product?.sku && <span>SKU: {String(product.sku).replaceAll("_", " ")}</span>}
+              {product?.brand && <span>Brand: {product.brand}</span>}
               <span>Category: {category}</span>
               <span>{branchLabel(product)}</span>
             </div>
-
-            <p>{status.text}</p>
-          </div>
-
-          <div className="svx-detail-hero-actions">
-            <button
-              type="button"
-              className="svx-detail-secondary-button"
-              onClick={() => openStockDrawer("RESTOCK")}
-            >
-              <Warehouse size={16} strokeWidth={2.35} />
-              <span>Update stock</span>
-            </button>
-
-            <Link
-              to={`/app/inventory/${product.id}/edit`}
-              className="svx-detail-primary-button"
-            >
-              <Edit3 size={16} strokeWidth={2.35} />
-              <span>Edit product</span>
-            </Link>
+            <p className={`svx-p06-header-stock-note is-${status.tone}`}>{status.text}</p>
           </div>
         </header>
 
-        <div className="svx-detail-layout">
-          <div className="svx-detail-main">
-            <DetailSection
-              icon={PackageCheck}
-              title="Product overview"
-              text="Clear product information for sales, stock control, and product image preparation."
-            >
-              <div
-                className={cx(
-                  "svx-detail-overview-grid",
-                  !images.length &&
-                    "is-without-image",
-                )}
-              >
-                {images.length ? (
-                  <Gallery
-                    product={product}
-                    onViewImage={setImagePreview}
-                  />
-                ) : (
-                  <Link
-                    to={`/app/inventory/${product.id}/images?setup=1`}
-                    className="svx-detail-add-photo"
-                  >
-                    <span
-                      className="svx-detail-add-photo-icon"
-                      aria-hidden="true"
-                    >
-                      <ImagePlus
-                        size={22}
-                        strokeWidth={2.3}
-                      />
-                    </span>
+        {/* STORVEX_P06_DETAILS_TABS_V1 */}
+        <div
+          className="svx-p05-tabs svx-p06-detail-tabs"
+          role="tablist"
+          aria-label="Product Details sections"
+        >
+          <button
+            type="button"
+            id="svx-p06-tab-overview"
+            role="tab"
+            aria-controls="svx-p06-product-panel"
+            aria-selected={activeDetailTab === "overview"}
+            className={activeDetailTab === "overview" ? "is-active" : ""}
+            onClick={() => setActiveDetailTab("overview")}
+          >
+            Product overview
+          </button>
+          <button
+            type="button"
+            id="svx-p06-tab-marketplace"
+            role="tab"
+            aria-controls="svx-p06-product-panel"
+            aria-selected={activeDetailTab === "marketplace"}
+            className={activeDetailTab === "marketplace" ? "is-active" : ""}
+            onClick={() => {
+              setActiveDetailTab("marketplace");
+              setListingEditorOpen(true);
+            }}
+          >
+            Marketplace details
+          </button>
+        </div>
 
-                    <span className="svx-detail-add-photo-copy">
-                      <strong>Add product photos</strong>
-                      <small>
-                        Add and prepare a clear photo so staff can
-                        recognise this product and it can be published
-                        to the marketplace.
-                      </small>
-                    </span>
+        <div
+          id="svx-p06-product-panel"
+          role="tabpanel"
+          aria-labelledby={
+            activeDetailTab === "overview"
+              ? "svx-p06-tab-overview"
+              : "svx-p06-tab-marketplace"
+          }
+          className={`svx-detail-layout ${
+            activeDetailTab === "overview"
+              ? "is-overview-tab"
+              : "is-marketplace-tab"
+          }`}
+        >
+          <div className="svx-detail-main" data-marketplace-extras={showMarketplaceExtras}>
+            <div className="svx-p06-gallery-slot">
+              <section className="svx-detail-card svx-p06-gallery-card" aria-label="Product photos">
+  {images.length ? (
+    <Gallery product={product} onViewImage={setImagePreview} />
+  ) : (
+    <div className="svx-p06-empty-gallery">
+      <ImagePlus size={54} strokeWidth={1.5} aria-hidden="true" />
+      <h2>No product images yet</h2>
+      <p>No photos have been added to this product.</p>
+    </div>
+  )}
+</section>
+            </div>
 
-                    <ChevronRight
-                      size={18}
-                      strokeWidth={2.4}
-                    />
-                  </Link>
-                )}
 
-                <div className="svx-detail-info-grid">
-                  <InfoRow label="Product name" value={product?.name} />
-                  <InfoRow label="Brand" value={product?.brand || "Not set"} />
-                  <InfoRow label="Category" value={category} />
-                  <InfoRow label="Type" value={product?.subcategory || product?.subcategoryOther || "Not set"} />
-                  <InfoRow label="SKU" value={product?.sku || "Not set"} />
-                  <InfoRow label="Barcode" value={product?.barcode || "Not set"} />
-                  <InfoRow label="Serial / IMEI" value={product?.serial || "Not tracked"} />
-                  <InfoRow label="Status" value={product?.isActive === false ? "Inactive" : "Active"} tone={product?.isActive === false ? "danger" : "success"} />
-                </div>
-              </div>
-            </DetailSection>
-
-            <DetailSection
-              icon={Layers3}
-              title="Category details"
-              text="Category-aware product details saved for this product."
-            >
-              {attributes.length ? (
-                <div className="svx-detail-attribute-grid">
-                  {attributes.map((item) => (
-                    <InfoRow key={item.key} label={item.label} value={item.value} />
-                  ))}
-                </div>
-              ) : (
-                <EmptyState title="No category details yet" text="Edit the product to add processor, memory, condition, unit, size, or other category-specific details." />
-              )}
-            </DetailSection>
-
+<div className="svx-p06-marketplace-slot">
             <DetailSection
               icon={ShoppingCart}
               title="Marketplace readiness"
               text="See what is ready and the next action needed before this product can be published."
             >
               <div className="svx-detail-readiness">
-                <div className="svx-detail-marketplace-summary">
-                  <div>
-                    <div className="svx-detail-marketplace-title-row">
-                      <h3>
-                        {isPublished
-                          ? "Published"
-                          : !hasApprovedPhoto
-                            ? "Add product photos"
-                            : !listingDetailsComplete
-                              ? "Complete marketplace details"
-                              : "Ready to publish"}
-                      </h3>
 
-                      <StatusText
-                        tone={
-                          isPublished
-                            ? "success"
-                            : hasApprovedPhoto &&
-                                listingDetailsComplete
-                              ? "success"
-                              : "warning"
-                        }
-                      >
-                        {isPublished
-                          ? "Published"
-                          : hasApprovedPhoto &&
-                              listingDetailsComplete
-                            ? "Ready"
-                            : "Action needed"}
-                      </StatusText>
-                    </div>
+{/* STORVEX_P06_READINESS_CHECKLIST_V2 */}
+<div className="svx-detail-marketplace-summary svx-p06-readiness-checklist">
+  <div className="svx-detail-marketplace-title-row">
+    <h3>
+      {isPublished
+        ? "Published"
+        : !hasApprovedPhoto
+          ? images.length
+            ? "Photo approval needed"
+            : "Product photo needed"
+          : !listingDetailsComplete ||
+              !marketplaceCategoryPathComplete
+            ? "Complete listing details"
+            : "Ready to publish"}
+    </h3>
+    <StatusText
+      tone={
+        isPublished ||
+        (hasApprovedPhoto &&
+          listingDetailsComplete &&
+          marketplaceCategoryPathComplete)
+          ? "success"
+          : "warning"
+      }
+    >
+      {isPublished
+        ? "Published"
+        : hasApprovedPhoto &&
+            listingDetailsComplete &&
+            marketplaceCategoryPathComplete
+          ? "Ready"
+          : "Action needed"}
+    </StatusText>
+  </div>
 
-                    <p>
-                      {isPublished
-                        ? "This product is visible in the marketplace."
-                        : !hasApprovedPhoto
-                          ? "Add and approve one prepared product photo before publishing."
-                          : !listingDetailsComplete
-                            ? "Add the public title, category, price, and description."
-                            : "The product photo and marketplace details are complete."}
-                    </p>
-                  </div>
+  <p className="svx-p06-readiness-intro">
+    {isPublished
+      ? "This product is published in your Marketplace."
+      : !hasApprovedPhoto
+        ? images.length
+          ? "Your photos are saved. Approve at least one prepared photo for Marketplace."
+          : "Add a product photo, then prepare and approve it."
+        : !listingDetailsComplete ||
+            !marketplaceCategoryPathComplete
+          ? "Your photo is approved. Complete the listing details."
+          : "All checked requirements are complete. You can publish."}
+  </p>
 
-                  <div className="svx-detail-marketplace-facts">
-                    <span>
-                      <strong>{images.length}</strong>
-                      {images.length === 1
-                        ? " photo ready"
-                        : " photos ready"}
-                    </span>
+  <div className="svx-p06-readiness-rows">
+    <div className="svx-p06-readiness-row">
+      <span className="svx-p06-readiness-icon" aria-hidden="true">
+        {hasApprovedPhoto ? "✓" : "!"}
+      </span>
+      <div className="svx-p06-readiness-copy">
+        <strong>Product photos</strong>
+        <span>
+          {images.length} saved / {approvedPhotoCount} approved
+        </span>
+      </div>
+      <span className={
+        hasApprovedPhoto
+          ? "svx-p06-readiness-state is-ready"
+          : "svx-p06-readiness-state is-needed"
+      }>
+        {hasApprovedPhoto ? "Ready" : "Needs action"}
+      </span>
+    </div>
 
-                    <span>
-                      <strong>
-                        {listingDetailsComplete
-                          ? "Complete"
-                          : "Incomplete"}
-                      </strong>
-                      Marketplace details
-                    </span>
-                  </div>
-                </div>
+    <div className="svx-p06-readiness-row">
+      <span className="svx-p06-readiness-icon" aria-hidden="true">
+        {listingDetailsComplete &&
+        marketplaceCategoryPathComplete ? "✓" : "!"}
+      </span>
+      <div className="svx-p06-readiness-copy">
+        <strong>Listing details</strong>
+        <span>
+          {listingDetailsComplete &&
+          marketplaceCategoryPathComplete
+            ? "Required information complete"
+            : "Required information incomplete"}
+        </span>
+      </div>
+      <span className={
+        listingDetailsComplete &&
+        marketplaceCategoryPathComplete
+          ? "svx-p06-readiness-state is-ready"
+          : "svx-p06-readiness-state is-needed"
+      }>
+        {listingDetailsComplete &&
+        marketplaceCategoryPathComplete
+          ? "Ready"
+          : "Needs action"}
+      </span>
+    </div>
+  </div>
+</div>
 
-                <div className="svx-detail-readiness-actions">
+<div className="svx-detail-readiness-actions">
                   {!hasApprovedPhoto ? (
                     <Link
                       to={`/app/inventory/${product.id}/images?setup=1`}
                       className="svx-detail-primary-button"
                     >
                       <ImagePlus size={16} strokeWidth={2.35} />
-                      <span>Add product photos</span>
+                      <span>{images.length ? "Prepare photos" : "Add photos"}</span>
                     </Link>
                   ) : (
                     <Link
@@ -1941,26 +2112,16 @@ export default function InventoryDetail() {
                         ? "svx-detail-secondary-button"
                         : "svx-detail-primary-button"
                     }
-                    onClick={() =>
-                      setListingEditorOpen(
-                        (current) => !current
-                      )
-                    }
+                    onClick={() => {
+                      setActiveDetailTab("marketplace");
+                      setListingEditorOpen(true);
+                    }}
                   >
                     <ClipboardList
                       size={16}
                       strokeWidth={2.35}
                     />
-                    <span>
-                      {listingEditorOpen
-                        ? "Close marketplace details"
-                        : isPublished
-                          ? "Edit marketplace details"
-                          : listingDetailsComplete &&
-                              marketplaceCategoryPathComplete
-                            ? "Edit marketplace details"
-                            : "Complete marketplace details"}
-                    </span>
+                    <span>Edit details</span>
                   </button>
 
                   {!isPublished &&
@@ -1970,7 +2131,7 @@ export default function InventoryDetail() {
                     <AsyncButton
                       type="button"
                       loading={listingSaving === "publish"}
-                      loadingText="Publishing..."
+                      loadingText="Publishing"
                       className="svx-detail-primary-button"
                       onClick={publishListing}
                       disabled={Boolean(listingSaving)}
@@ -1998,6 +2159,12 @@ export default function InventoryDetail() {
                   ) : null}
                 </div>
 
+
+              </div>
+            </DetailSection>
+            </div>
+            {/* STORVEX_P06_MARKETPLACE_40_60_TAB_V1 — Existing editor, separate column */}
+            <div className="svx-p06-marketplace-editor-slot">
                 {listingEditorOpen ? (
                   <div className="svx-detail-listing-editor">
                     <div className="svx-detail-listing-editor-head">
@@ -2013,7 +2180,19 @@ export default function InventoryDetail() {
                       </StatusText>
                     </div>
 
-                    <div className="svx-detail-listing-compact-form">
+                    <button
+                      type="button"
+                      className="svx-p06-additional-toggle"
+                      aria-expanded={showMarketplaceExtras}
+                      aria-controls="svx-p06-additional-options"
+                      onClick={() => setShowMarketplaceExtras((open) => !open)}
+                    >
+                      <span>Additional options</span>
+                      <span className="svx-p06-additional-toggle-hint">Specifications and sale pricing</span>
+                      <span aria-hidden="true">{showMarketplaceExtras ? "−" : "+"}</span>
+                    </button>
+
+                    <div id="svx-p06-additional-options" className="svx-detail-listing-compact-form">
                       <label className="svx-detail-listing-field">
                         <span>Marketplace title</span>
                         <input
@@ -2189,6 +2368,51 @@ export default function InventoryDetail() {
                         </div>
                       ) : null}
 
+                      <section className="svx-detail-listing-sale-box" aria-label="Marketplace specifications">
+                        <div className="svx-detail-listing-sale-head">
+                          <div>
+                            <strong>Marketplace specifications</strong>
+                            <span>Only details you save here are included in your public listing.</span>
+                          </div>
+                          {marketplaceSpecificationFields.length ? (
+                            <button type="button" onClick={copyInventorySpecifications}
+                              disabled={Boolean(listingSaving)}>
+                              Use inventory specifications
+                            </button>
+                          ) : null}
+                        </div>
+                        {marketplaceSpecificationFields.length ? (
+                          <div className="svx-detail-listing-field-grid">
+                            {marketplaceSpecificationFields.map((field) => (
+                              <label key={field.name} className="svx-detail-listing-field">
+                                <span>{field.label}</span>
+                                {field.type === "select" ? (
+                                  <select
+                                    value={listingForm.attributes?.[field.name] ?? ""}
+                                    onChange={(event) => updateMarketplaceSpecification(field.name, event.target.value)}
+                                    disabled={Boolean(listingSaving)}>
+                                    <option value="">Not specified</option>
+                                    {(field.options || []).map((option) => (
+                                      <option key={option} value={option}>{option}</option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <input type={field.type === "number" ? "number" : "text"}
+                                    min={field.type === "number" ? "0" : undefined}
+                                    maxLength={field.type === "number" ? undefined : 160}
+                                    value={listingForm.attributes?.[field.name] ?? ""}
+                                    placeholder={field.placeholder || "Optional"}
+                                    onChange={(event) => updateMarketplaceSpecification(field.name, event.target.value)}
+                                    disabled={Boolean(listingSaving)} />
+                                )}
+                              </label>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="svx-detail-publish-note">No category-specific fields are configured for this inventory category.</p>
+                        )}
+                      </section>
+
                       {isOwner ? (
                         <div className="svx-detail-listing-sale-box">
                           <div className="svx-detail-listing-sale-head">
@@ -2345,14 +2569,14 @@ export default function InventoryDetail() {
                           size={16}
                           strokeWidth={2.35}
                         />
-                        <span>Save marketplace details</span>
+                        <span>Save draft</span>
                       </AsyncButton>
 
                       {!isPublished ? (
                         <AsyncButton
                           type="button"
                           loading={listingSaving === "publish"}
-                          loadingText="Publishing..."
+                          loadingText="Publishing"
                           className="svx-detail-primary-button"
                           onClick={publishListing}
                           disabled={
@@ -2376,8 +2600,7 @@ export default function InventoryDetail() {
                     ) : null}
                   </div>
                 ) : null}
-              </div>
-            </DetailSection>
+            </div>
 
           </div>
 
@@ -2386,54 +2609,8 @@ export default function InventoryDetail() {
               icon={Boxes}
               title="Stock and pricing"
               text="Current availability and selling information for this branch."
-            >
-              <div className="svx-detail-side-stack">
-                <InfoRow
-                  label="Current stock"
-                  value={formatNumber(qty)}
-                  tone={status.tone}
-                />
-                <InfoRow
-                  label="Reserved"
-                  value={formatNumber(reserved)}
-                />
-                <InfoRow
-                  label="Low stock alert"
-                  value={
-                    minStockLevel > 0
-                      ? formatNumber(minStockLevel)
-                      : "Not set"
-                  }
-                />
-                <InfoRow
-                  label="Cost price"
-                  value={formatMoney(costPrice)}
-                />
-                <InfoRow
-                  label="Selling price"
-                  value={formatMoney(sellPrice)}
-                />
-                <InfoRow
-                  label="Branch"
-                  value={branchLabel(product)}
-                />
-              </div>
-
-              <button
-                type="button"
-                className="svx-detail-secondary-button svx-detail-stock-action"
-                onClick={() =>
-                  openStockDrawer("RESTOCK")
-                }
-              >
-                <Warehouse
-                  size={16}
-                  strokeWidth={2.35}
-                />
-                <span>Update stock</span>
-              </button>
-
-              <Link
+            action={
+<Link
                 to={`/app/inventory/stock-history?productId=${encodeURIComponent(product.id)}`}
                 className="svx-detail-stock-history-link"
               >
@@ -2441,12 +2618,46 @@ export default function InventoryDetail() {
                   size={15}
                   strokeWidth={2.3}
                 />
-                <span>View stock history</span>
+                <span>View history</span>
                 <ChevronRight
                   size={15}
                   strokeWidth={2.4}
                 />
               </Link>
+}>
+              <div className="svx-detail-side-stack">
+<StockMetric icon={Tag}
+                  label="Selling price"
+                  value={formatMoney(sellPrice)}
+                />
+<StockMetric icon={Coins}
+                  label="Cost price"
+                  value={formatMoney(costPrice)}
+                />
+<StockMetric icon={PackageCheck}
+                  label="Current stock"
+                  value={formatNumber(qty)}
+                  tone={status.tone}
+                />
+<StockMetric icon={PackageCheck}
+                  label="Available to sell"
+                  value={formatNumber(availableToSell)}
+                  tone={availableToSell === 0 ? "danger" : "success"}
+                />
+
+</div>
+
+<div className="svx-p06-stock-metadata">
+  <InfoRow label="Brand" value={product?.brand || "Not set"} />
+  <InfoRow label="Category" value={category} />
+  <InfoRow label="Type" value={product?.subcategory || product?.subcategoryOther || "Not set"} />
+  <InfoRow label="Status" value={product?.isActive === false ? "Inactive" : "Active"} tone={product?.isActive === false ? "danger" : "success"} />
+  <InfoRow label="SKU" value={product?.sku || "Not set"} />
+  <InfoRow label="Barcode" value={product?.barcode || "Not set"} />
+  <InfoRow label="Serial / IMEI" value={product?.serial || "Not tracked"} />
+</div>
+
+
             </DetailSection>
           </aside>
         </div>
@@ -2463,7 +2674,7 @@ export default function InventoryDetail() {
           onClose={() => setImagePreview(null)}
         />
 
-        <StockUpdateDrawer
+        <StockUpdateDrawer costAccess={costAccess}
           open={stockDrawerOpen}
           product={product}
           form={stockForm}

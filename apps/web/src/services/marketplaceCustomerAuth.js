@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "./apiClient";
+import { clearGuestJourneys } from "./marketplaceGuestJourney";
 
 const TOKEN_KEY =
   "storvex_marketplace_customer_token_v1";
@@ -115,6 +116,7 @@ export function saveMarketplaceCustomerSession(
     return;
   }
 
+  if (storage.getItem(TOKEN_KEY) !== token || getStoredMarketplaceCustomer()?.id !== customer.id) clearGuestJourneys();
   storage.setItem(TOKEN_KEY, token);
   storage.setItem(
     CUSTOMER_KEY,
@@ -135,6 +137,7 @@ export function clearMarketplaceCustomerSession() {
 
   if (!storage) return;
 
+  clearGuestJourneys();
   storage.removeItem(TOKEN_KEY);
   storage.removeItem(CUSTOMER_KEY);
   storage.removeItem(EXPIRY_KEY);
@@ -208,7 +211,7 @@ export async function marketplaceCustomerRequest(
   if (!response.ok) {
     if (
       response.status === 401 &&
-      token
+      token && token === getMarketplaceCustomerToken()
     ) {
       clearMarketplaceCustomerSession();
     }
@@ -374,4 +377,13 @@ export async function resetMarketplaceCustomerPassword(
       token: "",
     },
   );
+}
+
+export function requestMarketplaceCustomerOtp(payload) {
+  return marketplaceCustomerRequest("/marketplace/customer/otp/request", { method:"POST",body:payload,token:"" });
+}
+export async function verifyMarketplaceCustomerOtp(payload) {
+  const result=await marketplaceCustomerRequest("/marketplace/customer/otp/verify",{method:"POST",body:payload,token:""});
+  saveMarketplaceCustomerSession(result);
+  return result;
 }

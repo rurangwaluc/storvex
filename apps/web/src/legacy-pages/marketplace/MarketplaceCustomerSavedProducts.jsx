@@ -228,14 +228,6 @@ function SavedProductCard({
       </div>
 
       <div className="svx-account-saved-actions">
-        <Link
-          to={productUrl(item)}
-          className="svx-account-saved-view"
-        >
-          View product
-          <ArrowRight size={16} />
-        </Link>
-
         <button
           type="button"
           className="svx-account-saved-cart"
@@ -247,6 +239,15 @@ function SavedProductCard({
             ? "Add another"
             : "Add to cart"}
         </button>
+        <details className="ba03-saved-more"><summary aria-label="More product actions">…</summary><div>        <Link
+          to={productUrl(item)}
+          className="svx-account-saved-view"
+        >
+          View product
+          <ArrowRight size={16} />
+        </Link>
+
+
 
         <button
           type="button"
@@ -278,6 +279,7 @@ function SavedProductCard({
           <Trash2 size={15} />
           Remove
         </button>
+</div></details>
       </div>
     </article>
   );
@@ -319,7 +321,7 @@ export default function MarketplaceCustomerSavedProducts() {
     <section className="svx-account-saved-section">
       <div className="svx-customer-account-section-heading">
         <div>
-          <h2>Saved products</h2>
+          <h2>Saved items</h2>
 
           <p>
             Products you kept for later.

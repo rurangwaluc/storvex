@@ -75,20 +75,20 @@
   .svx-category-route .svx-category-page__intro {
     display: grid;
     grid-template-areas:
-      "media copy"
-      "search search";
-    grid-template-columns:
-      190px
-      minmax(0, 1fr);
+      "copy media"
+      "search media";
+    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-rows: auto auto;
     align-items: center;
-    column-gap: 28px;
-    row-gap: 20px;
+    column-gap: 24px;
+    row-gap: 16px;
+    padding: 22px;
   }
 
   .svx-category-route .svx-category-page__hero-media {
     grid-area: media;
-    width: 190px;
-    height: 112px;
+    width: 100%;
+    height: 166px;
   }
 
   .svx-category-route .svx-category-page__intro-copy {
@@ -125,15 +125,13 @@
   }
 
   .svx-category-route .svx-category-page__intro {
-    grid-template-columns:
-      148px
-      minmax(0, 1fr);
-    column-gap: 22px;
+    grid-template-columns: minmax(0, 1fr) 156px;
+    column-gap: 16px;
   }
 
   .svx-category-route .svx-category-page__hero-media {
-    width: 148px;
-    height: 94px;
+    width: 100%;
+    height: 132px;
   }
 
   .svx-category-route
@@ -231,7 +229,7 @@
   .svx-category-route .svx-category-page__hero-inner,
   .svx-category-route .svx-category-page__catalogue,
   .svx-category-route .svx-category-trust-strip > div {
-    width: calc(100% - 24px);
+    width: calc(100% - 16px);
   }
 
   /* Compact breadcrumb. */
@@ -553,56 +551,34 @@
 }
 
 /* =========================================================
-   FINAL RESPONSIVE PRODUCT GRID CONTRACT
+   CATEGORY PRODUCT GRID: 9 desktop, 8 tablet, 6 mobile
+   Server controls item count; CSS controls column layout.
    ========================================================= */
-
 .svx-category-route .svx-commerce-product-grid {
-  display: grid !important;
-  width: 100% !important;
-  grid-template-columns:
-    repeat(4, minmax(0, 1fr)) !important;
-  align-items: stretch !important;
-  gap: 16px !important;
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1180px) {
   .svx-category-route .svx-commerce-product-grid {
-    grid-template-columns:
-      repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 }
 
-@media (max-width: 980px) {
+@media (max-width: 700px) {
   .svx-category-route .svx-commerce-product-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-  }
-}
-
-@media (max-width: 520px) {
-  .svx-category-route .svx-commerce-product-grid {
-    grid-template-columns:
-      minmax(0, 1fr) !important;
-    gap: 12px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 }
 
 @media (max-width: 360px) {
   .svx-category-route .svx-commerce-product-grid {
-    grid-template-columns:
-      minmax(0, 1fr) !important;
-  }
-}
-
-
-/* One unchanged product card per row from 520px and below. */
-
-@media (max-width: 520px) {
-  .svx-category-route .svx-commerce-product-grid {
-    grid-template-columns:
-      minmax(0, 1fr) !important;
-    gap: 14px !important;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -832,7 +808,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #139ef2;
+    border: 1px solid var(--svx-category-primary);
     background: #139ef2;
     color: #ffffff;
   }

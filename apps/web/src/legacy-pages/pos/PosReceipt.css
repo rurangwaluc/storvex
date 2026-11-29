@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 .svx-receipt-page {
   --receipt-surface: #ffffff;
@@ -14,8 +14,8 @@
   --receipt-orange-soft: #fff4df;
   --receipt-red: #ef4444;
   --receipt-red-soft: #fff0f0;
-  --receipt-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --receipt-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --receipt-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --receipt-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   display: grid;
   gap: 22px;
@@ -1320,4 +1320,62 @@
 
 .svx-receipt-tax-state.is-taxed {
   color: var(--receipt-orange);
+}
+
+/* STORVEX_S05_RETURN_CONDITION */
+.svx-receipt-refund-row .svx-return-conditions {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  border: 0;
+}
+.svx-return-conditions legend {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+.svx-receipt-refund-row .svx-return-condition {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #d8d8d8;
+  border-radius: 9px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+}
+.svx-return-condition.is-selected {
+  border-color: #ff5961;
+  background: rgba(255,89,97,.05);
+}
+.svx-return-condition input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 3px 0 0;
+  flex: none;
+  accent-color: #ff5961;
+}
+.svx-return-condition strong,
+.svx-return-condition small {
+  display: block;
+}
+.svx-return-condition strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.svx-return-condition small {
+  font-size: 11px;
+  opacity: .75;
+  margin-top: 3px;
+}
+:is(.dark,[data-theme="dark"]) .svx-return-condition {
+  border-color: #424242;
+}
+:is(.dark,[data-theme="dark"]) .svx-return-condition.is-selected {
+  border-color: #ff5961;
 }

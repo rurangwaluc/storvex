@@ -1,4 +1,12 @@
+const isM6Development =
+  process.env.NODE_ENV === "development" &&
+  process.env.STORVEX_M6_WEB === "true";
+
 const nextConfig = {
+  ...(isM6Development
+    ? { distDir: ".next-m6" }
+    : {}),
+
   reactStrictMode: true,
   poweredByHeader: false,
 
@@ -116,6 +124,16 @@ function securityHeaders() {
     "'self'",
     "https:",
     "wss:",
+    ...(isM6Development
+      ? [
+          "http://localhost:5109",
+          "http://127.0.0.1:5109",
+          "http://localhost:3001",
+          "http://127.0.0.1:3001",
+          "ws://localhost:3001",
+          "ws://127.0.0.1:3001",
+        ]
+      : []),
     ...(isDevelopment
       ? [
           "http://localhost:5000",

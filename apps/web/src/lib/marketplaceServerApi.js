@@ -120,22 +120,42 @@ const PRIVATE_MARKETPLACE_PRODUCT_FIELDS = new Set([
   "internalNotes",
 ]);
 
-function assertPublicMarketplaceProductPayload(value) {
+// Public store geography is intentional; product/internal geography is not.
+const PUBLIC_STORE_LOCATION_FIELDS = new Set([
+  "countryCode", "area", "locality", "district", "sector",
+]);
+
+function assertPublicMarketplaceProductPayload(value, path = "") {
   if (!value || typeof value !== "object") return;
 
   if (Array.isArray(value)) {
-    value.forEach(assertPublicMarketplaceProductPayload);
+    value.forEach((child) => assertPublicMarketplaceProductPayload(child, path));
     return;
   }
 
   for (const [key, child] of Object.entries(value)) {
+    const childPath = path ? `${path}.${key}` : key;
+
+    if (key === "location" && childPath === "store.location") {
+      if (!child || typeof child !== "object" || Array.isArray(child) ||
+        Object.entries(child).some(([field, data]) =>
+          !PUBLIC_STORE_LOCATION_FIELDS.has(field) ||
+          (data !== null && typeof data !== "string")
+        )) {
+        throw new MarketplaceServerApiError("Marketplace product response contains private fields", {
+          code: "MARKETPLACE_UPSTREAM_INVALID_DATA",
+        });
+      }
+      continue;
+    }
+
     if (PRIVATE_MARKETPLACE_PRODUCT_FIELDS.has(key)) {
       throw new MarketplaceServerApiError("Marketplace product response contains private fields", {
         code: "MARKETPLACE_UPSTREAM_INVALID_DATA",
       });
     }
 
-    assertPublicMarketplaceProductPayload(child);
+    assertPublicMarketplaceProductPayload(child, childPath);
   }
 }
 

@@ -385,7 +385,7 @@ export default function PasswordlessBusinessVerification({ account }) {
             <Link className="svx-business-premium__help" to="/login">
               Need help?
             </Link>
-            <Link className="svx-business-premium__exit" to="/login">
+            <Link className="svx-business-premium__exit" to="/login?exit-setup=1">
               Exit setup
             </Link>
           </div>

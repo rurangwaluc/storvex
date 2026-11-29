@@ -1,6 +1,7 @@
 import { Heart, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import MarketplaceHeader from "./MarketplaceHeader";
+import { MarketplaceFooter } from "./MarketplaceHome";
 import MarketplaceCustomerSavedProducts from "./MarketplaceCustomerSavedProducts";
 import "./MarketplaceCustomerAuth.css";
 import "./MarketplaceCollectionPages.css";
@@ -24,6 +25,7 @@ export default function MarketplaceSavedPage() {
           <MarketplaceCustomerSavedProducts />
         </div>
       </main>
+      <MarketplaceFooter showCta={false} />
     </div>
   );
 }

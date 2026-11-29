@@ -2,6 +2,7 @@ import { ArrowRight, GitCompareArrows } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import MarketplaceHeader from "./MarketplaceHeader";
+import { MarketplaceFooter } from "./MarketplaceHome";
 import { ComparePanel } from "./MarketplaceCustomerPanel";
 import { useMarketplaceCustomerStore } from "./marketplaceCustomerStore";
 import "./MarketplaceCustomerPanel.css";
@@ -28,6 +29,7 @@ export default function MarketplaceComparePage() {
           <ComparePanel store={store} onClose={() => navigate("/marketplace/shop")} notify={(message, type) => type === "error" ? toast.error(message) : toast.success(message)} />
         </div>
       </main>
+      <MarketplaceFooter showCta={false} />
     </div>
   );
 }

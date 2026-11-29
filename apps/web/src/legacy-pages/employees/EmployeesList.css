@@ -886,11 +886,11 @@
 :root[data-theme="dark"] .svx-members-page,
 :root[data-theme="dark"] .svx-member-form-drawer-panel,
 :root[data-theme="dark"] .svx-member-drawer-panel {
-  --color-bg: #06111f;
+  --color-bg: #161616;
   --color-card: #1f1f20;
   --color-surface: #1f1f20;
   --color-surface-2: rgba(13, 29, 50, 0.74);
-  --color-surface-3: #10243f;
+  --color-surface-3: #222222;
   --color-text: #ffffff;
   --color-text-muted: rgba(255, 255, 255, 0.72);
   --color-border: rgba(255, 255, 255, 0.105);

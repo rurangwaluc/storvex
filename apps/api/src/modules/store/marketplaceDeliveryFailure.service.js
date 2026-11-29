@@ -1,3 +1,9 @@
+async function withTimeline(client, request) {
+  if (!request) return request;
+  const timelineEvents = await client.$queryRaw`SELECT "id"::text AS "id", "status"::text AS "status", "occurredAt" FROM public."MarketplaceOrderTimelineEvent" WHERE "tenantId" = ${request.tenantId} AND "requestId" = ${request.id} ORDER BY "occurredAt" DESC, "id" DESC`;
+  return {...request, timelineEvents};
+}
+
 "use strict";
 
 const prisma =
@@ -112,7 +118,8 @@ async function lockMarketplaceOrder(
           "id",
           "status",
           "saleId",
-          "fulfilmentMethod",
+          "paymentMethod",
+        "fulfilmentMethod",
           "fulfilmentBranchId",
           "deliveryFailedAt",
           "deliveryFailureReason"
@@ -172,6 +179,7 @@ async function failMarketplaceDelivery({
 
   return prisma.$transaction(
     async (tx) => {
+      await tx.$queryRaw`SELECT set_config('storvex.mp03t_actor', ${JSON.stringify({tenantId, requestId, actorId: userId})}, true)`;
       const locked =
         await lockMarketplaceOrder(
           tx,
@@ -186,6 +194,8 @@ async function failMarketplaceDelivery({
           "MARKETPLACE_ORDER_NOT_FOUND",
         );
       }
+
+      require("../marketplace/marketplaceM6PurchaseBoundary").assertLegacyFulfilmentAllowed(locked);
 
       if (
         locked.status ===
@@ -220,7 +230,7 @@ async function failMarketplaceDelivery({
 
         return {
           alreadyFailed: true,
-          request: existing,
+          request: await withTimeline(tx, existing),
         };
       }
 
@@ -462,7 +472,7 @@ async function failMarketplaceDelivery({
 
       return {
         alreadyFailed: false,
-        request: failed,
+        request: await withTimeline(tx, failed),
       };
     },
     {

@@ -44,6 +44,7 @@ function harness() {
       },
     },
     "./app": {
+      locals: {},
       listen(port, host, callback) {
         assert.equal(host, "0.0.0.0");
         listenCallback = callback;
@@ -82,6 +83,20 @@ function harness() {
           },
         };
       },
+    },
+    "./modules/marketplace/marketplaceM3PrivateWebhookHost": {
+      async bootstrapM3PrivateWebhookHost() { return null; },
+    },
+    "./modules/marketplace/marketplaceM3RecoveryLoop": {
+      createM3RecoveryLoop() {
+        throw new Error("M3 loop must not start without a private host");
+      },
+    },
+    "./modules/marketplace/marketplaceM6LiveHostBootstrap": {
+      async bootstrapM6LiveEvidenceHost() { return null; },
+    },
+    "./modules/marketplace/marketplaceM6BuyerReviewBootstrap": {
+      async bootstrapM6BuyerReviewHost() { return null; },
     },
   };
 

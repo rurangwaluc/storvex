@@ -414,7 +414,7 @@
 
 .svx-branch-row-main .svx-branch-code-mark {
   padding: 0 !important;
-  font-family: var(--settings-heading-font, "Archivo", system-ui, sans-serif);
+  font-family: var(--settings-heading-font, "Plus Jakarta Sans", system-ui, sans-serif);
   letter-spacing: -0.02em;
 }
 

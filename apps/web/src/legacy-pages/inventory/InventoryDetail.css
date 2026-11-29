@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 .svx-detail-page {
   --detail-page: #ffffff;
@@ -12,8 +12,8 @@
   --detail-success: #10b981;
   --detail-warning: #f59e0b;
   --detail-danger: #ef4444;
-  --detail-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --detail-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --detail-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --detail-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --detail-shadow: 0 24px 70px rgba(15, 45, 90, 0.07);
 
   width: 100%;
@@ -3685,4 +3685,2983 @@ body[data-theme="light"]
   filter: none !important;
   text-shadow: none !important;
   transform: none !important;
+}
+
+
+/* STORVEX P06 — INTERNAL PRODUCT DETAILS VISUAL ALIGNMENT
+   Visual-only treatment; stock, role, images and marketplace logic stay intact.
+   Palette follows Products & Stock. Never tint the dark canvas navy. */
+.svx-detail-page {
+  --detail-page: #ffffff;
+  --detail-card: #ffffff;
+  --detail-soft: #f7f8fa;
+  --detail-text: #161616;
+  --detail-muted: #596579;
+  --detail-border: #e5e9ef;
+  --detail-primary: #ff5961;
+  --detail-primary-soft: #fff2f3;
+  --detail-success: #148a46;
+  --detail-warning: #b56b00;
+  --detail-danger: #df404b;
+  --detail-shadow: none;
+  background: var(--detail-page);
+  color: var(--detail-text);
+  overflow-x: clip;
+}
+:root[data-theme="dark"] .svx-detail-page,
+.svx-shell-frame[data-svx-theme="dark"] .svx-detail-page {
+  --detail-page: #141414;
+  --detail-card: #202020;
+  --detail-soft: #272727;
+  --detail-text: #f5f5f5;
+  --detail-muted: #b3b3b3;
+  --detail-border: #383838;
+  --detail-primary: #ff5961;
+  --detail-primary-soft: #352426;
+  --detail-success: #69d395;
+  --detail-warning: #ffc06d;
+  --detail-danger: #ff8186;
+  --detail-shadow: none;
+  background: #141414;
+}
+:root[data-theme="dark"] body:has(.svx-detail-page),
+:root[data-theme="dark"] main:has(> .svx-detail-page),
+.svx-shell-frame[data-svx-theme="dark"]:has(.svx-detail-page),
+.svx-shell-frame[data-svx-theme="dark"] :is(main,section,div):has(> .svx-detail-page) {
+  background-color: #141414;
+}
+.svx-detail-page .svx-detail-shell {
+  width: min(100%, 1440px);
+  padding: clamp(16px, 2.2vw, 28px) clamp(14px, 2vw, 28px) 40px;
+}
+.svx-detail-page .svx-detail-hero {
+  margin-bottom: 18px;
+  gap: 16px;
+}
+.svx-detail-page .svx-detail-hero h1 {
+  font-size: clamp(25px, 2.3vw, 36px);
+  line-height: 1.16;
+  letter-spacing: -.035em;
+  margin-top: 14px;
+}
+.svx-detail-page .svx-detail-kicker-row {
+  margin-top: 12px;
+  gap: 14px;
+}
+.svx-detail-page .svx-detail-status-text {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+.svx-detail-page .svx-detail-hero-meta {
+  margin-top: 9px;
+  gap: 5px 9px;
+}
+.svx-detail-page .svx-detail-hero-meta span {
+  font-weight: 600;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.svx-detail-page .svx-detail-hero-meta span:not(:last-child)::after {
+  content: " /";
+}
+.svx-detail-page .svx-detail-hero-copy > p {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+.svx-detail-page :is(.svx-detail-primary-button,.svx-detail-secondary-button,.svx-detail-back) {
+  min-height: 42px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none !important;
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.svx-detail-page .svx-detail-primary-button {
+  background: #ff5961;
+  border: 1px solid #ff5961;
+  color: #fff;
+}
+.svx-detail-page .svx-detail-primary-button:hover {
+  background: #ef4c55;
+  border-color: #ef4c55;
+  color: #fff;
+}
+.svx-detail-page .svx-detail-secondary-button,
+.svx-detail-page .svx-detail-back {
+  background: var(--detail-card);
+  border: 1px solid var(--detail-border);
+  color: var(--detail-text);
+}
+.svx-detail-page .svx-detail-secondary-button:hover,
+.svx-detail-page .svx-detail-back:hover {
+  border-color: var(--detail-primary);
+  background: var(--detail-card);
+}
+.svx-detail-page :is(.svx-detail-card,.svx-detail-summary-card,.svx-detail-action-card) {
+  background: var(--detail-card);
+  border: 1px solid var(--detail-border);
+  box-shadow: none !important;
+}
+.svx-detail-page .svx-detail-card {
+  border-radius: 18px;
+  padding: clamp(15px, 1.7vw, 22px);
+}
+.svx-detail-page .svx-detail-section-head {
+  grid-template-columns: 36px minmax(0,1fr);
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 16px;
+}
+.svx-detail-page .svx-detail-section-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--detail-soft);
+  color: var(--detail-text);
+}
+.svx-detail-page .svx-detail-section-title-row h2 {
+  font-size: 17px;
+  font-weight: 750;
+}
+.svx-detail-page .svx-detail-section-head p {
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.svx-detail-page .svx-detail-layout {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 14px;
+}
+.svx-detail-page .svx-detail-side { position: static; }
+.svx-detail-page :is(.svx-detail-main,.svx-detail-side) { gap: 14px; }
+.svx-detail-page .svx-detail-overview-grid { grid-template-columns: minmax(0, 1fr); }
+.svx-detail-page .svx-detail-overview-grid:not(.is-without-image) {
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+}
+.svx-detail-page .svx-detail-add-photo {
+  min-height: 126px;
+  border-radius: 13px;
+  background: var(--detail-soft);
+  border-color: var(--detail-border);
+}
+.svx-detail-page .svx-detail-add-photo-icon {
+  background: var(--detail-card);
+  color: var(--detail-primary);
+}
+.svx-detail-page .svx-detail-add-photo:hover { border-color: var(--detail-primary); }
+.svx-detail-page .svx-detail-info-row {
+  background: var(--detail-soft);
+  border-radius: 10px;
+  min-width: 0;
+}
+.svx-detail-page .svx-detail-info-row :is(span,strong) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.svx-detail-page .svx-detail-marketplace-summary {
+  background: var(--detail-soft);
+  border: 1px solid var(--detail-border);
+  border-radius: 13px;
+  padding: 14px;
+}
+.svx-detail-page .svx-detail-marketplace-title-row {
+  flex-wrap: wrap;
+}
+.svx-detail-page .svx-detail-marketplace-title-row h3 { font-size: 16px; }
+.svx-detail-page .svx-detail-listing-quality,
+.svx-detail-page .svx-detail-listing-editor,
+.svx-detail-page .svx-detail-readiness-list > div {
+  background: var(--detail-soft);
+}
+.svx-detail-page .svx-detail-stock-history-link { color: var(--detail-primary); }
+.svx-detail-page :is(a,button,input,select,textarea):focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 2px;
+}
+.svx-detail-page :is(.svx-detail-readiness-actions,.svx-detail-listing-editor-actions) > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.svx-detail-page :is(.svx-detail-gallery,.svx-detail-thumb-strip,.svx-detail-marketplace-summary,.svx-detail-listing-editor) {
+  min-width: 0;
+  max-width: 100%;
+}
+.svx-detail-page .svx-detail-thumb-strip { overflow-x: clip; }
+@media (max-width: 1180px) {
+  .svx-detail-page .svx-detail-layout { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-overview-grid:not(.is-without-image) {
+    grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);
+  }
+}
+@media (max-width: 720px) {
+  .svx-detail-page .svx-detail-hero { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-hero-actions { justify-content: flex-start; flex-wrap: wrap; }
+  .svx-detail-page .svx-detail-overview-grid:not(.is-without-image) { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-shell { padding-inline: 14px; }
+  .svx-detail-page .svx-detail-hero h1 { font-size: clamp(23px,5.5vw,30px); }
+  .svx-detail-page .svx-detail-readiness-actions { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-readiness-actions > :last-child:nth-child(3) { grid-column: auto; }
+}
+@media (max-width: 430px) {
+  .svx-detail-page .svx-detail-hero-actions > * { flex: 1 1 auto; min-width: 0; }
+  .svx-detail-page .svx-detail-marketplace-facts { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-info-row { align-items: start; }
+}
+
+
+/* STORVEX P06 — INTERNAL PRODUCT DETAILS VISUAL ALIGNMENT
+   Visual-only treatment; stock, role, images and marketplace logic stay intact.
+   Palette follows Products & Stock. Never tint the dark canvas navy. */
+.svx-detail-page {
+  --detail-page: #ffffff;
+  --detail-card: #ffffff;
+  --detail-soft: #f7f8fa;
+  --detail-text: #161616;
+  --detail-muted: #596579;
+  --detail-border: #e5e9ef;
+  --detail-primary: #ff5961;
+  --detail-primary-soft: #fff2f3;
+  --detail-success: #148a46;
+  --detail-warning: #b56b00;
+  --detail-danger: #df404b;
+  --detail-shadow: none;
+  background: var(--detail-page);
+  color: var(--detail-text);
+  overflow-x: clip;
+}
+:root[data-theme="dark"] .svx-detail-page,
+.svx-shell-frame[data-svx-theme="dark"] .svx-detail-page {
+  --detail-page: #141414;
+  --detail-card: #202020;
+  --detail-soft: #272727;
+  --detail-text: #f5f5f5;
+  --detail-muted: #b3b3b3;
+  --detail-border: #383838;
+  --detail-primary: #ff5961;
+  --detail-primary-soft: #352426;
+  --detail-success: #69d395;
+  --detail-warning: #ffc06d;
+  --detail-danger: #ff8186;
+  --detail-shadow: none;
+  background: #141414;
+}
+:root[data-theme="dark"] body:has(.svx-detail-page),
+:root[data-theme="dark"] main:has(> .svx-detail-page),
+.svx-shell-frame[data-svx-theme="dark"]:has(.svx-detail-page),
+.svx-shell-frame[data-svx-theme="dark"] :is(main,section,div):has(> .svx-detail-page) {
+  background-color: #141414;
+}
+.svx-detail-page .svx-detail-shell {
+  width: min(100%, 1440px);
+  padding: clamp(16px, 2.2vw, 28px) clamp(14px, 2vw, 28px) 40px;
+}
+.svx-detail-page .svx-detail-hero {
+  margin-bottom: 18px;
+  gap: 16px;
+}
+.svx-detail-page .svx-detail-hero h1 {
+  font-size: clamp(25px, 2.3vw, 36px);
+  line-height: 1.16;
+  letter-spacing: -.035em;
+  margin-top: 14px;
+}
+.svx-detail-page .svx-detail-kicker-row {
+  margin-top: 12px;
+  gap: 14px;
+}
+.svx-detail-page .svx-detail-status-text {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+.svx-detail-page .svx-detail-hero-meta {
+  margin-top: 9px;
+  gap: 5px 9px;
+}
+.svx-detail-page .svx-detail-hero-meta span {
+  font-weight: 600;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.svx-detail-page .svx-detail-hero-meta span:not(:last-child)::after {
+  content: " /";
+}
+.svx-detail-page .svx-detail-hero-copy > p {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+.svx-detail-page :is(.svx-detail-primary-button,.svx-detail-secondary-button,.svx-detail-back) {
+  min-height: 42px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none !important;
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.svx-detail-page .svx-detail-primary-button {
+  background: #ff5961;
+  border: 1px solid #ff5961;
+  color: #fff;
+}
+.svx-detail-page .svx-detail-primary-button:hover {
+  background: #ef4c55;
+  border-color: #ef4c55;
+  color: #fff;
+}
+.svx-detail-page .svx-detail-secondary-button,
+.svx-detail-page .svx-detail-back {
+  background: var(--detail-card);
+  border: 1px solid var(--detail-border);
+  color: var(--detail-text);
+}
+.svx-detail-page .svx-detail-secondary-button:hover,
+.svx-detail-page .svx-detail-back:hover {
+  border-color: var(--detail-primary);
+  background: var(--detail-card);
+}
+.svx-detail-page :is(.svx-detail-card,.svx-detail-summary-card,.svx-detail-action-card) {
+  background: var(--detail-card);
+  border: 1px solid var(--detail-border);
+  box-shadow: none !important;
+}
+.svx-detail-page .svx-detail-card {
+  border-radius: 18px;
+  padding: clamp(15px, 1.7vw, 22px);
+}
+.svx-detail-page .svx-detail-section-head {
+  grid-template-columns: 36px minmax(0,1fr);
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 16px;
+}
+.svx-detail-page .svx-detail-section-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--detail-soft);
+  color: var(--detail-text);
+}
+.svx-detail-page .svx-detail-section-title-row h2 {
+  font-size: 17px;
+  font-weight: 750;
+}
+.svx-detail-page .svx-detail-section-head p {
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.svx-detail-page .svx-detail-layout {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 14px;
+}
+.svx-detail-page .svx-detail-side { position: static; }
+.svx-detail-page :is(.svx-detail-main,.svx-detail-side) { gap: 14px; }
+.svx-detail-page .svx-detail-overview-grid { grid-template-columns: minmax(0, 1fr); }
+.svx-detail-page .svx-detail-overview-grid:not(.is-without-image) {
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+}
+.svx-detail-page .svx-detail-add-photo {
+  min-height: 126px;
+  border-radius: 13px;
+  background: var(--detail-soft);
+  border-color: var(--detail-border);
+}
+.svx-detail-page .svx-detail-add-photo-icon {
+  background: var(--detail-card);
+  color: var(--detail-primary);
+}
+.svx-detail-page .svx-detail-add-photo:hover { border-color: var(--detail-primary); }
+.svx-detail-page .svx-detail-info-row {
+  background: var(--detail-soft);
+  border-radius: 10px;
+  min-width: 0;
+}
+.svx-detail-page .svx-detail-info-row :is(span,strong) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.svx-detail-page .svx-detail-marketplace-summary {
+  background: var(--detail-soft);
+  border: 1px solid var(--detail-border);
+  border-radius: 13px;
+  padding: 14px;
+}
+.svx-detail-page .svx-detail-marketplace-title-row {
+  flex-wrap: wrap;
+}
+.svx-detail-page .svx-detail-marketplace-title-row h3 { font-size: 16px; }
+.svx-detail-page .svx-detail-listing-quality,
+.svx-detail-page .svx-detail-listing-editor,
+.svx-detail-page .svx-detail-readiness-list > div {
+  background: var(--detail-soft);
+}
+.svx-detail-page .svx-detail-stock-history-link { color: var(--detail-primary); }
+.svx-detail-page :is(a,button,input,select,textarea):focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 2px;
+}
+.svx-detail-page :is(.svx-detail-readiness-actions,.svx-detail-listing-editor-actions) > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.svx-detail-page :is(.svx-detail-gallery,.svx-detail-thumb-strip,.svx-detail-marketplace-summary,.svx-detail-listing-editor) {
+  min-width: 0;
+  max-width: 100%;
+}
+.svx-detail-page .svx-detail-thumb-strip { overflow-x: clip; }
+.svx-detail-page .svx-detail-skeleton,
+.svx-detail-page [class*='svx-detail-skeleton'] {
+  background-image: none;
+  background-color: var(--detail-soft);
+}
+.svx-detail-page .svx-detail-add-photo { border-color: var(--detail-border); }
+@media (max-width: 1180px) {
+  .svx-detail-page .svx-detail-layout { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-overview-grid:not(.is-without-image) {
+    grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);
+  }
+}
+@media (max-width: 720px) {
+  .svx-detail-page .svx-detail-hero { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-hero-actions { justify-content: flex-start; flex-wrap: wrap; }
+  .svx-detail-page .svx-detail-overview-grid:not(.is-without-image) { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-shell { padding-inline: 14px; }
+  .svx-detail-page .svx-detail-hero h1 { font-size: clamp(23px,5.5vw,30px); }
+  .svx-detail-page .svx-detail-readiness-actions { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-readiness-actions > :last-child:nth-child(3) { grid-column: auto; }
+}
+@media (max-width: 430px) {
+  .svx-detail-page .svx-detail-hero-actions > * { flex: 1 1 auto; min-width: 0; }
+  .svx-detail-page .svx-detail-marketplace-facts { grid-template-columns: minmax(0,1fr); }
+  .svx-detail-page .svx-detail-info-row { align-items: start; }
+}
+
+/* STORVEX P06: structural internal Product Details design. Scoped to this page only. */
+.svx-detail-page {
+  --detail-page: #ffffff;
+  --detail-card: #ffffff;
+  --detail-soft: #f6f7f8;
+  --detail-text: #151515;
+  --detail-muted: #667085;
+  --detail-border: #e2e6eb;
+  --detail-primary: #ff5961;
+  --detail-primary-soft: #fff0f1;
+  --detail-shadow: none;
+  background: var(--detail-page);
+  min-width: 0;
+}
+:root[data-theme="dark"] .svx-detail-page {
+  --detail-page: #141414;
+  --detail-card: #1f1f1f;
+  --detail-soft: #272727;
+  --detail-text: #f5f5f5;
+  --detail-muted: #b8b8b8;
+  --detail-border: #373737;
+  --detail-primary: #ff5961;
+  --detail-primary-soft: #382729;
+  --detail-shadow: none;
+  background: #141414;
+}
+.svx-detail-shell { width:100%; max-width:1480px; padding:24px clamp(16px,2.2vw,32px) 36px; }
+.svx-detail-hero { gap:12px; margin-bottom:18px; }
+.svx-detail-hero h1 { font-size:clamp(25px,2.5vw,35px); letter-spacing:-.035em; margin-top:18px; overflow-wrap:anywhere; }
+.svx-detail-hero-copy > p { font-size:13px; font-weight:500; margin-top:9px; }
+.svx-detail-hero-meta { margin-top:9px; }
+.svx-detail-hero-meta span { font-weight:500; font-size:12px; overflow-wrap:anywhere; }
+.svx-detail-kicker-row { display:none; }
+.svx-detail-layout {
+ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
+ grid-template-areas:"gallery stock" "information category" "information marketplace";
+ gap:16px; align-items:start;
+}
+.svx-detail-layout > .svx-detail-main, .svx-detail-layout > .svx-detail-side { display:contents; }
+.svx-p06-gallery-slot {grid-area:gallery; min-width:0; align-self:stretch; display:flex;}
+.svx-p06-information-slot {grid-area:information; min-width:0;}
+.svx-p06-category-slot {grid-area:category; min-width:0;}
+.svx-p06-marketplace-slot {grid-area:marketplace; min-width:0;}
+.svx-detail-side > .svx-detail-card {grid-area:stock; min-width:0;}
+.svx-detail-card {border-radius:18px; padding:20px; box-shadow:none !important;}
+.svx-detail-section-head { margin-bottom:16px; grid-template-columns:38px minmax(0,1fr); gap:10px; }
+.svx-detail-section-icon { width:38px; height:38px; border-radius:11px; background:var(--detail-soft); color:var(--detail-text); }
+.svx-detail-section-title-row h2 {font-size:17px; letter-spacing:-.025em; }
+.svx-detail-card .svx-detail-section-head p {font-size:12px; font-weight:500;}
+.svx-detail-info-grid, .svx-detail-attribute-grid, .svx-detail-side-stack {gap:0;}
+.svx-detail-info-row {background:transparent; border-bottom:1px solid var(--detail-border); border-radius:0; min-height:42px; padding:10px 4px; align-items:flex-start;}
+.svx-detail-info-row:last-child {border-bottom:none;}
+.svx-detail-info-row span, .svx-detail-info-row strong {font-size:12px; font-weight:600; min-width:0; overflow-wrap:anywhere;}
+.svx-detail-attribute-grid {grid-template-columns:minmax(0,1fr);}
+.svx-detail-primary-button {background:#ff5961; color:#fff; border-radius:11px; box-shadow:none !important;}
+.svx-detail-secondary-button {border-radius:11px;}
+.svx-detail-back {border-radius:12px;}
+.svx-p06-gallery-card {height:100%; min-height:360px; box-sizing:border-box; flex:1 1 auto; display:flex; flex-direction:column; justify-content:center;}
+.svx-p06-gallery-card > .svx-detail-gallery {width:100%;}
+.svx-p06-empty-gallery {display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:12px; min-height:320px; padding:25px 16px;}
+.svx-p06-empty-gallery > svg {color:#9ca3af;}
+.svx-p06-empty-gallery h2 {font-size:17px; letter-spacing:-.025em;}
+.svx-p06-empty-gallery p {font-size:12px; font-weight:500; max-width:270px; color:var(--detail-muted); line-height:1.55;}
+.svx-p06-empty-gallery .svx-detail-primary-button {white-space:normal; text-align:center;}
+.svx-detail-side-stack {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+.svx-detail-side-stack .svx-detail-info-row {background:var(--detail-soft); border:1px solid var(--detail-border); border-radius:11px; min-height:66px; display:flex; flex-direction:column; justify-content:center; padding:11px; gap:5px;}
+.svx-detail-side-stack .svx-detail-info-row strong {font-size:16px; text-align:left;}
+.svx-detail-side-stack .svx-detail-info-row:last-child {grid-column:1/-1; min-height:48px;}
+.svx-detail-readiness, .svx-detail-marketplace-summary, .svx-detail-readiness-actions {min-width:0;}
+.svx-detail-readiness-actions {display:flex; flex-wrap:wrap; gap:10px;}
+.svx-detail-readiness-actions > * {flex:1 1 190px; min-width:0; white-space:normal;}
+.svx-detail-marketplace-title-row .svx-detail-status-text {font-weight:600; font-size:12px; padding:0; border:none; background:transparent; border-radius:0;}
+.svx-detail-page .svx-detail-status-text {background:transparent !important; padding:0 !important; border:none !important; border-radius:0 !important;}
+.svx-detail-page .svx-detail-gallery, .svx-detail-page .svx-detail-listing-field-grid {min-width:0;}
+.svx-detail-page .svx-detail-gallery img {max-width:100%;}
+.svx-detail-page .svx-detail-info-row strong, .svx-detail-page .svx-detail-hero-meta {overflow-wrap:anywhere;}
+@media (max-width:1100px) {
+ .svx-detail-layout {grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"gallery stock" "information information" "category category" "marketplace marketplace";}
+ .svx-detail-side-stack {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:760px) {
+ .svx-detail-hero {grid-template-columns:minmax(0,1fr);}
+ .svx-detail-hero-actions {justify-content:flex-start; flex-wrap:wrap;}
+ .svx-detail-layout {grid-template-columns:minmax(0,1fr); grid-template-areas:"gallery" "stock" "information" "category" "marketplace";}
+ .svx-detail-card {padding:16px;}
+ .svx-detail-side-stack {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .svx-p06-gallery-card {min-height:260px;}
+ .svx-p06-empty-gallery {min-height:240px;}
+}
+@media (max-width:430px) {
+ .svx-detail-side-stack {grid-template-columns:minmax(0,1fr);}
+ .svx-detail-side-stack .svx-detail-info-row:last-child {grid-column:auto;}
+ .svx-detail-hero-actions > * {flex:1 1 140px; white-space:normal;}
+ .svx-detail-info-row {gap:8px;}
+}
+
+/* P06 SECTION 01 — internal product header only. No other sections affected. */
+.svx-detail-page .svx-detail-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.svx-detail-page .svx-p06-header-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+.svx-detail-page .svx-detail-back {
+  min-height: 39px;
+  padding: 0 13px;
+  font-weight: 700;
+  border-radius: 11px;
+}
+.svx-detail-page .svx-detail-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+}
+.svx-detail-page .svx-detail-hero-actions > * {
+  min-height: 39px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 10px;
+  flex: 0 1 auto;
+}
+.svx-detail-page .svx-detail-hero-copy {min-width: 0;}
+.svx-detail-page .svx-detail-product-title,
+.svx-detail-page .svx-detail-hero h1 {
+  font-size: clamp(23px, 2.15vw, 31px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.svx-detail-page .svx-detail-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 5px;
+  margin-top: 9px;
+  min-width: 0;
+}
+.svx-detail-page .svx-detail-hero-meta span {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.svx-detail-page .svx-detail-hero-meta span:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  height: 11px;
+  width: 1px;
+  background: var(--detail-border);
+  margin-left: 10px;
+  vertical-align: -1px;
+}
+.svx-detail-page .svx-detail-hero-copy > .svx-p06-header-stock-note {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 9px 0 0;
+  color: var(--detail-muted);
+}
+.svx-detail-page .svx-p06-header-stock-note.is-warning { color: #bd7100; }
+.svx-detail-page .svx-p06-header-stock-note.is-danger { color: #d83f46; }
+:root[data-theme="dark"] .svx-detail-page .svx-p06-header-stock-note.is-warning { color: #f4b34b; }
+:root[data-theme="dark"] .svx-detail-page .svx-p06-header-stock-note.is-danger { color: #ff8589; }
+@media (max-width: 640px) {
+  .svx-detail-page .svx-p06-header-toolbar { align-items: stretch; }
+  .svx-detail-page .svx-detail-hero-actions {
+    flex: 1 1 100%;
+    justify-content: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .svx-detail-page .svx-detail-hero-actions > * {
+    min-width: 0;
+    width: 100%;
+    padding: 9px 8px;
+    min-height: 42px;
+    white-space: normal;
+    text-align: center;
+  }
+  .svx-detail-page .svx-detail-hero-meta { column-gap: 8px; }
+  .svx-detail-page .svx-detail-hero-meta span:not(:last-child)::after { margin-left: 8px; }
+}
+@media (max-width: 340px) {
+  .svx-detail-page .svx-detail-hero-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* P06 SECTION 02 — PRODUCT IMAGES */
+.svx-detail-page .svx-p06-gallery-card {
+  min-width: 0;
+  min-height: 350px;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.svx-detail-page .svx-p06-empty-gallery {
+  min-height: 318px;
+  padding: 28px 18px;
+  gap: 12px;
+  text-align: center;
+}
+
+.svx-detail-page .svx-p06-empty-gallery > svg {
+  width: 54px;
+  height: 54px;
+  color: var(--detail-muted);
+}
+
+.svx-detail-page .svx-p06-empty-gallery h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.svx-detail-page .svx-p06-empty-gallery p {
+  max-width: 300px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.svx-detail-page .svx-p06-empty-gallery .svx-detail-primary-button {
+  min-height: 42px;
+  padding: 10px 17px;
+  background: #ff5961;
+  color: #fff;
+  box-shadow: none;
+}
+
+.svx-detail-page .svx-detail-gallery {
+  width: 100%;
+  min-width: 0;
+}
+
+.svx-detail-page .svx-detail-main-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--detail-soft);
+}
+
+.svx-detail-page .svx-detail-main-image-view {
+  width: 100%;
+  height: 100%;
+}
+
+.svx-detail-page .svx-detail-main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.svx-detail-page .svx-detail-thumb-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  overflow: visible;
+}
+
+.svx-detail-page .svx-detail-thumb-strip button {
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.svx-detail-page .svx-detail-thumb-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+:root[data-theme="dark"] .svx-detail-page .svx-p06-gallery-card,
+:root[data-theme="dark"] .svx-detail-page .svx-detail-main-image {
+  background: #202020;
+  border-color: #383838;
+}
+
+@media (max-width: 760px) {
+  .svx-detail-page .svx-p06-gallery-card {
+    min-height: 260px;
+    padding: 12px;
+  }
+
+  .svx-detail-page .svx-p06-empty-gallery {
+    min-height: 240px;
+  }
+}
+/* P06 SECTION 03 STRUCTURAL DESIGN */
+
+/* Five internal stock and pricing metrics */
+.svx-detail-page .svx-detail-side-stack {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.svx-detail-page .svx-p06-stock-metric {
+  box-sizing: border-box;
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 60px;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--detail-border);
+  border-radius: 12px;
+  background: var(--detail-soft);
+  box-shadow: none;
+}
+
+.svx-detail-page .svx-p06-stock-metric:nth-child(-n+2) {
+  grid-column: span 3;
+  min-height: 66px;
+}
+
+.svx-detail-page .svx-p06-stock-metric-icon {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--detail-card);
+  color: var(--detail-text);
+}
+
+.svx-detail-page .svx-p06-stock-metric:nth-child(3)
+.svx-p06-stock-metric-icon {
+  background: #e7f8ea;
+  color: #159b38;
+}
+
+.svx-detail-page .svx-p06-stock-metric:nth-child(4)
+.svx-p06-stock-metric-icon {
+  background: #fff1dc;
+  color: #d48300;
+}
+
+.svx-detail-page .svx-p06-stock-metric:nth-child(5)
+.svx-p06-stock-metric-icon {
+  background: #fff0e9;
+  color: #f17624;
+}
+
+.svx-detail-page .svx-p06-stock-metric-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 3px;
+}
+
+.svx-detail-page .svx-p06-stock-metric-copy > span {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--detail-muted);
+}
+
+.svx-detail-page .svx-p06-stock-metric-copy > strong {
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.2;
+  color: var(--detail-text);
+  overflow-wrap: anywhere;
+}
+
+.svx-detail-page .svx-p06-stock-metric:nth-child(-n+2)
+.svx-p06-stock-metric-copy > strong {
+  font-size: clamp(19px, 1.5vw, 22px);
+}
+
+.svx-detail-page .svx-p06-stock-metric:nth-child(3)
+.svx-p06-stock-metric-copy > strong {
+  color: #159b38;
+}
+
+.svx-detail-page .svx-p06-stock-metric:nth-child(5)
+.svx-p06-stock-metric-copy > strong {
+  color: #e77816;
+}
+
+:root[data-theme="dark"] .svx-detail-page
+.svx-p06-stock-metric {
+  background: #252525;
+  border-color: #393939;
+}
+
+:root[data-theme="dark"] .svx-detail-page
+.svx-p06-stock-metric-icon {
+  background: #333333;
+}
+
+:root[data-theme="dark"] .svx-detail-page
+.svx-p06-stock-metric:nth-child(3)
+.svx-p06-stock-metric-icon {
+  background: #263b2c;
+}
+
+:root[data-theme="dark"] .svx-detail-page
+.svx-p06-stock-metric:nth-child(4)
+.svx-p06-stock-metric-icon {
+  background: #403325;
+}
+
+:root[data-theme="dark"] .svx-detail-page
+.svx-p06-stock-metric:nth-child(5)
+.svx-p06-stock-metric-icon {
+  background: #402b25;
+}
+
+
+.svx-detail-page .svx-detail-side
+.svx-detail-section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.svx-detail-page .svx-detail-side
+.svx-detail-section-title-row
+.svx-detail-stock-history-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: #ff5961;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+/* Saved product metadata */
+.svx-detail-page .svx-p06-stock-metadata {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.svx-detail-page .svx-p06-stock-metadata
+> .svx-detail-info-row {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--detail-soft);
+  box-shadow: none;
+}
+
+.svx-detail-page .svx-p06-stock-metadata
+> .svx-detail-info-row :is(span,strong) {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.svx-detail-page .svx-p06-stock-metadata
+> .svx-detail-info-row > span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.svx-detail-page .svx-p06-stock-metadata
+> .svx-detail-info-row strong {
+  text-align: right;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.svx-detail-page .svx-p06-stock-metadata
+> .svx-detail-info-row:nth-child(5) {
+  grid-column: 1 / -1;
+}
+
+.svx-detail-page .svx-detail-stock-action {
+  margin-top: 14px;
+}
+
+.svx-detail-page .svx-detail-stock-history-link {
+  color: #ff5961;
+}
+
+:root[data-theme="dark"] .svx-detail-page
+:is(.svx-detail-side-stack,.svx-p06-stock-metadata)
+> .svx-detail-info-row {
+  background: #252525;
+  border-color: #393939;
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .svx-detail-page .svx-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "gallery" "stock" "information"
+      "category" "marketplace";
+  }
+}
+
+@media (max-width: 760px) {
+  .svx-detail-page .svx-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "gallery" "stock" "information"
+      "category" "marketplace";
+  }
+}
+
+@media (max-width: 520px) {
+  .svx-detail-page .svx-p06-stock-metadata {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .svx-detail-page .svx-detail-side-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .svx-detail-page .svx-detail-side-stack
+  > .svx-p06-stock-metric {
+    grid-column: span 1;
+  }
+
+  .svx-detail-page .svx-detail-side-stack
+  > .svx-p06-stock-metric:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 360px) {
+  .svx-detail-page .svx-detail-side-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .svx-detail-page .svx-detail-side-stack
+  > .svx-p06-stock-metric {
+    grid-column: 1 / -1;
+  }
+}
+
+/* P06 FEATURED IMAGE — FULL WIDTH */
+.svx-detail-page .svx-p06-gallery-card:has(.svx-detail-gallery) {
+  padding: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-detail-gallery {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-detail-main-image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-detail-main-image-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-detail-main-image-view > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  object-fit: contain;
+  object-position: center;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-detail-thumb-strip {
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+/* P06 GALLERY NATURAL IMAGE SIZING */
+
+/* Do not stretch the image card to match Stock and Pricing. */
+.svx-detail-page .svx-p06-gallery-slot {
+  align-self: start;
+  display: block;
+}
+
+.svx-detail-page .svx-p06-gallery-card {
+  height: auto;
+  min-height: 0;
+  flex: none;
+  justify-content: flex-start;
+}
+
+/* Let the saved image determine the featured image height. */
+.svx-detail-page .svx-p06-gallery-card .svx-detail-gallery {
+  width: 100%;
+  display: block;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-detail-main-image {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  display: block;
+  padding: 0;
+  margin: 0;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-detail-main-image-view {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  padding: 0;
+  margin: 0;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-detail-main-image-view > img {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+  padding: 0;
+  margin: 0;
+}
+
+/* Thumbnails appear only when the product has multiple photos. */
+.svx-detail-page .svx-p06-gallery-card .svx-detail-thumb-strip {
+  margin-top: 0;
+  padding: 10px;
+}
+
+/* Keep the empty gallery compact too. */
+.svx-detail-page .svx-p06-gallery-card:not(:has(.svx-detail-gallery)) {
+  padding: 16px;
+  min-height: 0;
+}
+
+.svx-detail-page .svx-p06-gallery-card .svx-p06-empty-gallery {
+  min-height: 220px;
+}
+
+/* P06 INTERACTIVE GALLERY AND BACK BUTTON */
+
+/* Navigation consistent with Edit Product. */
+.svx-detail-page .svx-detail-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid var(--detail-border);
+  border-radius: 10px;
+  background: var(--detail-card);
+  color: var(--detail-text);
+  box-shadow: none !important;
+  font: 700 12px "Plus Jakarta Sans", sans-serif;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: border-color .15s, background-color .15s;
+}
+
+.svx-detail-page .svx-detail-back:hover {
+  border-color: #ff5961;
+}
+
+.svx-detail-page .svx-detail-back:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 3px;
+}
+
+/* Clear selection without heavy shadows. */
+.svx-detail-page .svx-p06-gallery-card
+.svx-detail-thumb-strip button {
+  border: 1px solid var(--detail-border);
+  box-shadow: none !important;
+  transition: border-color .15s;
+}
+
+.svx-detail-page .svx-p06-gallery-card
+.svx-detail-thumb-strip button.is-active {
+  border: 2px solid #ff5961;
+  box-shadow: none !important;
+}
+
+.svx-detail-page .svx-p06-gallery-card
+.svx-detail-thumb-strip button:hover {
+  border-color: #ff5961;
+}
+
+.svx-detail-page .svx-p06-gallery-card
+.svx-detail-thumb-strip button:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svx-detail-page .svx-detail-back,
+  .svx-detail-page .svx-p06-gallery-card
+  .svx-detail-thumb-strip button {
+    transition: none;
+  }
+}
+
+/* P06 PREMIUM PRODUCTS BACK NAVIGATION */
+.svx-detail-page .svx-detail-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 10px 14px;
+  border: 1px solid var(--detail-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--detail-text);
+  box-shadow: none !important;
+  font: 700 12px "Plus Jakarta Sans", sans-serif;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.svx-detail-page .svx-detail-back:hover {
+  border-color: #ff5961;
+}
+
+.svx-detail-page .svx-detail-back:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 3px;
+}
+
+/* P06 SECTION 04 — CONSOLIDATED PRODUCT INFORMATION */
+
+/* Two-column product overview without a separate Specifications card. */
+.svx-detail-page .svx-detail-layout {
+  grid-template-areas:
+    "gallery stock"
+    "information marketplace";
+}
+
+.svx-detail-page .svx-p06-information-slot {
+  grid-area: information;
+  min-width: 0;
+}
+
+.svx-detail-page .svx-p06-product-facts,
+.svx-detail-page .svx-p06-product-attributes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.svx-detail-page .svx-p06-product-facts
+.svx-detail-info-row {
+  min-width: 0;
+  margin: 0;
+  padding: 11px 12px;
+  background: var(--detail-soft);
+  border: 0;
+  border-radius: 9px;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+.svx-detail-page .svx-p06-product-facts
+.svx-detail-info-row strong {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.svx-detail-page .svx-p06-product-description {
+  padding: 13px 12px;
+  border-radius: 9px;
+  background: var(--detail-soft);
+  min-width: 0;
+}
+
+.svx-detail-page .svx-p06-product-description > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--detail-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.svx-detail-page .svx-p06-product-description > p {
+  margin: 0;
+  color: var(--detail-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .svx-detail-page .svx-detail-layout {
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "gallery stock"
+      "information marketplace";
+  }
+}
+
+@media (max-width: 760px) {
+  .svx-detail-page .svx-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "gallery"
+      "stock"
+      "information"
+      "marketplace";
+  }
+}
+
+/* P06 SECTION 04 — LARGE PRODUCT INFORMATION */
+
+/* Desktop: Marketplace on left, Product Information on right. */
+@media (min-width: 1101px) {
+  .svx-detail-page .svx-detail-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-areas:
+      "gallery stock"
+      "marketplace information";
+    align-items: start;
+  }
+}
+
+/* Tablet: Equal columns with the same section order. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .svx-detail-page .svx-detail-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "gallery stock"
+      "marketplace information";
+  }
+}
+
+/* Mobile: One readable column. */
+@media (max-width: 760px) {
+  .svx-detail-page .svx-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "gallery"
+      "stock"
+      "information"
+      "marketplace";
+  }
+}
+
+/* Allow long descriptions and attributes to grow naturally. */
+.svx-detail-page .svx-p06-information-slot {
+  min-width: 0;
+  align-self: start;
+}
+
+.svx-detail-page .svx-p06-product-description,
+.svx-detail-page .svx-p06-product-description p {
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.svx-detail-page .svx-p06-product-description p {
+  line-height: 1.75;
+}
+
+/* P06 MARKETPLACE READINESS — COMPACT ACTIONS */
+
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-readiness-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-readiness-actions > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 9px 6px;
+  margin: 0;
+  border-radius: 9px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  box-shadow: none !important;
+}
+
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-readiness-actions > * :is(span,strong) {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-readiness-actions svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-readiness-actions > *:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 3px;
+}
+
+@media (max-width: 430px) {
+  .svx-detail-page .svx-p06-marketplace-slot
+  .svx-detail-readiness-actions {
+    gap: 6px;
+  }
+
+  .svx-detail-page .svx-p06-marketplace-slot
+  .svx-detail-readiness-actions > * {
+    font-size: 9px;
+    padding: 9px 3px;
+    gap: 4px;
+  }
+
+  .svx-detail-page .svx-p06-marketplace-slot
+  .svx-detail-readiness-actions svg {
+    width: 12px;
+    height: 12px;
+    flex-basis: 12px;
+  }
+}
+
+/* P06 MARKETPLACE ACTION TYPOGRAPHY */
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-readiness-actions > * {
+  min-height: 42px;
+  padding: 10px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-readiness-actions > * :is(span,strong) {
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 430px) {
+  .svx-detail-page .svx-p06-marketplace-slot
+  .svx-detail-readiness-actions > * {
+    font-size: 11px;
+    padding: 9px 4px;
+  }
+}
+
+/* STORVEX_P06_READINESS_CHECKLIST_V2 */
+.svx-detail-page .svx-p06-readiness-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.svx-detail-page .svx-p06-readiness-intro {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--detail-muted);
+}
+
+.svx-detail-page .svx-p06-readiness-rows {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-top: 1px solid var(--detail-border);
+}
+
+.svx-detail-page .svx-p06-readiness-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px 0;
+}
+
+.svx-detail-page .svx-p06-readiness-row +
+.svx-p06-readiness-row {
+  border-top: 1px solid var(--detail-border);
+}
+
+.svx-detail-page .svx-p06-readiness-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--detail-card);
+  color: var(--detail-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.svx-detail-page .svx-p06-readiness-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.svx-detail-page .svx-p06-readiness-copy strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.svx-detail-page .svx-p06-readiness-copy > span {
+  color: var(--detail-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.svx-detail-page .svx-p06-readiness-state {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.svx-detail-page .svx-p06-readiness-state.is-ready {
+  color: #15803d;
+}
+
+.svx-detail-page .svx-p06-readiness-state.is-needed {
+  color: #d97706;
+}
+
+:root[data-theme="dark"]
+.svx-detail-page .svx-p06-readiness-state.is-ready {
+  color: #e4f449;
+}
+
+:root[data-theme="dark"]
+.svx-detail-page .svx-p06-readiness-state.is-needed {
+  color: #ffb454;
+}
+
+/* Editing needs room; keep the normal overview compact. */
+
+
+@media (max-width: 760px) {
+  .svx-detail-page
+  .svx-p06-marketplace-slot
+  .svx-detail-listing-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* P06 MARKETPLACE EDITOR LAYOUT REPAIR */
+
+/* Editor state must never rearrange the approved overview. */
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-listing-editor {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Prevent cramped two-column inputs inside the 40% card. */
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-listing-editor .svx-detail-listing-field-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.svx-detail-page .svx-p06-marketplace-slot
+.svx-detail-listing-editor :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* STORVEX_P06_DETAILS_TABS_V1 */
+
+/* Reuse the Add/Edit Product horizontal tab language. */
+.svx-detail-page .svx-p06-detail-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 28px;
+  margin: 16px 0 20px;
+  padding: 0;
+  border-bottom: 1px solid var(--detail-border);
+  background: transparent;
+  box-shadow: none;
+}
+
+.svx-detail-page .svx-p06-detail-tabs > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 11px 1px 13px;
+  margin: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--detail-muted);
+  font: 600 13px "Plus Jakarta Sans", sans-serif;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.svx-detail-page .svx-p06-detail-tabs > button.is-active {
+  color: var(--detail-text);
+  border-bottom-color: #e4f449;
+  font-weight: 700;
+}
+
+.svx-detail-page .svx-p06-detail-tabs > button:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: -3px;
+}
+
+/* Preserve the exact approved 40/60 overview layout. */
+.svx-detail-page .svx-detail-layout.is-overview-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  grid-template-areas:
+    "gallery stock"
+    "marketplace information" !important;
+  align-items: start;
+}
+
+.svx-detail-page .is-overview-tab
+.svx-detail-listing-editor {
+  display: none !important;
+}
+
+/* Marketplace tab: existing editor has the full content width. */
+.svx-detail-page .svx-detail-layout.is-marketplace-tab {
+  display: block !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.svx-detail-page .is-marketplace-tab > .svx-detail-main {
+  display: block !important;
+  width: 100%;
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-p06-gallery-slot,
+.svx-detail-page .is-marketplace-tab
+.svx-p06-information-slot,
+.svx-detail-page .is-marketplace-tab
+.svx-p06-category-slot,
+.svx-detail-page .is-marketplace-tab
+> .svx-detail-side {
+  display: none !important;
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-p06-marketplace-slot {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-detail-listing-editor {
+  display: block;
+  max-width: 100%;
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-detail-listing-field-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-detail-readiness-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  width: auto;
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-detail-readiness-actions > * {
+  width: auto;
+  min-width: 150px;
+  padding-inline: 14px;
+}
+
+/* Tablet and phone: overview stacks; editor stays readable. */
+@media (max-width: 760px) {
+  .svx-detail-page .svx-p06-detail-tabs {
+    gap: 20px;
+  }
+
+  .svx-detail-page .svx-p06-detail-tabs > button {
+    font-size: 12px;
+  }
+
+  .svx-detail-page .svx-detail-layout.is-overview-tab {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "gallery"
+      "stock"
+      "information"
+      "marketplace" !important;
+  }
+
+  .svx-detail-page .is-marketplace-tab
+  .svx-detail-listing-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* STORVEX_P06_MARKETPLACE_40_60_TAB_V1 */
+/* Marketplace tab: readiness 40% / existing editor 60%. */
+.svx-detail-page .svx-detail-layout.is-marketplace-tab > .svx-detail-main {
+  display: grid !important;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+.svx-detail-page .is-marketplace-tab .svx-p06-marketplace-slot,
+.svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot
+.svx-detail-listing-editor {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0;
+}
+/* The tabs already navigate to the editor: no duplicate edit toggle here. */
+.svx-detail-page .is-marketplace-tab
+.svx-detail-readiness-actions > button:nth-child(2) {
+  display: none !important;
+}
+.svx-detail-page .is-marketplace-tab .svx-detail-readiness-actions {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.svx-detail-page .is-marketplace-tab .svx-detail-readiness-actions > * {
+  flex: 1 1 180px;
+  width: auto;
+  min-width: 0;
+  white-space: normal;
+}
+/* Never show the editing workspace inside Product Overview. */
+.svx-detail-page .svx-detail-layout.is-overview-tab
+.svx-p06-marketplace-editor-slot {
+  display: none !important;
+}
+/* Default to readable single-column controls in the 60% editor. */
+.svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot
+.svx-detail-listing-field-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.svx-detail-page .is-marketplace-tab .svx-p06-readiness-row {
+  flex-wrap: wrap;
+}
+/* Two-column fields only on truly wide desktop displays. */
+@media (min-width: 1600px) {
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot
+  .svx-detail-listing-field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .svx-detail-page .svx-detail-layout.is-marketplace-tab > .svx-detail-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot
+  .svx-detail-listing-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* STORVEX_P06_MARKETPLACE_GRID_REPAIR_V2 */
+
+/* Reset inherited named grid areas on the Marketplace tab. */
+.svx-detail-page
+.svx-detail-layout.is-marketplace-tab > .svx-detail-main {
+  display: grid !important;
+  grid-template-areas: none !important;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) !important;
+  column-gap: 18px;
+  row-gap: 18px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Explicit placement: readiness left, editor right. */
+.svx-detail-page .is-marketplace-tab
+.svx-p06-marketplace-slot {
+  grid-area: auto !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-p06-marketplace-editor-slot {
+  grid-area: auto !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Keep the editor inside its full 60% column. */
+.svx-detail-page .is-marketplace-tab
+.svx-p06-marketplace-editor-slot
+.svx-detail-listing-editor {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-p06-marketplace-editor-slot
+:is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Responsive layout: stack without overflow. */
+@media (max-width: 900px) {
+  .svx-detail-page
+  .svx-detail-layout.is-marketplace-tab > .svx-detail-main {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .svx-detail-page .is-marketplace-tab
+  .svx-p06-marketplace-slot {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .svx-detail-page .is-marketplace-tab
+  .svx-p06-marketplace-editor-slot {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+}
+
+/* STORVEX_P06_BALANCED_MARKETPLACE_V2
+   STORVEX_P06_OPTIONS_GAP_REPAIR_V1
+   40/60 essentials, full-width description, full-width options toggle;
+   optional settings follow immediately in a two-column row.
+   React form stays mounted, with all existing state and handlers unchanged. */
+@media (min-width: 901px) {
+  .svx-detail-page .svx-detail-layout.is-marketplace-tab > .svx-detail-main {
+    display: grid !important;
+    grid-template-areas: none !important;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) !important;
+    grid-template-rows: auto auto auto auto auto auto auto auto;
+    gap: 12px 16px;
+    align-items: start;
+    width: 100%;
+    min-width: 0;
+  }
+  /* Flatten only presentation wrappers, not the inputs/React tree. */
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot,
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot .svx-detail-listing-editor,
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form {
+    display: contents !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-slot {
+    display: block !important;
+    grid-area: auto !important;
+    grid-column: 1 !important;
+    grid-row: 1 / 5 !important;
+    align-self: start;
+    width: 100%;
+    min-width: 0;
+  }
+  /* Right: listing fields; one visually cohesive card behind essentials. */
+  .svx-detail-page .is-marketplace-tab > .svx-detail-main::before {
+    content: '';
+    grid-column: 2;
+    grid-row: 1 / 5;
+    align-self: stretch;
+    background: var(--detail-card);
+    border: 1px solid var(--detail-border);
+    border-radius: 16px;
+    pointer-events: none;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-head {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0;
+    margin: 0;
+    padding: 18px 18px 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > label.svx-detail-listing-field:first-child {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 0;
+    margin: 0;
+    padding: 0 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > .svx-detail-listing-field-grid:nth-child(2) {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    min-width: 0;
+    margin: 0;
+    padding: 0 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > .svx-detail-listing-field-grid:nth-child(3) {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    min-width: 0;
+    margin: 0;
+    padding: 0 18px 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > .svx-detail-listing-field-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+  /* Left, below readiness: the EXISTING controlled description textarea. */
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > label.svx-detail-listing-field:has(textarea) {
+    grid-column: 1 / -1 !important;
+    grid-row: 5 !important;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 166px;
+    padding: 18px;
+    margin: 0;
+    background: var(--detail-card);
+    border: 1px solid var(--detail-border);
+    border-radius: 16px;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > label.svx-detail-listing-field:has(textarea) textarea {
+    min-height: 110px;
+    width: 100%;
+  }
+  /* Right, below essentials: the existing optional-fields toggle. */
+  .svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle {
+    grid-column: 1 / -1 !important;
+    grid-row: 6 !important;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    align-self: start;
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 15px;
+    margin: 0;
+    border: 1px solid var(--detail-border);
+    border-radius: 12px;
+    background: var(--detail-soft);
+    color: var(--detail-text);
+    font: 700 12px 'Plus Jakarta Sans', sans-serif;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle-hint {
+    flex: 1;
+    color: var(--detail-muted);
+    font-size: 11px;
+    font-weight: 500;
+    text-align: right;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > .svx-detail-listing-sale-box {
+    display: none !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-main[data-marketplace-extras='true']
+  .svx-detail-listing-compact-form > section.svx-detail-listing-sale-box {
+    display: block !important;
+    grid-column: 1 !important;
+    grid-row: 7 !important;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-main[data-marketplace-extras='true']
+  .svx-detail-listing-compact-form > div.svx-detail-listing-sale-box {
+    display: block !important;
+    grid-column: 2 !important;
+    grid-row: 7 !important;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-sale-box .svx-detail-listing-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-actions {
+    grid-column: 1 / -1 !important;
+    grid-row: 8 !important;
+    display: flex !important;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--detail-border);
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-actions > * {
+    flex: 0 1 210px;
+    max-width: 230px;
+    min-height: 43px;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+}
+/* Supporting messages do not duplicate the readiness card. */
+.svx-detail-page .is-marketplace-tab .svx-detail-listing-quality,
+.svx-detail-page .is-marketplace-tab .svx-detail-publish-note { display: none !important; }
+.svx-detail-page .is-marketplace-tab .svx-detail-readiness-actions > button:nth-child(2) { display: none !important; }
+.svx-detail-page .is-marketplace-tab :is(input, select, textarea) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+.svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .svx-detail-page .svx-detail-layout.is-marketplace-tab > .svx-detail-main {
+    display: flex !important;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-slot,
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot { display: block !important; width: 100%; min-width: 0; }
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot .svx-detail-listing-editor,
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form { display: flex !important; flex-direction: column; gap: 12px; min-width: 0; width: 100%; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor {
+    padding: 16px;
+    border: 1px solid var(--detail-border);
+    border-radius: 14px;
+    background: var(--detail-card);
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle { order: 1; display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; border: 1px solid var(--detail-border); border-radius: 10px; background: var(--detail-soft); color: var(--detail-text); }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form { order: 2; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-actions { order: 3; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > .svx-detail-listing-sale-box { display: none !important; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-main[data-marketplace-extras='true'] .svx-detail-listing-compact-form > .svx-detail-listing-sale-box { display: block !important; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > .svx-detail-listing-field-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+}
+@media (max-width: 560px) {
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > .svx-detail-listing-field-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle { flex-wrap: wrap; }
+  .svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle-hint { flex-basis: 65%; text-align: left; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-actions > * { max-width: none; }
+}
+
+/* STORVEX_P06_OPTIONS_POLISH_V1 */
+
+/* Consistent spacing inside both optional sections. */
+.svx-detail-page .is-marketplace-tab
+.svx-detail-listing-sale-box {
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-detail-listing-sale-box
+.svx-detail-listing-sale-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 15px;
+  margin-bottom: 17px;
+  border-bottom: 1px solid var(--detail-border);
+}
+
+.svx-detail-page .is-marketplace-tab
+.svx-detail-listing-sale-box
+.svx-detail-listing-field-grid {
+  margin-top: 4px;
+  row-gap: 16px;
+  column-gap: 12px;
+}
+
+/* Make Use inventory specifications a real secondary button. */
+.svx-detail-page .is-marketplace-tab
+section[aria-label="Marketplace specifications"]
+.svx-detail-listing-sale-head > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--detail-border);
+  border-radius: 9px;
+  background: var(--detail-soft);
+  color: var(--detail-text);
+  font: 600 11px "Plus Jakarta Sans", sans-serif;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: none;
+  transition: border-color 150ms ease,
+              background-color 150ms ease;
+}
+
+.svx-detail-page .is-marketplace-tab
+section[aria-label="Marketplace specifications"]
+.svx-detail-listing-sale-head > button:hover:not(:disabled) {
+  border-color: #ff5961;
+}
+
+.svx-detail-page .is-marketplace-tab
+section[aria-label="Marketplace specifications"]
+.svx-detail-listing-sale-head > button:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: 3px;
+}
+
+.svx-detail-page .is-marketplace-tab
+section[aria-label="Marketplace specifications"]
+.svx-detail-listing-sale-head > button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .svx-detail-page .is-marketplace-tab
+  .svx-detail-listing-sale-box {
+    padding: 15px;
+  }
+
+  .svx-detail-page .is-marketplace-tab
+  .svx-detail-listing-sale-box
+  .svx-detail-listing-sale-head {
+    margin-bottom: 14px;
+  }
+}
+
+/* STORVEX_P06_MOBILE_CONSOLIDATED_V3 — scoped P06 mobile design, no desktop changes. */
+@media (max-width: 760px) {
+  /* The page itself, not just the Marketplace tab, owns the outer gutters. */
+  .svx-detail-page { width: 100%; min-width: 0; overflow-x: clip; }
+  .svx-detail-page .svx-detail-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    padding: 14px 8px max(80px, env(safe-area-inset-bottom, 0px) + 66px) !important;
+    margin-inline: auto !important;
+  }
+  .svx-detail-page .svx-detail-hero { gap: 12px; margin-bottom: 14px; }
+  .svx-detail-page .svx-p06-header-toolbar { gap: 10px; }
+  .svx-detail-page .svx-detail-hero-actions { gap: 8px; }
+  .svx-detail-page .svx-detail-hero-actions > * {
+    min-width: 0; min-height: 42px; font-size: 12px; padding-inline: 11px;
+  }
+  .svx-detail-page .svx-detail-hero h1 { font-size: clamp(22px, 5.7vw, 28px); line-height: 1.22; }
+  .svx-detail-page .svx-detail-hero-meta { font-size: 11px; line-height: 1.55; }
+  .svx-detail-page .svx-p06-detail-tabs { gap: 20px; margin: 12px 0 14px; }
+  .svx-detail-page .svx-p06-detail-tabs > button { font-size: 12px; min-height: 40px; padding: 10px 0; }
+  .svx-detail-page .svx-detail-layout { width: 100%; min-width: 0; }
+  /* Overview and Marketplace use the same mobile card density. */
+  .svx-detail-page .svx-detail-card,
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-slot > .svx-detail-card,
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot .svx-detail-listing-editor {
+    box-sizing: border-box; min-width: 0; max-width: 100%; padding: 12px !important;
+    border-radius: 13px;
+  }
+  .svx-detail-page .svx-detail-section-head { gap: 9px; margin-bottom: 12px; }
+  .svx-detail-page .svx-detail-section-title-row h2,
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-head h3 { font-size: 16px !important; line-height: 1.3; }
+  .svx-detail-page .svx-detail-section-head p { font-size: 12px; line-height: 1.5; }
+  .svx-detail-page .svx-detail-layout.is-marketplace-tab > .svx-detail-main {
+    display: flex !important; flex-direction: column !important; gap: 12px !important;
+    min-width: 0; width: 100%; grid-template-areas: none !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-slot,
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot {
+    display: block !important; width: 100% !important; min-width: 0 !important;
+    max-width: 100%; grid-area: auto !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot .svx-detail-listing-editor {
+    display: flex !important; flex-direction: column !important; gap: 12px !important;
+    background: var(--detail-card); border: 1px solid var(--detail-border);
+  }
+  /* Form children become flex siblings, preserving their original React state. */
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form { display: contents !important; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-head {
+    order: 0 !important; margin: 0 !important; padding: 0 0 8px !important;
+    border-bottom: 1px solid var(--detail-border);
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > :not(.svx-detail-listing-sale-box) {
+    order: 10 !important; min-width: 0; width: 100%; margin: 0 !important;
+    grid-column: auto !important; grid-row: auto !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > label.svx-detail-listing-field:has(textarea) {
+    order: 15 !important; padding: 0 !important; background: transparent !important; border: 0 !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle {
+    order: 20 !important; display: flex !important; flex-wrap: wrap !important;
+    width: 100%; min-width: 0; min-height: 46px; gap: 4px 8px;
+    padding: 10px 12px !important; margin: 0 !important;
+    align-items: center; justify-content: space-between;
+    border-radius: 10px; font-size: 13px !important;
+    line-height: 1.4; text-align: left;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle-hint {
+    order: 3 !important; flex: 1 1 100% !important;
+    font-size: 11px !important; text-align: left !important; white-space: normal;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-compact-form > .svx-detail-listing-sale-box {
+    order: 30 !important; min-width: 0; width: 100%; margin: 0 !important; padding: 12px !important;
+    grid-column: auto !important; grid-row: auto !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-main[data-marketplace-extras="false"]
+  .svx-detail-listing-compact-form > .svx-detail-listing-sale-box { display: none !important; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-main[data-marketplace-extras="true"]
+  .svx-detail-listing-compact-form > .svx-detail-listing-sale-box { display: block !important; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-field-grid,
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-sale-box .svx-detail-listing-field-grid {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important; width: 100%; min-width: 0;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-field {
+    min-width: 0; gap: 6px !important; font-size: 12px !important; line-height: 1.4;
+  }
+  .svx-detail-page .is-marketplace-tab :is(input, select, textarea) {
+    box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
+    font-size: 14px !important; font-weight: 500 !important;
+    line-height: 1.45; padding: 10px 11px !important;
+    letter-spacing: normal; text-overflow: ellipsis;
+  }
+  .svx-detail-page .is-marketplace-tab :is(input, select) { min-height: 46px !important; }
+  .svx-detail-page .is-marketplace-tab textarea { min-height: 96px; text-overflow: clip; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-marketplace-summary { padding: 12px !important; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-sale-head { margin-bottom: 12px !important; }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-actions {
+    order: 50 !important; display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100%; min-width: 0; gap: 9px !important;
+    margin: 0 !important; padding: 12px 0 0 !important;
+    border-top: 1px solid var(--detail-border);
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-actions > * {
+    min-height: 46px; width: 100% !important; max-width: none !important;
+    box-sizing: border-box; font-size: 13px !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-readiness-actions > a {
+    min-height: 44px; font-size: 13px !important;
+  }
+
+  /* STORVEX_P06_MOBILE_MAIN_PADDING_FIX */
+  .svx-detail-page
+  .svx-detail-layout.is-marketplace-tab
+  > .svx-detail-main {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+
+  /* STORVEX_P06_MOBILE_ACCEPTANCE_POLISH_V1 */
+  /* One consistent geometry for BOTH Product Details tabs. */
+  .svx-detail-page .svx-detail-shell {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 8px 26px !important;
+    box-sizing: border-box;
+  }
+  .svx-detail-page .svx-detail-hero {
+    margin-bottom: 12px !important;
+    gap: 10px !important;
+  }
+  .svx-detail-page .svx-detail-hero h1 {
+    font-size: clamp(20px, 5.7vw, 24px) !important;
+    line-height: 1.22 !important;
+    overflow-wrap: break-word;
+  }
+  .svx-detail-page .svx-detail-hero-meta {
+    font-size: 11px !important;
+    line-height: 1.55;
+  }
+  .svx-detail-page .svx-p06-detail-tabs {
+    gap: 20px !important;
+    margin: 12px 0 14px !important;
+  }
+  .svx-detail-page .svx-p06-detail-tabs > button {
+    font-size: 12px !important;
+    min-height: 42px;
+  }
+  .svx-detail-page .svx-detail-layout,
+  .svx-detail-page .svx-detail-layout > .svx-detail-main {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .svx-detail-page .svx-detail-layout.is-marketplace-tab > .svx-detail-main {
+    padding-inline: 0 !important;
+    gap: 12px !important;
+  }
+  .svx-detail-page .svx-detail-card,
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-slot > .svx-detail-card,
+  .svx-detail-page .is-marketplace-tab .svx-p06-marketplace-editor-slot .svx-detail-listing-editor {
+    padding: 12px !important;
+    border-radius: 13px;
+    box-sizing: border-box;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-marketplace-summary,
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-sale-box {
+    padding: 12px !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor {
+    gap: 12px !important;
+  }
+  .svx-detail-page .svx-detail-section-title-row h2,
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-head h3 {
+    font-size: 16px !important;
+    line-height: 1.35;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-field {
+    gap: 6px !important;
+    font-size: 12px !important;
+  }
+  .svx-detail-page .is-marketplace-tab :is(input, select, textarea) {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    letter-spacing: normal !important;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .svx-detail-page .is-marketplace-tab :is(input, select) {
+    min-height: 46px !important;
+    padding: 9px 11px !important;
+  }
+  .svx-detail-page .is-marketplace-tab textarea {
+    min-height: 96px;
+    padding: 11px !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-p06-additional-toggle {
+    min-height: 46px;
+    font-size: 13px !important;
+    padding: 10px 12px !important;
+  }
+  .svx-detail-page .is-marketplace-tab .svx-detail-listing-editor-actions > * {
+    width: 100% !important;
+    min-height: 46px !important;
+    font-size: 13px !important;
+  }
+}
+
+
+/* STORVEX_MANUAL_RESERVATION_V2 — end-of-overview secondary action */
+.svx-detail-page .svx-manual-reservation {
+  margin: 20px 0 0; padding: 20px; border: 1px solid var(--detail-border, #dedede);
+  border-radius: 16px; background: var(--detail-card, var(--detail-surface, transparent));
+  color: var(--detail-text, inherit); box-shadow: none; min-width: 0;
+}
+.svx-manual-reservation-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; }
+.svx-manual-reservation-heading h2 { font-size:16px; font-weight:750; letter-spacing:-.025em; margin:0 0 5px; }
+.svx-manual-reservation-heading p, .svx-manual-reservation p { margin:0; font-size:12px; line-height:1.55; color:var(--detail-muted, #777); }
+.svx-manual-reservation-available { flex-shrink:0; font-size:12px; font-weight:700; background:var(--detail-soft, #f4f4f4); color:var(--detail-text, inherit); padding:7px 10px; border-radius:8px; }
+.svx-manual-reservation-summary { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.svx-manual-reservation-summary span { background:var(--detail-soft, #f5f5f5); border-radius:8px; padding:9px 12px; font-size:12px; color:var(--detail-muted, inherit); display:flex; gap:8px; }
+.svx-manual-reservation-summary strong { color:var(--detail-text, inherit); font-weight:750; }
+.svx-manual-reservation-content { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; }
+.svx-manual-reservation-form { display:grid; grid-template-columns:minmax(0,110px) minmax(0,1fr) auto; gap:10px; align-items:end; align-content:start; }
+.svx-manual-reservation label { display:grid; gap:6px; font-size:12px; font-weight:650; min-width:0; }
+.svx-manual-reservation input { width:100%; min-width:0; box-sizing:border-box; min-height:42px; padding:9px 11px; background:transparent; border:1px solid var(--detail-border, #bbb); border-radius:9px; color:inherit; font:inherit; font-size:13px; }
+.svx-manual-reservation input:focus-visible { outline:2px solid #ff5961; outline-offset:1px; }
+.svx-manual-reservation button { min-height:42px; padding:9px 14px; border:0; border-radius:9px; background:#ff5961; color:#fff; font-weight:700; font-size:12px; cursor:pointer; }
+.svx-manual-reservation button:disabled { opacity:.5; cursor:not-allowed; }
+.svx-manual-reservation-active h3 { font-size:13px; font-weight:750; margin:0 0 10px; }
+.svx-manual-reservation-empty { padding:10px 0; }
+.svx-manual-reservation-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.svx-manual-reservation-list li { display:grid; grid-template-columns:minmax(0,1fr) 100px auto; gap:10px; align-items:end; border:1px solid var(--detail-border, #ddd); border-radius:10px; padding:10px; font-size:12px; min-width:0; }
+.svx-manual-reservation-entry { display:grid; gap:5px; min-width:0; align-self:center; }
+.svx-manual-reservation-entry span { color:var(--detail-muted, #777); overflow-wrap:anywhere; }
+.svx-manual-reservation button.svx-manual-reservation-release { background:transparent; color:var(--detail-text, inherit); border:1px solid var(--detail-border, #aaa); }
+.svx-manual-reservation .svx-manual-reservation-help { margin-top:16px; font-size:11px; }
+.svx-manual-reservation .svx-manual-reservation-alert { color:#b45309; margin:0 0 12px; font-weight:650; }
+.svx-manual-reservation .svx-manual-reservation-hint { grid-column:1/-1; }
+@media (max-width:1100px) {
+  .svx-manual-reservation-content { grid-template-columns:1fr; gap:18px; }
+}
+@media (max-width:650px) {
+  .svx-detail-page .svx-manual-reservation { margin-top:14px; padding:14px; border-radius:13px; }
+  .svx-manual-reservation-heading { flex-wrap:wrap; }
+  .svx-manual-reservation-form { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+  .svx-manual-reservation-form button { grid-column:1/-1; }
+  .svx-manual-reservation-list li { grid-template-columns:minmax(0,1fr) auto; }
+  .svx-manual-reservation-entry { grid-column:1/-1; }
+}
+
+/* STORVEX_P06_STRUCTURE_V3: a predictable, balanced Product Overview. */
+@media (min-width:761px) {
+  .svx-detail-page .svx-detail-layout.is-overview-tab {
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr) !important;
+    grid-template-areas:"gallery stock" "information information" "marketplace marketplace" !important;
+    column-gap:16px;
+    row-gap:16px;
+  }
+  .svx-detail-page .is-overview-tab .svx-p06-information-slot,
+  .svx-detail-page .is-overview-tab .svx-p06-marketplace-slot { width:100%; min-width:0; }
+  .svx-detail-page .is-overview-tab .svx-p06-marketplace-slot .svx-detail-readiness-actions {
+    display:flex; flex-wrap:wrap; justify-content:flex-start; gap:10px;
+  }
+  .svx-detail-page .is-overview-tab .svx-p06-marketplace-slot .svx-detail-readiness-actions > * {
+    flex:0 1 auto; min-width:145px; max-width:245px;
+  }
+}
+@media (max-width:760px) {
+  .svx-detail-page .svx-detail-layout.is-overview-tab {
+    grid-template-areas:"gallery" "stock" "information" "marketplace" !important;
+  }
+}
+.svx-detail-page .svx-manual-reservation {
+  padding:16px 18px; margin-top:16px; border-radius:14px;
+}
+.svx-detail-page .svx-manual-reservation-heading { margin-bottom:0; align-items:center; }
+.svx-detail-page .svx-manual-reservation-heading h2 { font-size:14px; margin-bottom:3px; }
+.svx-detail-page .svx-manual-reservation-heading p { font-size:11px; }
+.svx-manual-reservation-disclosure { margin-top:9px; }
+.svx-manual-reservation-disclosure > summary {
+  display:flex; gap:8px; align-items:center; justify-content:space-between;
+  cursor:pointer; padding:10px 12px; font-size:12px; font-weight:700;
+  color:var(--detail-text, inherit); background:var(--detail-soft, #f5f5f5);
+  border-radius:9px; list-style:none; user-select:none;
+}
+.svx-manual-reservation-disclosure > summary::-webkit-details-marker { display:none; }
+.svx-manual-reservation-disclosure > summary:focus-visible { outline:2px solid #ff5961; outline-offset:2px; }
+.svx-manual-reservation-disclosure[open] > summary { margin-bottom:14px; }
+.svx-manual-reservation-disclosure[open] > summary span { transform:rotate(180deg); }
+.svx-manual-reservation-disclosure .svx-manual-reservation-summary { margin-bottom:12px; }
+.svx-manual-reservation-disclosure .svx-manual-reservation-content:has(.svx-manual-reservation-active:only-child) {
+  grid-template-columns:minmax(0,1fr);
+}
+@media (max-width:650px) {
+  .svx-detail-page .svx-manual-reservation { padding:13px; }
+}
+
+
+/* STORVEX P06 V4 — concise Product Overview, marketplace-only readiness. */
+@media (min-width: 761px) {
+  .svx-detail-page .svx-detail-layout.is-overview-tab {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) !important;
+    grid-template-areas: "gallery stock" !important;
+    align-items: start;
+  }
+}
+@media (max-width: 760px) {
+  .svx-detail-page .svx-detail-layout.is-overview-tab {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "gallery" "stock" !important;
+  }
+}
+/* The checklist and publish actions belong exclusively to Marketplace Details. */
+.svx-detail-page .is-overview-tab .svx-p06-marketplace-slot {
+  display: none !important;
+}
+
+
+/* STORVEX P06 V5 — intentional compact overview; neutral, theme-safe surfaces. */
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-main-image {
+  height: clamp(230px, 27vw, 340px) !important;
+  max-height: 340px !important;
+  aspect-ratio: auto !important;
+  overflow: hidden;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-main-image-view {
+  width: 100%; height: 100% !important; max-height: none !important;
+  display: flex !important; align-items: center; justify-content: center;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-main-image-view > img {
+  width: 100%; height: 100% !important; max-height: none !important;
+  object-fit: contain; object-position: center;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-thumb-strip {
+  padding: 9px 11px; gap: 7px;
+}
+/* Stock tiers: price first (2 cards), then on-hand / reserved / available (3 cards). */
+.svx-detail-page .is-overview-tab .svx-detail-side-stack {
+  display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px;
+}
+.svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric {
+  grid-column: span 2; min-width: 0; margin: 0;
+}
+.svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(-n+2) {
+  grid-column: span 3;
+}
+.svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(5) .svx-p06-stock-metric-copy > strong {
+  color: var(--detail-text);
+}
+.svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric.is-danger .svx-p06-stock-metric-copy > strong {
+  color: #ff5961;
+}
+/* Reservations are a single disclosure row by default; expanded tools are secondary. */
+.svx-detail-page .svx-manual-reservation {
+  padding: 0 !important; margin-top: 12px; border-radius: 12px;
+}
+.svx-detail-page .svx-manual-reservation-disclosure { margin: 0; }
+.svx-detail-page .svx-manual-reservation-disclosure > summary {
+  min-height: 62px; padding: 12px 16px; background: transparent;
+  border-radius: 12px; gap: 16px;
+}
+.svx-detail-page .svx-manual-reservation-heading {
+  display: flex; flex-direction: column; align-items: flex-start;
+  justify-content: center; gap: 3px; margin: 0; min-width: 0;
+}
+.svx-detail-page .svx-manual-reservation-heading > strong { font-size: 13px; font-weight: 750; }
+.svx-detail-page .svx-manual-reservation-heading > small { color: var(--detail-muted); font-size: 11px; font-weight: 500; }
+.svx-detail-page .svx-manual-reservation-summary-action {
+  display: inline-flex; align-items: center; gap: 14px; flex-shrink: 0;
+}
+.svx-detail-page .svx-manual-reservation-available {
+  padding: 6px 9px; font-size: 11px;
+}
+.svx-detail-page .svx-manual-reservation-manage { font-size: 12px; font-weight: 700; }
+.svx-detail-page .svx-manual-reservation-chevron { transition: transform .15s ease; font-size: 16px; }
+.svx-detail-page .svx-manual-reservation-disclosure[open] .svx-manual-reservation-chevron {
+  transform: rotate(180deg);
+}
+.svx-detail-page .svx-manual-reservation-disclosure[open] > summary {
+  margin: 0; border-radius: 12px 12px 0 0;
+  border-bottom: 1px solid var(--detail-border);
+}
+.svx-detail-page .svx-manual-reservation-disclosure > :not(summary) {
+  margin-left: 16px; margin-right: 16px;
+}
+.svx-detail-page .svx-manual-reservation-disclosure > :last-child { margin-bottom: 15px; }
+.svx-detail-page .svx-manual-reservation-disclosure > :nth-child(2) { margin-top: 14px; }
+@media (max-width: 760px) {
+  .svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-main-image {
+    height: clamp(220px, 65vw, 340px) !important;
+  }
+}
+@media (max-width: 420px) {
+  .svx-detail-page .svx-manual-reservation-manage { display:none; }
+  .svx-detail-page .is-overview-tab .svx-detail-side-stack { gap: 7px; }
+  .svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(-n+2) {
+    grid-column: span 3;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .svx-detail-page .svx-manual-reservation-chevron { transition: none; }
+}
+/* Do not rotate disclosure labels when expanded; rotate only the chevron. */
+.svx-detail-page .svx-manual-reservation-disclosure[open] > summary span {
+  transform: none;
+}
+.svx-detail-page .svx-manual-reservation-disclosure[open] > summary .svx-manual-reservation-chevron {
+  transform: rotate(180deg);
+}
+@media (max-width: 520px) {
+  .svx-detail-page .is-overview-tab .svx-detail-side-stack {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric,
+  .svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(-n+2) {
+    grid-column: span 1;
+  }
+  .svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(5) {
+    grid-column: span 2;
+  }
+}
+
+
+/* STORVEX P06 V6 — show the entire featured image at the gallery card width.
+   Natural image ratio avoids the side gutters created by V5's fixed-height contain. */
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-main-image {
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  overflow: hidden;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-main-image-view {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-main-image-view > img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain;
+}
+
+/* V7: optional manual stock holds live in Update Stock, not Product Overview. */
+.svx-stock-drawer-stock-form { display:flex; flex-direction:column; flex: 0 0 auto; min-width:0; }
+.svx-stock-drawer-reservation-area { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--detail-border); min-width:0; }
+.svx-stock-drawer-reservation-area .svx-manual-reservation { margin:0 !important; }
+.svx-stock-drawer-reservation-area .svx-manual-reservation-disclosure > summary { min-height:48px; }
+@media (max-width:720px) {
+  .svx-stock-drawer-reservation-area { margin-top: 18px; padding-top: 12px; }
+}
+
+/* STORVEX V9 — restore natural card heights; gallery and pricing align at top. */
+@media (min-width: 761px) {
+  .svx-detail-page .svx-detail-layout.is-overview-tab {
+    align-items: start !important;
+  }
+}
+
+/* STORVEX V10 — thumbnail rail overlays the left side of the featured image.
+   No additional gallery row or image-height change; keep selection accessible. */
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-gallery {
+  position: relative;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-thumb-strip {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 58px;
+  max-height: calc(100% - 24px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 7px;
+  background: transparent;
+  scrollbar-width: thin;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-thumb-strip button {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid #d7d7d7;
+  border-radius: 8px;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-thumb-strip button.is-active {
+  border: 2px solid #ff5961;
+}
+.svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-thumb-strip button:focus-visible {
+  outline: 2px solid #ff5961;
+  outline-offset: -2px;
+}
+@media (max-width: 520px) {
+  .svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-thumb-strip {
+    left: 8px;
+    width: 46px;
+    gap: 5px;
+    max-height: calc(100% - 16px);
+  }
+  .svx-detail-page .is-overview-tab .svx-p06-gallery-card .svx-detail-thumb-strip button {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* STORVEX V11 — two simple inventory indicators; existing order holds stay backend-owned. */
+.svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(3),
+.svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(4) {
+  grid-column: span 3;
+}
+@media (max-width: 520px) {
+  .svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(3),
+  .svx-detail-page .is-overview-tab .svx-detail-side-stack > .svx-p06-stock-metric:nth-child(4) {
+    grid-column: span 1;
+  }
+}
+
+/* STORVEX UPDATE STOCK DRAWER POLISH V1 — visual-only, Product Details parity. */
+.svx-stock-drawer-layer {
+  --svx-drawer-bg: #ffffff;
+  --svx-drawer-panel: #f6f7f8;
+  --svx-drawer-field: #ffffff;
+  --svx-drawer-ink: #151515;
+  --svx-drawer-muted: #667085;
+  --svx-drawer-border: #e2e6eb;
+  --svx-drawer-coral: #ff5961;
+  --svx-drawer-coral-hover: #f04751;
+  --svx-drawer-selection: #fff0f1;
+  --svx-drawer-focus: rgba(255,89,97,.19);
+  --detail-primary: var(--svx-drawer-coral);
+  --detail-primary-soft: var(--svx-drawer-selection);
+  --detail-card: var(--svx-drawer-bg);
+  --detail-soft: var(--svx-drawer-panel);
+  --detail-text: var(--svx-drawer-ink);
+  --detail-muted: var(--svx-drawer-muted);
+  --detail-border: var(--svx-drawer-border);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] .svx-stock-drawer-layer,
+html.dark .svx-stock-drawer-layer,
+body[data-theme="dark"] .svx-stock-drawer-layer,
+.svx-shell-frame[data-svx-theme="dark"] .svx-stock-drawer-layer {
+  --svx-drawer-bg: #1f1f1f;
+  --svx-drawer-panel: #272727;
+  --svx-drawer-field: #242424;
+  --svx-drawer-ink: #f5f5f5;
+  --svx-drawer-muted: #b8b8b8;
+  --svx-drawer-border: #3b3b3b;
+  --svx-drawer-selection: #382729;
+  --svx-drawer-focus: rgba(255,89,97,.27);
+  color-scheme: dark;
+}
+.svx-stock-drawer-layer .svx-stock-drawer-backdrop {
+  background: rgba(0,0,0,.48);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.svx-stock-drawer-layer .svx-stock-drawer {
+  width: min(100%, 440px);
+  background: var(--svx-drawer-bg);
+  color: var(--svx-drawer-ink);
+  border: 0;
+  border-left: 1px solid var(--svx-drawer-border);
+  box-shadow: -8px 0 24px rgba(0,0,0,.10);
+  padding: 24px;
+  gap: 0;
+}
+.svx-stock-drawer-layer .svx-stock-drawer-head { margin-bottom: 20px; gap: 16px; }
+.svx-stock-drawer-layer .svx-stock-drawer-kicker {
+  color: var(--svx-drawer-coral);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+.svx-stock-drawer-layer .svx-stock-drawer-head h2 {
+  margin-top: 6px;
+  font-size: 25px;
+  line-height: 1.2;
+  color: var(--svx-drawer-ink);
+  letter-spacing: -.035em;
+}
+.svx-stock-drawer-layer .svx-stock-drawer-head p {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--svx-drawer-muted);
+  line-height: 1.5;
+}
+.svx-stock-drawer-layer .svx-stock-drawer-close {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--svx-drawer-panel);
+  border-color: var(--svx-drawer-border);
+  color: var(--svx-drawer-ink);
+}
+.svx-stock-drawer-layer .svx-stock-drawer-current {
+  border: 1px solid var(--svx-drawer-border);
+  border-radius: 14px;
+  background: var(--svx-drawer-panel);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr);
+}
+.svx-stock-drawer-layer .svx-stock-drawer-current span,
+.svx-stock-drawer-layer .svx-stock-impact span,
+.svx-stock-drawer-layer .svx-stock-field > span {
+  color: var(--svx-drawer-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.svx-stock-drawer-layer .svx-stock-drawer-current strong {
+  color: var(--svx-drawer-ink);
+  font-size: 24px;
+}
+.svx-stock-drawer-layer .svx-stock-mode-grid { gap: 8px; margin-bottom: 15px; }
+.svx-stock-drawer-layer .svx-stock-mode {
+  min-height: 72px;
+  border-radius: 12px;
+  background: var(--svx-drawer-panel);
+  color: var(--svx-drawer-ink);
+  border-color: var(--svx-drawer-border);
+  padding: 12px;
+}
+.svx-stock-drawer-layer .svx-stock-mode.is-active {
+  background: var(--svx-drawer-selection);
+  border-color: var(--svx-drawer-coral);
+  color: var(--svx-drawer-ink);
+  box-shadow: inset 0 0 0 1px var(--svx-drawer-coral);
+}
+.svx-stock-drawer-layer .svx-stock-mode.is-active strong { color: var(--svx-drawer-coral); }
+.svx-stock-drawer-layer .svx-stock-mode strong { font-weight: 800; font-size: 12px; }
+.svx-stock-drawer-layer .svx-stock-mode span { font-weight: 550; opacity: .86; font-size: 10px; line-height: 1.4; }
+.svx-stock-drawer-layer .svx-stock-drawer-note {
+  border-radius: 12px;
+  background: var(--svx-drawer-panel);
+  border-color: var(--svx-drawer-border);
+  color: var(--svx-drawer-muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.5;
+  padding: 12px 13px;
+  margin-bottom: 18px;
+}
+.svx-stock-drawer-layer .svx-stock-drawer-note svg { color: var(--svx-drawer-coral); }
+.svx-stock-drawer-layer .svx-stock-form-grid { gap: 14px; }
+.svx-stock-drawer-layer .svx-stock-field > span { margin-bottom: 7px; }
+.svx-stock-drawer-layer .svx-stock-field b { color: var(--svx-drawer-coral); }
+.svx-stock-drawer-layer .svx-stock-input,
+.svx-stock-drawer-layer .svx-stock-textarea {
+  background: var(--svx-drawer-field);
+  color: var(--svx-drawer-ink);
+  border: 1px solid var(--svx-drawer-border);
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.svx-stock-drawer-layer .svx-stock-input { height: 46px; }
+.svx-stock-drawer-layer .svx-stock-textarea { min-height: 94px; }
+.svx-stock-drawer-layer .svx-stock-input::placeholder,
+.svx-stock-drawer-layer .svx-stock-textarea::placeholder { color: var(--svx-drawer-muted); opacity: .8; font-weight: 500; }
+.svx-stock-drawer-layer :is(.svx-stock-input,.svx-stock-textarea,.svx-stock-mode,.svx-stock-drawer-close):focus-visible {
+  outline: 2px solid var(--svx-drawer-coral);
+  outline-offset: 2px;
+  border-color: var(--svx-drawer-coral);
+  box-shadow: 0 0 0 3px var(--svx-drawer-focus);
+}
+.svx-stock-drawer-layer :is(.svx-stock-input,.svx-stock-textarea):focus {
+  border-color: var(--svx-drawer-coral);
+  box-shadow: 0 0 0 3px var(--svx-drawer-focus);
+}
+.svx-stock-drawer-layer .svx-stock-impact div { border-radius: 12px; background: var(--svx-drawer-panel); }
+.svx-stock-drawer-layer .svx-stock-drawer-actions { gap: 9px; padding-top: 22px; }
+.svx-stock-drawer-layer .svx-stock-drawer-actions .svx-detail-primary-button {
+  min-height: 46px;
+  border-radius: 11px;
+  background: var(--svx-drawer-coral);
+  border-color: var(--svx-drawer-coral);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: none;
+}
+.svx-stock-drawer-layer .svx-stock-drawer-actions .svx-detail-primary-button:not(:disabled):hover { background: var(--svx-drawer-coral-hover); border-color: var(--svx-drawer-coral-hover); }
+.svx-stock-drawer-layer .svx-stock-drawer-actions .svx-detail-secondary-button {
+  min-height: 42px;
+  border-radius: 11px;
+  background: var(--svx-drawer-panel);
+  border: 1px solid var(--svx-drawer-border);
+  color: var(--svx-drawer-ink);
+  box-shadow: none;
+}
+.svx-stock-drawer-layer :is(button,input,select,textarea):disabled { cursor: not-allowed; opacity: .6; }
+@media (max-width: 720px) {
+  .svx-stock-drawer-layer .svx-stock-drawer {
+    width: 100%;
+    max-height: calc(100dvh - 16px);
+    height: auto;
+    padding: 20px 16px max(20px,env(safe-area-inset-bottom));
+    border: 1px solid var(--svx-drawer-border);
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 24px rgba(0,0,0,.12);
+  }
+  .svx-stock-drawer-layer .svx-stock-mode-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 380px) {
+  .svx-stock-drawer-layer .svx-stock-mode-grid { grid-template-columns: 1fr; }
+}
+
+
+/* STORVEX_C02_TWO_STOCK_MOVEMENT_TYPES */
+.svx-stock-mode-grid,
+.svx-stock-drawer-layer .svx-stock-mode-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
 }

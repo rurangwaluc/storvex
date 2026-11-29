@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -27,23 +27,23 @@
   --shadow-soft: 0 10px 24px rgba(28, 28, 29, 0.06);
   --shadow-card: 0 18px 48px rgba(28, 28, 29, 0.1);
 
-  --svx-heading-font: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --svx-body-font: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --svx-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --svx-body-font: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 :root[data-theme="dark"] {
-  --color-bg: #0a0e17;
-  --color-surface: #0d1320;
-  --color-surface-2: #111a2c;
-  --color-surface-3: #131c2e;
-  --color-card: #111a2c;
+  --color-bg: #141414;
+  --color-surface: #1b1b1b;
+  --color-surface-2: #242424;
+  --color-surface-3: #2b2b2b;
+  --color-card: #202020;
 
   --color-text: #ffffff;
-  --color-text-muted: #8b97ac;
-  --color-border: #1e2738;
+  --color-text-muted: #b5b5b5;
+  --color-border: #383838;
 
   --color-primary: #2f8fff;
-  --color-primary-soft: #15253d;
+  --color-primary-soft: #342426;
   --color-primary-ring: rgba(47, 143, 255, 0.18);
   --color-primary-contrast: #ffffff;
 
@@ -141,8 +141,8 @@ svg {
 }
 
 :root[data-theme="dark"] .app-input {
-  border-color: #25304a;
-  background: #0c1320;
+  border-color: #383838;
+  background: #161616;
 }
 
 .app-input::placeholder {
@@ -206,7 +206,7 @@ svg {
 }
 
 :root[data-theme="dark"] .badge-neutral {
-  background: #16233d;
+  background: #161616;
   color: var(--color-text-muted);
 }
 

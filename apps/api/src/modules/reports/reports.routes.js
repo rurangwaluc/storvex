@@ -41,14 +41,26 @@ router.get("/daily-close", dailyClose);
 router.get("/top-sellers", topSellers);
 router.get("/insights", insights);
 router.get("/products", productsReport);
-router.get("/owner-checks", ownerChecksReport);
+router.get("/owner-checks", requireFinancialOwner, ownerChecksReport);
 
-router.get("/financial-summary", financialSummary);
-router.get("/income-statement", incomeStatement);
+// STORVEX_S04D5C_FINANCIAL_REPORTING
+function requireFinancialOwner(req, res, next) {
+  if (!req.user?.tenantId ||
+      req.user?.isOwner !== true) {
+    return res.status(403).json({
+      code: "OWNER_FINANCIAL_ACCESS_REQUIRED",
+      message: "This financial report is available to the owner."
+    });
+  }
+  return next();
+}
+
+router.get("/financial-summary", requireFinancialOwner, financialSummary);
+router.get("/income-statement", requireFinancialOwner, incomeStatement);
 router.get("/cash-flow", cashFlowSummary);
 router.get("/branch-performance", branchPerformance);
 
-router.get("/daily-close.pdf", dailyClosePdf);
-router.get("/period.pdf", periodPdf);
+router.get("/daily-close.pdf", requireFinancialOwner, dailyClosePdf);
+router.get("/period.pdf", requireFinancialOwner, periodPdf);
 
 module.exports = router;

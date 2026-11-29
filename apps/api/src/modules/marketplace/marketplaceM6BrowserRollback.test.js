@@ -1,0 +1,7 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const {assertInventoryDelta,runRollbackAcceptance}=require("./marketplaceM6PurchaseBoundary");
+const before=[{id:"i",qtyOnHand:4,qtyReserved:1}],after=[{id:"i",qtyOnHand:4,qtyReserved:3}],alloc=[{inventoryId:"i",quantity:2}];
+test("inventory proof requires exact allocated increment",()=>{assertInventoryDelta(before,after,alloc);assert.throws(()=>assertInventoryDelta(before,[{...after[0],qtyReserved:2}],alloc),/M6_ROLLBACK_INVENTORY_PROOF_DENIED/);assert.throws(()=>assertInventoryDelta(before,after,[{inventoryId:"other",quantity:2}]),/M6_ROLLBACK_INVENTORY_PROOF_DENIED/);});
+test("rollback verifier runs after transaction rejects, never commits",async()=>{let rolled=false;const result=await runRollbackAcceptance(async finish=>{try{finish({id:"private"});}catch(e){rolled=true;throw e;}},async proof=>{assert.equal(rolled,true);assert.equal(proof.id,"private");return {rollbackVerified:true};});assert.deepEqual(result,{rollbackVerified:true});});
+test("unexpected commit or other transaction failure cannot pass",async()=>{let verified=false;const verify=()=>{verified=true;};await assert.rejects(runRollbackAcceptance(async()=>({}),verify),/M6_ROLLBACK_NOT_EXECUTED/);await assert.rejects(runRollbackAcceptance(async()=>{throw new Error("DB failure");},verify),/DB failure/);assert.equal(verified,false);});

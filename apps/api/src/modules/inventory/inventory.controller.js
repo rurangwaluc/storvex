@@ -561,7 +561,7 @@ async function getTenantBusinessCategory(tenantId) {
     select: { shopType: true },
   });
 
-  return normalizeBusinessCategory(tenant?.shopType) || "ELECTRONICS";
+  return normalizeBusinessCategory(tenant?.shopType); // STORVEX_P05_ONBOARDING_CATEGORY_LOCK_V1 — fail closed when onboarding category is missing
 }
 
 async function ensureProductForTenant(tenantId, productId, select = null) {
@@ -640,6 +640,18 @@ function requireOwnerForMarketplaceSale(req, res) {
     code: "OWNER_REQUIRED_FOR_MARKETPLACE_SALE",
   });
 
+  return false;
+}
+
+// STORVEX_P05_LISTING_OWNER_ONLY_V1: Listing lifecycle actions always require
+// the owning business role, even when no sale-price fields are submitted.
+function requireMarketplaceListingOwner(req, res) {
+  const role = String(req.user?.role || "").trim().toUpperCase();
+  if (role === "OWNER") return true;
+  res.status(403).json({
+    message: "Only the business owner can manage Marketplace listings.",
+    code: "OWNER_REQUIRED_FOR_MARKETPLACE_LISTING",
+  });
   return false;
 }
 
@@ -740,16 +752,9 @@ function normalizeListingInput(body = {}, product = null, businessCategory = nul
     ) ||
     {};
 
-  const categoryInput =
-    cleanString(
-      body.listingCategory ||
-        body.marketplaceCategory ||
-        body.publicCategory ||
-        product?.marketplaceCategory,
-    ) ||
-    cleanString(product?.category) ||
-    businessCategory ||
-    null;
+  // STORVEX_P05_ONBOARDING_CATEGORY_LOCK_V1: Never trust a browser-supplied
+  // top-level category, nor a stale listing/product category.
+  const categoryInput = businessCategory;
 
   const subcategoryInput =
     cleanString(
@@ -932,6 +937,7 @@ function productSelect() {
     subcategory: true,
     subcategoryOther: true,
     brand: true,
+    notes: true,
     minStockLevel: true,
     costPrice: true,
     sellPrice: true,
@@ -956,9 +962,6 @@ function productSelect() {
     marketplaceUnpublishedAt: true,
 
     images: {
-      where: {
-        imageType: "CLEANED",
-      },
       orderBy: [
         { isPrimary: "desc" },
         { sortOrder: "asc" },
@@ -966,6 +969,7 @@ function productSelect() {
       ],
       select: {
         id: true,
+        key: true,
         url: true,
         altText: true,
         sortOrder: true,
@@ -1020,13 +1024,21 @@ function withListingAliases(product) {
 }
 
 
-async function writeAuditLog(tx, { tenantId, userId, branchId, entity, entityId, action, metadata }) {
+// STORVEX_S06_REQUIRED_INVENTORY_AUDIT
+async function writeAuditLog(tx, { tenantId, userId, branchId, entity, entityId, action, metadata, required = false }) {
   try {
     if (!Object.values(INVENTORY_AUDIT_ACTIONS).includes(action)) {
+      if (required) {
+        throw new Error("REQUIRED_INVENTORY_AUDIT_ACTION_UNSUPPORTED");
+      }
       return;
     }
 
-    await tx.auditLog.create({
+    if (required && (!tenantId || !userId || !entityId || !entity)) {
+      throw new Error("REQUIRED_INVENTORY_AUDIT_IDENTITY_MISSING");
+    }
+
+    const audit = await tx.auditLog.create({
       data: {
         tenantId,
         userId: userId || null,
@@ -1037,7 +1049,15 @@ async function writeAuditLog(tx, { tenantId, userId, branchId, entity, entityId,
         metadata: metadata || null,
       },
     });
+
+    if (required && !audit?.id) {
+      throw new Error("REQUIRED_INVENTORY_AUDIT_RECORD_MISSING");
+    }
+
+    return audit;
   } catch (err) {
+    if (required) throw err;
+
     console.error("writeAuditLog error:", err);
   }
 }
@@ -1123,6 +1143,8 @@ function normalizeProductInput(body, { isCreate = false } = {}) {
   if (isCreate || body.subcategory != null) data.subcategory = normalizeSubcategoryValue(body.subcategory);
   if (isCreate || body.subcategoryOther != null) data.subcategoryOther = cleanString(body.subcategoryOther);
   if (isCreate || body.brand != null) data.brand = cleanString(body.brand);
+  // STORVEX_P05_DESCRIPTION_PERSISTENCE
+  if (body.notes != null) data.notes = cleanString(body.notes);
 
   if (isCreate || body.minStockLevel != null) {
     const minStockLevel = parseMinStockLevel(body.minStockLevel);
@@ -1476,11 +1498,12 @@ function attachBranchStock(products, branchMap, branchId) {
   });
 }
 
-function filterProductsByScopeStock(products, { lowStock, outOfStock, threshold }) {
+function filterProductsByScopeStock(products, { lowStock, outOfStock, inStock, threshold }) {
   return products.filter((p) => {
     const qty = Number(p.effectiveStockQty || 0);
 
     if (outOfStock) return qty === 0;
+    if (inStock) return qty > 0;
     if (!lowStock) return true;
 
     const thresholdToUse = stockThresholdForProduct(p, threshold);
@@ -1604,9 +1627,45 @@ function handleBranchError(res, err) {
   return null;
 }
 
+// STORVEX_P05_TENANT_CATEGORY_REUSE_V1
+async function getProductCategories(req, res) {
+  const tenantId = getTenantId(req);
+  if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const rows = await prisma.product.findMany({
+      where: { tenantId, category: { not: null } },
+      select: { category: true },
+      distinct: ["category"],
+    });
+
+    const names = new Map();
+    for (const row of rows) {
+      const value = cleanString(row.category);
+      if (!value || value.toLowerCase() === "other") continue;
+      const key = value.replace(/\s+/g, " ").toLocaleLowerCase("en");
+      if (!names.has(key)) names.set(key, value);
+    }
+
+    return res.json({
+      categories: [...names.values()].sort((a, b) =>
+        a.localeCompare(b, "en", { sensitivity: "base" })
+      ),
+    });
+  } catch (error) {
+    console.error("getProductCategories error:", error);
+    return res.status(500).json({ message: "Failed to fetch categories" });
+  }
+}
+
 async function getProducts(req, res) {
   const tenantId = getTenantId(req);
   if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
+
+  // STORVEX_P04_C2
+  // Use the existing database-backed authentication decision.
+  // STORVEX_P04_C2_OWNER_AUTHORITY
+  const canViewCosts = req.user?.isOwner === true;
 
   const limitRaw = toInt(req.query.limit);
   const limit = Number.isFinite(limitRaw) && limitRaw > 0 && limitRaw <= 200 ? limitRaw : 50;
@@ -1614,6 +1673,7 @@ async function getProducts(req, res) {
   const sort = normalizeSort(req.query.sort);
   const lowStock = cleanBool(req.query.lowStock) === true;
   const outOfStock = cleanBool(req.query.outOfStock) === true;
+  const inStock = cleanBool(req.query.inStock) === true;
   const thresholdRaw = toInt(req.query.threshold);
   const threshold =
     Number.isFinite(thresholdRaw) && thresholdRaw >= 0 && thresholdRaw <= 9999
@@ -1625,36 +1685,116 @@ async function getProducts(req, res) {
     const where = buildProductWhere(req);
     const orderBy = buildProductOrderBy(sort);
 
-    const products = await prisma.product.findMany({
-      where,
-      orderBy,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      take: limit,
-      select: productSelect(),
-    });
+    // STORVEX_P03_COMPLETE
+    const stockFiltered = lowStock || outOfStock || inStock;
+    const stockSorted = sort === "stock_low" || sort === "stock_high";
+    let filtered;
+    let nextCursor;
 
-    const branchMap = await getBranchInventoryMap(
-      tenantId,
-      scope.mode === "SINGLE_BRANCH" ? scope.branchId : null,
-      products.map((p) => p.id),
+    if (!stockFiltered && !stockSorted) {
+      const products = await prisma.product.findMany({
+        where,
+        orderBy,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        take: limit,
+        select: productSelect(),
+      });
+
+      const branchMap = await getBranchInventoryMap(
+        tenantId,
+        scope.mode === "SINGLE_BRANCH" ? scope.branchId : null,
+        products.map((p) => p.id),
+      );
+
+      const enriched = attachBranchStock(
+        products,
+        branchMap,
+        scope.mode === "SINGLE_BRANCH" ? scope.branchId : null,
+      );
+
+      filtered = enriched;
+      nextCursor = products.length === limit
+        ? products[products.length - 1].id
+        : null;
+    } else {
+      // Evaluate stock against the same authorized branch
+      // across the full matching catalogue before pagination.
+      const matches = [];
+      let scanCursor = null;
+
+      for (;;) {
+        const batch = await prisma.product.findMany({
+          where,
+          orderBy,
+          ...(scanCursor
+            ? { cursor: { id: scanCursor }, skip: 1 }
+            : {}),
+          take: 200,
+          select: productSelect(),
+        });
+
+        if (batch.length === 0) break;
+
+        const branchMap = await getBranchInventoryMap(
+          tenantId,
+          scope.mode === "SINGLE_BRANCH" ? scope.branchId : null,
+          batch.map((p) => p.id),
+        );
+
+        const enriched = attachBranchStock(
+          batch,
+          branchMap,
+          scope.mode === "SINGLE_BRANCH" ? scope.branchId : null,
+        );
+
+        matches.push(...filterProductsByScopeStock(
+          enriched,
+          { lowStock, outOfStock, inStock, threshold },
+        ));
+
+        if (batch.length < 200) break;
+        scanCursor = batch[batch.length - 1].id;
+      }
+
+      if (stockSorted) {
+        matches.sort((a, b) => {
+          const aq = Number(a.effectiveStockQty || 0);
+          const bq = Number(b.effectiveStockQty || 0);
+          const difference = sort === "stock_low"
+            ? aq - bq : bq - aq;
+          return difference ||
+            String(a.name || "").localeCompare(String(b.name || "")) ||
+            String(a.id).localeCompare(String(b.id));
+        });
+      }
+
+      const offset = cursor
+        ? matches.findIndex((p) => p.id === cursor) + 1
+        : 0;
+
+      if (cursor && offset === 0) {
+        return res.status(400).json({
+          message: "Invalid product cursor",
+        });
+      }
+
+      filtered = matches.slice(offset, offset + limit);
+      nextCursor = offset + limit < matches.length
+        ? filtered[filtered.length - 1].id
+        : null;
+    }
+
+    const ownerVisibleProducts = await Promise.all(
+      filtered.map((product) => serializeOwnerProduct(product)),
     );
-
-    const enriched = attachBranchStock(
-      products,
-      branchMap,
-      scope.mode === "SINGLE_BRANCH" ? scope.branchId : null,
-    );
-
-    const filtered = filterProductsByScopeStock(sortByEffectiveStock(enriched, sort), {
-      lowStock,
-      outOfStock,
-      threshold,
-    });
-
-    const nextCursor = products.length === limit ? products[products.length - 1].id : null;
 
     return res.json({
-      products: withListingAliases(filtered),
+      products: withListingAliases(ownerVisibleProducts).map((product) => {
+        if (canViewCosts) return product;
+        const { costPrice, ...visibleProduct } = product;
+        return visibleProduct;
+      }),
+      canViewCosts,
       count: filtered.length,
       nextCursor,
       branchScope: scope,
@@ -1709,9 +1849,6 @@ async function searchProducts(req, res) {
         sellPrice: true,
         stockQty: true,
         images: {
-          where: {
-            imageType: "CLEANED",
-          },
           orderBy: [
             { isPrimary: "desc" },
             { sortOrder: "asc" },
@@ -1720,6 +1857,7 @@ async function searchProducts(req, res) {
           take: 3,
           select: {
             id: true,
+            key: true,
             url: true,
             altText: true,
             sortOrder: true,
@@ -1800,7 +1938,11 @@ async function getProductById(req, res) {
       scope.mode === "SINGLE_BRANCH" ? scope.branchId : null,
     );
 
-    return res.json({ ...withListingAliases(enriched), branchScope: scope });
+    const ownerVisibleProduct = await serializeOwnerProduct(enriched);
+    return res.json({
+      ...withListingAliases(ownerVisibleProduct),
+      branchScope: scope,
+    });
   } catch (err) {
     if (handleBranchError(res, err)) return;
 
@@ -1847,6 +1989,7 @@ async function createProduct(req, res) {
           subcategory: data.subcategory,
           subcategoryOther: data.subcategoryOther,
           brand: data.brand,
+          notes: data.notes || null,
           categoryAttributes: data.categoryAttributes,
           minStockLevel: data.minStockLevel,
           costPrice: data.costPrice,
@@ -1864,12 +2007,78 @@ async function createProduct(req, res) {
         qtyOnHand: data.stockQty,
       });
 
+      // STORVEX_S04D4G_OPENING_COST
+      const costing = (
+        await import("./inventoryCostTransaction.cjs")
+      ).default;
+
+      let openingCostEvidence = null;
+
+      if (costing.COSTING_ACTIVE) {
+        const engine = (
+          await import("./inventoryCostEngine.cjs")
+        ).default;
+
+        if (data.stockQty > 0) {
+          if (req.user?.isOwner !== true ||
+              req.user?.tenantId !== tenantId) {
+            throw new Error("OWNER_OPENING_COST_REQUIRED");
+          }
+
+          const reference = String(
+            req.body?.openingCostEvidenceReference || ""
+          ).trim();
+
+          const exactCost = req.body?.openingUnitCost;
+
+          if (!reference || reference.length > 250 ||
+              typeof exactCost !== "string") {
+            throw new Error("OPENING_COST_EVIDENCE_REQUIRED");
+          }
+
+          const balance = engine.opening({
+            qty: data.stockQty,
+            unitCost: exactCost,
+          });
+
+          openingCostEvidence = {
+            reference,
+            unitCost: exactCost,
+            quantity: data.stockQty,
+            balance,
+          };
+        } else {
+          openingCostEvidence = {
+            reference: "EMPTY_OPENING_INVENTORY",
+            quantity: 0,
+            balance: "0.000000",
+          };
+        }
+
+        const updated = await tx.$queryRaw`
+          UPDATE "BranchInventory"
+          SET "inventoryCostBalance" =
+            CAST(${openingCostEvidence.balance} AS numeric)
+          WHERE "tenantId" = ${tenantId}
+            AND "branchId" = ${activeBranch.id}
+            AND "productId" = ${product.id}
+            AND "qtyOnHand" = ${data.stockQty}
+            AND "inventoryCostBalance" IS NULL
+          RETURNING "id"
+        `;
+
+        if (updated.length !== 1) {
+          throw new Error("OPENING_COST_CONFLICT");
+        }
+      }
+
       const syncedTotal = await syncProductTotalStockFromBranchesTx(tx, {
         tenantId,
         productId: product.id,
       });
 
       await writeAuditLog(tx, {
+        required: openingCostEvidence !== null,
         tenantId,
         userId,
         branchId: activeBranch.id,
@@ -1881,8 +2090,12 @@ async function createProduct(req, res) {
           branchCode: activeBranch.code,
           name: product.name,
           sku: product.sku,
+          notes: product.notes,
           barcode: product.barcode,
           branchStockQty: data.stockQty,
+          ...(openingCostEvidence ? {
+            openingCostEvidence,
+          } : {}),
           stockQty: syncedTotal ?? product.stockQty,
           costPrice: product.costPrice,
           sellPrice: product.sellPrice,
@@ -1972,6 +2185,40 @@ async function updateProduct(req, res) {
     const activeBranchId = getActiveBranchId(req);
 
     const next = await prisma.$transaction(async (tx) => {
+
+      // STORVEX_C024_PRICE_CORRECTION_AUTHORITY
+
+      const lockedProducts = await tx.$queryRaw`
+        SELECT "costPrice", "sellPrice"
+        FROM "Product"
+        WHERE id=${id}
+          AND "tenantId"=${tenantId}
+        FOR UPDATE
+      `;
+
+      if (lockedProducts.length !== 1) {
+        throw new Error("PRODUCT_NOT_FOUND");
+      }
+
+      const lockedProduct = lockedProducts[0];
+
+      for (const field of ["costPrice", "sellPrice"]) {
+        if (
+          Object.prototype.hasOwnProperty.call(data,field)
+        ) {
+          if (
+            Number(data[field]) !==
+            Number(lockedProduct[field])
+          ) {
+            throw new Error("PRICE_CORRECTION_APPROVAL_REQUIRED");
+          }
+
+          // Preserve ordinary edits containing unchanged prices.
+          delete data[field];
+        }
+      }
+
+
       const updated = await tx.product.update({
         where: { id },
         data,
@@ -1996,6 +2243,7 @@ async function updateProduct(req, res) {
             subcategory: existing.subcategory,
             subcategoryOther: existing.subcategoryOther,
             brand: existing.brand,
+            notes: existing.notes,
             categoryAttributes: existing.categoryAttributes,
             minStockLevel: existing.minStockLevel,
             costPrice: existing.costPrice,
@@ -2010,6 +2258,7 @@ async function updateProduct(req, res) {
             subcategory: updated.subcategory,
             subcategoryOther: updated.subcategoryOther,
             brand: updated.brand,
+            notes: updated.notes,
             categoryAttributes: updated.categoryAttributes,
             minStockLevel: updated.minStockLevel,
             costPrice: updated.costPrice,
@@ -2039,12 +2288,35 @@ async function updateProduct(req, res) {
       await invalidatePublicProductsCache();
     }
 
-    return res.json({ ...withListingAliases(enriched), branchScope: scope });
+
+    const visible = withListingAliases(enriched);
+
+    if (req.user?.isOwner !== true) {
+      delete visible.costPrice;
+      delete visible.purchaseCost;
+      delete visible.inventoryCostBalance;
+    }
+
+    return res.json({
+      ...visible,
+      branchScope: scope
+    });
+
   } catch (err) {
     const code = err?.code;
     const msg = String(err?.message || "");
 
     if (handleBranchError(res, err)) return;
+
+    if (msg === "PRICE_CORRECTION_APPROVAL_REQUIRED") {
+      return res.status(409).json({
+        code: msg,
+        message:
+          "Submit selling price or purchase cost corrections from the Corrections tab."
+      });
+    }
+
+
     if (code === "PRODUCT_NOT_FOUND" || msg === "PRODUCT_NOT_FOUND") {
       return res.status(404).json({ message: "Product not found" });
     }
@@ -2221,6 +2493,14 @@ async function adjustStock(req, res) {
     const type =
       normalizeAdjustmentType(req.body.type);
 
+    // STORVEX_C02_CENTRALIZED_COUNT_CORRECTION
+    if (type === "CORRECTION") {
+      return res.status(409).json({
+        code: "CORRECTION_APPROVAL_REQUIRED",
+        message: "Submit stock count corrections from the Corrections tab."
+      });
+    }
+
     const rawNote =
       cleanString(req.body.note);
 
@@ -2262,8 +2542,14 @@ async function adjustStock(req, res) {
     const note = rawNote;
 
     const isOwner = userRole === "OWNER";
+    // The route has already verified effective INVENTORY_ADJUST, including
+    // individual staff overrides. Align Manager and Storekeeper routine
+    // adjustments with that gate; retain legacy granular checks for others.
+    const isAuthorizedInventoryOperator =
+      (userRole === "MANAGER" || userRole === "STOREKEEPER") &&
+      hasDbPermission(req, "INVENTORY_ADJUST");
 
-    if (!isOwner) {
+    if (!isOwner && !isAuthorizedInventoryOperator) {
       if (type === "RESTOCK" && !hasDbPermission(req, "stock.restock")) {
         return res.status(403).json({
           message: "Forbidden",
@@ -2356,13 +2642,124 @@ async function adjustStock(req, res) {
           throw new Error("NEGATIVE_STOCK");
         }
 
-        await tx.branchInventory.update({
-          where: { id: branchInventory.id },
-          data: {
-            qtyOnHand: afterQty,
-            updatedAt: new Date(),
-          },
-        });
+        // STORVEX_RESERVATION_ADJUSTMENT_SAFETY_V1
+        // Do not reduce physical inventory below existing customer commitments.
+        // Use a conditional write to remain safe during concurrent checkouts.
+        // STORVEX_S04D4_HISTORICAL_COSTING
+        const costing = (await import("./inventoryCostTransaction.cjs")).default;
+        let costMovement = null;
+
+        // STORVEX_S04D4J_MANUAL_ACQUISITION
+        let acquisitionEvidence = null;
+
+        if (costing.COSTING_ACTIVE && delta !== 0) {
+          const costScope = {
+            tenantId,
+            branchId: activeBranch.id,
+            productId: product.id,
+          };
+
+          if (delta > 0) {
+            // Returns and transfers require original transaction evidence.
+            // Never allow arbitrary acquisition prices to replace that evidence.
+            if (![
+              "SUPPLIER_DELIVERY",
+              "OPENING_STOCK",
+              "FOUND_STOCK",
+              "OTHER"
+            ].includes(reason)) {
+              throw new Error(
+                "ORIGINAL_STOCK_TRANSACTION_REQUIRED"
+              );
+            }
+
+            if (
+              req.user?.isOwner !== true ||
+              req.user?.tenantId !== tenantId ||
+              !userId
+            ) {
+              throw new Error(
+                "OWNER_ACQUISITION_COST_REQUIRED"
+              );
+            }
+
+            const unitCost = req.body?.acquisitionUnitCost;
+            const reference = String(
+              req.body?.acquisitionEvidenceReference || ""
+            ).trim();
+
+            if (
+              typeof unitCost !== "string" ||
+              !/^[0-9]+(?:[.][0-9]{1,6})?$/.test(unitCost) ||
+              !reference ||
+              reference.length > 250
+            ) {
+              throw new Error(
+                "STOCK_ACQUISITION_COST_REQUIRED"
+              );
+            }
+
+            if (
+              reason === "OPENING_STOCK" &&
+              beforeQtyBranch !== 0
+            ) {
+              throw new Error(
+                "OPENING_STOCK_ALREADY_EXISTS"
+              );
+            }
+
+            acquisitionEvidence = {
+              reference,
+              unitCost,
+              authorizedById: userId,
+              quantity: delta,
+              reason,
+            };
+
+            costMovement = await costing.applyMovement(
+              tx, costScope, {
+                type: "SUPPLIER_RECEIPT",
+                quantity: delta,
+                unitCost,
+              }
+            );
+
+            costMovement.costEvidenceSource =
+              "OWNER_ATTESTED_MANUAL_ACQUISITION";
+
+          } else {
+            costMovement = await costing.applyMovement(
+              tx, costScope, {
+                type: "STOCK_LOSS",
+                quantity: Math.abs(delta),
+              }
+            );
+          }
+
+          if (
+            costMovement.beforeQty !== beforeQtyBranch ||
+            costMovement.afterQty !== afterQty
+          ) {
+            throw new Error("STOCK_RESERVED_OR_CHANGED");
+          }
+        } else {
+        const adjusted = await tx.$queryRaw`
+          UPDATE "BranchInventory"
+             SET "qtyOnHand" = ${afterQty},
+                 "updatedAt" = NOW()
+           WHERE "id" = ${branchInventory.id}
+             AND "tenantId" = ${tenantId}
+             AND "branchId" = ${activeBranch.id}
+             AND "productId" = ${product.id}
+             AND "qtyOnHand" = ${beforeQtyBranch}
+             AND "qtyReserved" >= 0
+             AND "qtyReserved" <= ${afterQty}
+          RETURNING "id"
+        `;
+        if (adjusted.length !== 1) {
+          throw new Error("STOCK_RESERVED_OR_CHANGED");
+        }
+        }
 
         const globalAfterQty = await syncProductTotalStockFromBranchesTx(tx, {
           tenantId,
@@ -2381,6 +2778,13 @@ async function adjustStock(req, res) {
             reason,
             note: note || null,
             createdById: userId || null,
+            ...(costMovement ? {
+              unitCostSnapshot: costMovement.unitCostSnapshot,
+              costValueBefore: costMovement.costValueBefore,
+              costValueDelta: costMovement.costValueDelta,
+              costValueAfter: costMovement.costValueAfter,
+              costEvidenceSource: costMovement.costEvidenceSource,
+            } : {}),
           },
           select: {
             id: true,
@@ -2396,6 +2800,7 @@ async function adjustStock(req, res) {
         });
 
         await writeAuditLog(tx, {
+            required: true,
           tenantId,
           userId,
           branchId: activeBranch.id,
@@ -2416,6 +2821,9 @@ async function adjustStock(req, res) {
             globalAfterQty,
             reason,
             note: note || null,
+            ...(acquisitionEvidence ? {
+              acquisitionEvidence,
+            } : {}),
           },
         });
 
@@ -2454,8 +2862,56 @@ async function adjustStock(req, res) {
       return res.status(404).json({ message: "Product not found" });
     }
 
+    if (msg === "STOCK_ACQUISITION_COST_REQUIRED" ||
+        msg === "OPENING_COST_EVIDENCE_REQUIRED") {
+      return res.status(409).json({
+        code: msg,
+        message: "Verified inventory cost evidence is required.",
+      });
+    }
+
+    if (msg === "OWNER_ACQUISITION_COST_REQUIRED") {
+      return res.status(403).json({
+        code: msg,
+        message: "Owner authorization is required to establish inventory cost.",
+      });
+    }
+
+    if (msg === "ORIGINAL_STOCK_TRANSACTION_REQUIRED") {
+      return res.status(409).json({
+        code: msg,
+        message: "Use the original return or transfer transaction to restore stock.",
+      });
+    }
+
+    if (msg === "OPENING_STOCK_ALREADY_EXISTS") {
+      return res.status(409).json({
+        code: msg,
+        message: "Opening stock already exists at this location.",
+      });
+    }
+
+    if ([
+      "INVALID_COST_PRECISION",
+      "COST_OVERFLOW",
+      "COST_EVIDENCE_REQUIRED",
+      "INVALID_STOCK_QUANTITY"
+    ].includes(msg)) {
+      return res.status(400).json({
+        code: msg,
+        message: "Enter a valid acquisition cost and quantity.",
+      });
+    }
+
     if (msg === "NEGATIVE_STOCK") {
       return res.status(400).json({ message: "Stock cannot go below 0" });
+    }
+
+    if (msg === "STOCK_RESERVED_OR_CHANGED") {
+      return res.status(409).json({
+        message: "Some units are already reserved. Review the reservations before changing this stock count.",
+        code: "STOCK_RESERVED_OR_CHANGED",
+      });
     }
 
     if (msg === "BRANCH_INVENTORY_UNAVAILABLE") {
@@ -2483,6 +2939,14 @@ async function listStockAdjustments(req, res) {
     if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
 
     const scope = resolveInventoryScope(req);
+
+    const costing = (
+      await import("./inventoryCostTransaction.cjs")
+    ).default;
+
+    const canViewFinancialImpact =
+      req.user?.isOwner === true &&
+      costing.COSTING_ACTIVE;
     const productId = String(req.params.id || "");
     if (!productId) return res.status(400).json({ message: "Missing product id" });
 
@@ -2501,7 +2965,15 @@ async function listStockAdjustments(req, res) {
         delta: true,
         beforeQty: true,
         afterQty: true,
+        reason: true,
         note: true,
+        ...(canViewFinancialImpact ? {
+          unitCostSnapshot: true,
+          costValueBefore: true,
+          costValueDelta: true,
+          costValueAfter: true,
+          costEvidenceSource: true,
+        } : {}),
         createdAt: true,
         branch: {
           select: {
@@ -2514,7 +2986,11 @@ async function listStockAdjustments(req, res) {
       },
     });
 
-    return res.json({ adjustments: rows, branchScope: scope });
+    return res.json({
+      adjustments: rows,
+      branchScope: scope,
+      canViewFinancialImpact,
+    });
   } catch (err) {
     if (handleBranchError(res, err)) return;
 
@@ -2529,6 +3005,14 @@ async function listAllStockAdjustments(req, res) {
     if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
 
     const scope = resolveInventoryScope(req);
+
+    const costing = (
+      await import("./inventoryCostTransaction.cjs")
+    ).default;
+
+    const canViewFinancialImpact =
+      req.user?.isOwner === true &&
+      costing.COSTING_ACTIVE;
     const q = cleanString(req.query.q);
     const type = normalizeAdjustmentType(req.query.type);
 
@@ -2583,7 +3067,15 @@ async function listAllStockAdjustments(req, res) {
         delta: true,
         beforeQty: true,
         afterQty: true,
+        reason: true,
         note: true,
+        ...(canViewFinancialImpact ? {
+          unitCostSnapshot: true,
+          costValueBefore: true,
+          costValueDelta: true,
+          costValueAfter: true,
+          costEvidenceSource: true,
+        } : {}),
         createdAt: true,
         product: {
           select: {
@@ -2609,6 +3101,7 @@ async function listAllStockAdjustments(req, res) {
       range: { from: start.toISOString(), to: end.toISOString() },
       count: rows.length,
       adjustments: rows,
+      canViewFinancialImpact,
       branchScope: scope,
     });
   } catch (err) {
@@ -2625,13 +3118,45 @@ async function getInventorySummary(req, res) {
     if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
 
     const scope = resolveInventoryScope(req);
+    const canViewCosts = req.user?.isOwner === true;
+
+    // STORVEX_S04D5B_HISTORICAL_VALUATION
+    const costing = (
+      await import("./inventoryCostTransaction.cjs")
+    ).default;
+
+    const useHistoricalCosts =
+      canViewCosts && costing.COSTING_ACTIVE;
+
+    // STORVEX_S03_VALUATION_FILTERS
+    const productId = cleanString(req.query.productId);
+    const category = cleanString(req.query.category);
+    const brand = cleanString(req.query.brand);
+
+    const hasValuationFilters = Boolean(productId || category || brand);
+
+    if (hasValuationFilters && !canViewCosts) {
+      return res.status(403).json({
+        message: "Inventory valuation is available to the owner.",
+      });
+    }
 
     const products = await prisma.product.findMany({
-      where: { tenantId, isActive: true },
+      where: {
+        tenantId,
+        isActive: true,
+        ...(productId ? { id: productId } : {}),
+        ...(category ? { category: { equals: category, mode: "insensitive" } } : {}),
+        ...(brand ? { brand: { equals: brand, mode: "insensitive" } } : {}),
+      },
       select: {
         id: true,
         stockQty: true,
-        costPrice: true,
+        category: true,
+        brand: true,
+        ...(canViewCosts && !useHistoricalCosts
+          ? {costPrice: true}
+          : {}),
         sellPrice: true,
         minStockLevel: true,
       },
@@ -2667,7 +3192,9 @@ async function getInventorySummary(req, res) {
         : null;
 
       totalStockUnits += qty;
-      stockCostValue += qty * cost;
+      if (canViewCosts && !useHistoricalCosts) {
+        stockCostValue += qty * cost;
+      }
       stockSellValue += qty * sell;
 
       if (qty === 0) {
@@ -2677,15 +3204,119 @@ async function getInventorySummary(req, res) {
       }
     }
 
+    let costAvailability = canViewCosts ? {
+      source: "CURRENT_PURCHASE_PRICE_ESTIMATE",
+      complete: false,
+    } : null;
+
+    if (useHistoricalCosts) {
+      const balances = await prisma.branchInventory.findMany({
+        where: {
+          tenantId,
+          productId: {
+            in: products.map(p => p.id),
+          },
+          ...(scope.mode === "SINGLE_BRANCH"
+            ? {branchId: scope.branchId}
+            : {}),
+        },
+        select: {
+          productId: true,
+          qtyOnHand: true,
+          inventoryCostBalance: true,
+        },
+      });
+
+      const totals = new Map();
+      let totalMicros = 0n;
+      let unknownStockUnits = 0;
+      let inconsistentProducts = 0;
+
+      for (const row of balances) {
+        const qty = Number(row.qtyOnHand);
+
+        totals.set(
+          row.productId,
+          (totals.get(row.productId) || 0) + qty
+        );
+
+        if (row.inventoryCostBalance == null) {
+          if (qty > 0) unknownStockUnits += qty;
+          continue;
+        }
+
+        const value =
+          row.inventoryCostBalance.toFixed(6);
+
+        const match = /^(\d+)\.(\d{6})$/.exec(value);
+
+        if (!match) {
+          throw new Error("INVALID_INVENTORY_COST_BALANCE");
+        }
+
+        const micros =
+          BigInt(match[1]) * 1000000n +
+          BigInt(match[2]);
+
+        if (qty < 0 || (qty === 0 && micros !== 0n)) {
+          throw new Error("INVALID_INVENTORY_COST_BALANCE");
+        }
+
+        totalMicros += micros;
+      }
+
+      for (const product of enriched) {
+        const expected = Number(
+          product.effectiveStockQty || 0
+        );
+
+        const recorded = totals.get(product.id) || 0;
+
+        if (expected !== recorded) {
+          inconsistentProducts++;
+        }
+      }
+
+      const complete =
+        unknownStockUnits === 0 &&
+        inconsistentProducts === 0;
+
+      const exactValue =
+        String(totalMicros / 1000000n) + "." +
+        String(totalMicros % 1000000n).padStart(6, "0");
+
+      stockCostValue = complete
+        ? Number(exactValue)
+        : null;
+
+      costAvailability = {
+        source: "HISTORICAL_INVENTORY_BALANCE",
+        complete,
+        unknownStockUnits,
+        inconsistentProducts,
+        exactValue: complete ? exactValue : null,
+      };
+    }
+
     return res.json({
       branchScope: scope,
+      canViewCosts,
+      historicalCostingActive: costing.COSTING_ACTIVE === true,
+      // STORVEX_S03D_FINAL: facets come from the complete authorized unfiltered catalog.
+      ...(canViewCosts && !hasValuationFilters ? { valuationOptions: {
+        categories: [...new Set(products.map(p => p.category).filter(v => typeof v === "string" && v.trim()))].sort((a,b) => a.localeCompare(b)),
+        brands: [...new Set(products.map(p => p.brand).filter(v => typeof v === "string" && v.trim()))].sort((a,b) => a.localeCompare(b)),
+      } } : {}),
       summary: {
         totalActiveProducts,
         totalStockUnits,
         outOfStockCount,
         lowStockCount,
-        stockCostValue,
         stockSellValue,
+        ...(canViewCosts ? {
+          stockCostValue,
+          costAvailability,
+        } : {}),
       },
     });
   } catch (err) {
@@ -3722,7 +4353,7 @@ async function updateProductListingDraft(req, res) {
   const userId = getUserId(req);
   if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
 
-  if (!requireOwnerForMarketplaceSale(req, res)) {
+  if (!requireMarketplaceListingOwner(req, res)) {
     return;
   }
 
@@ -3731,6 +4362,12 @@ async function updateProductListingDraft(req, res) {
 
   try {
     const businessCategory = await getTenantBusinessCategory(tenantId);
+    if (!businessCategory) {
+      return res.status(409).json({
+        code: "MARKETPLACE_BUSINESS_CATEGORY_REQUIRED",
+        message: "A supported business category must be configured during onboarding before preparing or publishing a Marketplace listing.",
+      });
+    }
 
     const product = await ensureProductForTenant(tenantId, productId, {
       id: true,
@@ -3844,12 +4481,23 @@ async function updateProductListingDraft(req, res) {
   }
 }
 
+
+// MP04: Read-only readiness for saved listings; publication still revalidates.
+async function getSavedListingReadiness(db, tenantId, ids) {
+  const tenant = await db.tenant.findUnique({where:{id:tenantId},select:{shopType:true}});
+  const category = normalizeBusinessCategory(tenant?.shopType);
+  const products = await db.product.findMany({where:{tenantId,id:{in:ids}},select:{id:true,name:true,isActive:true,category:true,sellPrice:true,marketplaceTitle:true,marketplaceDescription:true,marketplacePrice:true,marketplaceSalePrice:true,marketplaceSaleStartsAt:true,marketplaceSaleEndsAt:true,marketplaceCategory:true,marketplaceSubcategory:true,marketplaceLeafCategory:true,marketplaceAttributes:true,marketplaceSlug:true}});
+  const images = await db.productImage.groupBy({by:['productId'],where:{tenantId,productId:{in:ids},imageType:'CLEANED',isMarketplaceApproved:true},_count:{_all:true}});
+  const counts = new Map(images.map(x=>[x.productId,x._count._all]));
+  return new Map(products.map(product=>[product.id,category ? listingValidationErrors({product,approvedImageCount:counts.get(product.id)||0,listing:normalizeListingInput({},product,category)}) : ['Configure a supported business category before publishing']]));
+}
+
 async function publishProductListing(req, res) {
   const tenantId = getTenantId(req);
   const userId = getUserId(req);
   if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
 
-  if (!requireOwnerForMarketplaceSale(req, res)) {
+  if (!requireMarketplaceListingOwner(req, res)) {
     return;
   }
 
@@ -3858,6 +4506,12 @@ async function publishProductListing(req, res) {
 
   try {
     const businessCategory = await getTenantBusinessCategory(tenantId);
+    if (!businessCategory) {
+      return res.status(409).json({
+        code: "MARKETPLACE_BUSINESS_CATEGORY_REQUIRED",
+        message: "A supported business category must be configured during onboarding before preparing or publishing a Marketplace listing.",
+      });
+    }
 
     const product = await ensureProductForTenant(tenantId, productId, {
       id: true,
@@ -3995,6 +4649,10 @@ async function unpublishProductListing(req, res) {
   const userId = getUserId(req);
   if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
 
+  if (!requireMarketplaceListingOwner(req, res)) {
+    return;
+  }
+
   const productId = req.params.id;
   const activeBranchId = getActiveBranchId(req);
 
@@ -4049,6 +4707,7 @@ async function unpublishProductListing(req, res) {
 }
 
 module.exports = {
+  getProductCategories,
   getProducts,
   searchProducts,
   getProductById,
@@ -4063,6 +4722,7 @@ module.exports = {
   updateProductListingDraft,
   updateMarketplaceDraft: updateProductListingDraft,
   publishProductListing,
+  getSavedListingReadiness,
   publishToMarketplace: publishProductListing,
   unpublishProductListing,
   unpublishFromMarketplace: unpublishProductListing,
@@ -4076,4 +4736,451 @@ module.exports = {
   exportStockAdjustmentsExcel,
   resolveMarketplaceListingSlug,
   isMarketplaceSlugUniqueConflict,
+};
+
+// STORVEX_S06_OPENING_BALANCE_API
+
+module.exports.establishOpeningBalance = async function (
+  req,
+  res
+) {
+  try {
+    const tenantId = req.user?.tenantId;
+    const userId = getUserId(req);
+
+    if (!tenantId || !userId ||
+        req.user?.isOwner !== true) {
+      return res.status(403).json({
+        code: "OWNER_AUTHORITY_REQUIRED",
+        message: "Owner access is required."
+      });
+    }
+
+    const costing = (
+      await import("./inventoryCostTransaction.cjs")
+    ).default;
+
+    if (!costing.COSTING_ACTIVE) {
+      return res.status(409).json({
+        code: "HISTORICAL_COSTING_NOT_ACTIVE",
+        message: "Historical inventory costing is not available yet."
+      });
+    }
+
+    const activeBranch =
+      await ensureWritableBranchAccessOrThrow(req);
+
+    const productId = String(req.params.id || "").trim();
+
+    const {
+      unitCost,
+      evidenceReference,
+      expectedQuantity
+    } = req.body || {};
+
+    if (
+      !productId ||
+      typeof unitCost !== "string" ||
+      !/^[0-9]+(?:[.][0-9]{1,6})?$/.test(unitCost) ||
+      typeof evidenceReference !== "string" ||
+      !evidenceReference.trim() ||
+      evidenceReference.trim().length > 250 ||
+      !Number.isSafeInteger(expectedQuantity) ||
+      expectedQuantity < 0 ||
+      expectedQuantity > 2147483647
+    ) {
+      return res.status(400).json({
+        code: "INVALID_OPENING_COST_EVIDENCE",
+        message: "Enter a valid opening cost, quantity and evidence reference."
+      });
+    }
+
+    const result = await prisma.$transaction(
+      async tx => {
+        const product = await tx.product.findFirst({
+          where: {
+            id: productId,
+            tenantId,
+            isActive: true
+          },
+          select: { id: true }
+        });
+
+        if (!product) {
+          throw new Error("PRODUCT_NOT_FOUND");
+        }
+
+        return costing.openBalance(
+          tx,
+          {
+            tenantId,
+            branchId: activeBranch.id,
+            productId: product.id
+          },
+          {
+            actor: {
+              tenantId,
+              userId,
+              isOwner: true
+            },
+            unitCost,
+            expectedQuantity,
+            evidenceReference: evidenceReference.trim(),
+            auditAction: INVENTORY_AUDIT_ACTIONS.PRODUCT_CREATED
+          }
+        );
+      },
+      {
+        maxWait: 10000,
+        timeout: 20000
+      }
+    );
+
+    return res.status(201).json({
+      message: "Opening inventory value established",
+      ...result
+    });
+
+  } catch (err) {
+    if (handleBranchError(res, err)) return;
+
+    const code = String(err?.message || "");
+
+    if (code === "PRODUCT_NOT_FOUND" ||
+        code === "COSTED_INVENTORY_NOT_FOUND") {
+      return res.status(404).json({
+        message: "Product stock not found at this branch."
+      });
+    }
+
+    if (code === "OWNER_AUTHORITY_REQUIRED") {
+      return res.status(403).json({
+        code,
+        message: "Owner access is required."
+      });
+    }
+
+    if ([
+      "OPENING_BALANCE_ALREADY_ESTABLISHED",
+      "OPENING_QUANTITY_CHANGED",
+      "OPENING_COST_CONFLICT"
+    ].includes(code)) {
+      return res.status(409).json({
+        code,
+        message: "Inventory changed or its opening value is already established. Refresh stock details."
+      });
+    }
+
+    console.error("establishOpeningBalance error:", err);
+
+    return res.status(500).json({
+      message: "Opening inventory value could not be established."
+    });
+  }
+};
+
+
+// STORVEX_C01_CORRECTIONS_HTTP
+
+
+function correctionCapabilities(req) {
+  const owner =
+    req.user?.isOwner === true &&
+    req.user?.role === "OWNER";
+
+  const adjust =
+    owner ||
+    hasDbPermission(req,"INVENTORY_ADJUST");
+
+  const edit =
+    owner ||
+    hasDbPermission(req,"INVENTORY_EDIT");
+
+  return {
+    owner,
+    canRequest: adjust,
+    canRequestSellingPrice: adjust && edit,
+    canRequestPurchaseCost: owner,
+    canApprove: owner && adjust
+  };
+}
+
+async function correctionHttpContext(req,decision=false) {
+
+  const tenantId=getTenantId(req);
+  const userId=getUserId(req);
+
+  if (!tenantId || !userId) {
+    throw new Error("CORRECTION_FORBIDDEN");
+  }
+
+  if (
+    decision &&
+    !(
+      req.user?.isOwner===true &&
+      req.user?.role==="OWNER"
+    )
+  ) {
+    throw new Error("CORRECTION_OWNER_REQUIRED");
+  }
+
+  // Reuse the existing server-side branch authorization.
+  const branch=await ensureWritableBranchAccessOrThrow(req);
+
+  if (!branch?.id) {
+    throw new Error("CORRECTION_BRANCH_FORBIDDEN");
+  }
+
+  return {
+    scope:{
+      tenantId,
+      branchId:branch.id
+    },
+    actor:{
+      tenantId,
+      userId,
+      role:req.user?.role,
+      isOwner:req.user?.isOwner===true,
+      allowedBranchIds:[branch.id],
+      canRequest:correctionCapabilities(req).canRequest
+    }
+  };
+}
+
+function correctionHttpError(res,error) {
+  if (handleBranchError(res,error)) return;
+
+  const code=String(error?.message||"");
+
+  const forbidden=[
+    "CORRECTION_FORBIDDEN",
+    "CORRECTION_OWNER_REQUIRED",
+    "CORRECTION_BRANCH_FORBIDDEN"
+  ];
+
+  const conflict=[
+    "CORRECTION_STALE_VALUE",
+    "CORRECTION_ALREADY_DECIDED",
+    "CORRECTION_RESERVED_STOCK",
+    "CORRECTION_NO_CHANGE",
+    "CORRECTION_CONFLICT",
+    "CORRECTION_PRODUCT_CONFLICT",
+    "CORRECTION_ORIGINAL_TRANSACTION_REQUIRED",
+    "HISTORICAL_COSTING_NOT_ACTIVE",
+    "OPENING_COST_EVIDENCE_REQUIRED",
+    "INSUFFICIENT_AVAILABLE_STOCK"
+  ];
+
+  if (forbidden.includes(code)) {
+    return res.status(403).json({
+      code,message:"You are not authorized for this correction."
+    });
+  }
+
+  if ([
+    "CORRECTION_NOT_FOUND",
+    "CORRECTION_PRODUCT_NOT_FOUND"
+  ].includes(code)) {
+    return res.status(404).json({
+      code,message:"Correction or product not found."
+    });
+  }
+
+  if (conflict.includes(code)) {
+    return res.status(409).json({
+      code,message:"Review the current inventory and correction details."
+    });
+  }
+
+  if (
+    error?.code==="P2002" ||
+    (
+      error?.code==="P2010" &&
+      error?.meta?.code==="23505"
+    )
+  ) {
+    return res.status(409).json({
+      code:"CORRECTION_ALREADY_PENDING",
+      message:"A correction is already pending for this product."
+    });
+  }
+
+  if (
+    code.startsWith("INVALID_CORRECTION_") ||
+    [
+      "CORRECTION_EVIDENCE_REQUIRED",
+      "PRICE_PRECISION_UNSUPPORTED",
+      "INVALID_COST_PRECISION",
+      "COST_OVERFLOW"
+    ].includes(code)
+  ) {
+    return res.status(400).json({
+      code,message:"Check the correction values and supporting details."
+    });
+  }
+
+  console.error("Inventory correction error:",error?.code||code);
+
+  return res.status(500).json({
+    message:"Unable to complete the correction request."
+  });
+}
+
+module.exports.submitCorrection=async function(req,res) {
+  try {
+    const {actor,scope}=await correctionHttpContext(req);
+    const service=(
+      await import("./inventoryCorrections.cjs")
+    ).default;
+
+    if (
+      req.body?.kind==="SELLING_PRICE" &&
+      actor.isOwner!==true &&
+      !hasDbPermission(req,"INVENTORY_EDIT")
+    ) {
+      throw new Error("CORRECTION_FORBIDDEN");
+    }
+
+    const result=await prisma.$transaction(
+      tx=>service.submit(tx,actor,scope,req.body||{}),
+      {maxWait:10000,timeout:20000}
+    );
+
+    return res.status(201).json(result);
+  } catch(error) {
+    return correctionHttpError(res,error);
+  }
+};
+
+module.exports.decideCorrection=async function(req,res) {
+  try {
+    const {actor,scope}=await correctionHttpContext(req,true);
+    const service=(
+      await import("./inventoryCorrections.cjs")
+    ).default;
+
+    const result=await prisma.$transaction(
+      tx=>service.decide(tx,actor,scope,{
+        id:req.params.id,
+        decision:req.body?.decision,
+        note:req.body?.note,
+        acquisitionUnitCost:req.body?.acquisitionUnitCost,
+        evidenceReference:req.body?.evidenceReference
+      }),
+      {maxWait:10000,timeout:20000}
+    );
+
+    if (result.status==="APPLIED") {
+      try {
+        await invalidatePublicProductsCache();
+      } catch(error) {
+        // The correction has already committed.
+        // Do not report a committed decision as rolled back.
+        console.error("Correction cache invalidation failed");
+      }
+    }
+
+    return res.json(result);
+  } catch(error) {
+    return correctionHttpError(res,error);
+  }
+};
+
+module.exports.listCorrections=async function(req,res) {
+  try {
+    const {actor,scope}=await correctionHttpContext(req);
+
+    const canViewCosts=
+      actor.isOwner===true && actor.role==="OWNER";
+
+    const status=String(req.query?.status||"").toUpperCase();
+    const kind=String(req.query?.kind||"").toUpperCase();
+    const q=String(req.query?.q||"").trim().slice(0,100);
+
+    if (
+      status &&
+      !["PENDING","APPLIED","REJECTED","RECORDED"].includes(status)
+    ) {
+      throw new Error("INVALID_CORRECTION_STATUS");
+    }
+
+    if (
+      kind &&
+      !["STOCK_QUANTITY","SELLING_PRICE","PURCHASE_COST"].includes(kind)
+    ) {
+      throw new Error("INVALID_CORRECTION_KIND");
+    }
+
+    const {pagination,listPage}=require("./inventoryCorrectionListing.cjs");
+    const {size,offset}=pagination(req.query);
+
+    const data=await prisma.$transaction(async tx=>{
+      const {page,total,nextOffset}=await listPage(tx,{
+        scope,canViewCosts,status,kind,q,size,offset
+      });
+
+      const counts=await tx.$queryRaw`
+        SELECT status,count(*)::integer AS count
+        FROM "InventoryCorrectionRequest"
+        WHERE "tenantId"=${scope.tenantId}
+          AND "branchId"=${scope.branchId}
+          AND (${canViewCosts} OR kind<>'PURCHASE_COST')
+        GROUP BY status
+      `;
+
+
+      // Reuse the established product selection contract,
+      // which includes the actual stored inventory images.
+      const products=await tx.product.findMany({
+        where:{
+          tenantId:scope.tenantId,
+          id:{in:[...new Set(page.map(row=>row.productId))]}
+        },
+        select:{id:true,images:productSelect().images}
+      });
+
+      const byId=new Map(
+        products.map(product=>[product.id,product])
+      );
+
+      const visible=await Promise.all(page.map(async row=>{
+        const product=byId.get(row.productId);
+
+        const safeRow={
+          ...row,
+          images:await serializeOwnerProductImages(product?.images || []),
+          imageUrl:product?.imageUrl || null
+        };
+
+        if (!canViewCosts) {
+          delete safeRow.acquisitionUnitCost;
+          delete safeRow.evidenceReference;
+
+          // Owner decision notes may contain cost evidence.
+          delete safeRow.decisionNote;
+        }
+
+        return safeRow;
+      }));
+
+      return {
+        requests:visible,
+        nextOffset,total,pageSize:size,offset,
+        counts:Object.assign(
+          {PENDING:0,APPLIED:0,REJECTED:0},
+          Object.fromEntries(counts.map(
+            row=>[row.status,row.count]
+          ))
+        ),
+        ...correctionCapabilities(req),
+        canViewCosts
+      };
+    });
+
+    res.setHeader("Cache-Control","private, no-store");
+
+    return res.json(data);
+  } catch(error) {
+    return correctionHttpError(res,error);
+  }
 };

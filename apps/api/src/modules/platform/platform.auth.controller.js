@@ -253,5 +253,7 @@ async function platformMe(req, res) {
 module.exports = {
   platformLogin,
   platformMe,
+  signPlatformToken,
+  publicPlatformUser,
   configurePlatformTokenIssuance,
 };

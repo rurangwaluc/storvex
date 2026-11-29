@@ -15,7 +15,7 @@
   overflow-x: clip;
   background: var(--bp-bg);
   color: var(--bp-text);
-  font-family: Archivo, "Source Sans 3", system-ui, sans-serif;
+  font-family: Plus Jakarta Sans, "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 :root.dark .svx-business-premium,

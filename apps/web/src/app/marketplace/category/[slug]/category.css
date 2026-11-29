@@ -1,5 +1,113 @@
-.svx-category-seo-intro {
-  grid-template-columns: 270px minmax(0, 1fr) !important;
+/* STORVEX / HISTORICAL DESKTOP HERO */
+/* Original left-image layout; applies above tablet/mobile only. */
+@media (min-width: 801px) {
+  .svx-category-route .svx-category-seo-intro {
+    display: grid !important;
+    grid-template-areas: "media copy" !important;
+    grid-template-columns: minmax(0, 35%) minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 28px !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media {
+    grid-area: media !important;
+    display: grid !important;
+    width: 100% !important;
+    height: 190px !important;
+    min-height: 0 !important;
+    place-items: center !important;
+    background: transparent !important;
+    overflow: hidden !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: scale-down !important;
+    object-position: center !important;
+  }
+
+  /* Home & Kitchen desktop artwork only. */
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media:has(
+    > img[src$="/marketplace/categories/home-kitchen.webp"]
+  ) {
+    background: transparent url("/marketplace/categories/home-kitchen-desktop.webp")
+      center / contain no-repeat !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media
+  img[src$="/marketplace/categories/home-kitchen.webp"] {
+    opacity: 0 !important;
+  }
+
+  /* STORVEX / FOUR CATEGORY ARTWORK */
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media:has(
+    > img[src$="/marketplace/categories/electronics.webp"]
+  ) {
+    background: transparent url("/marketplace/categories/electronics-desktop.webp")
+      center / contain no-repeat !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media
+  img[src$="/marketplace/categories/electronics.webp"] {
+    opacity: 0 !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media:has(
+    > img[src$="/marketplace/categories/hardware.webp"]
+  ) {
+    background: transparent url("/marketplace/categories/hardware-desktop.webp")
+      center / contain no-repeat !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media
+  img[src$="/marketplace/categories/hardware.webp"] {
+    opacity: 0 !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media:has(
+    > img[src$="/marketplace/categories/lighting.webp"]
+  ) {
+    background: transparent url("/marketplace/categories/lighting-desktop.webp")
+      center / contain no-repeat !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media
+  img[src$="/marketplace/categories/lighting.webp"] {
+    opacity: 0 !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media:has(
+    > img[src$="/marketplace/categories/spare-parts.webp"]
+  ) {
+    background: transparent url("/marketplace/categories/spare-parts-desktop.webp")
+      center / contain no-repeat !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__hero-media
+  img[src$="/marketplace/categories/spare-parts.webp"] {
+    opacity: 0 !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro
+  .svx-category-page__intro-copy {
+    grid-area: copy !important;
+    min-width: 0;
+  }
 }
 
 .svx-category-seo-intro .svx-category-page__intro-copy {
@@ -34,7 +142,200 @@
 }
 
 @media (max-width: 800px) {
-  .svx-category-seo-intro {
-    grid-template-columns: 1fr !important;
+  .svx-category-route .svx-category-seo-intro {
+    grid-template-columns: minmax(0, 1fr) 120px !important;
+  }
+}
+
+/*
+ * Mobile category layout.
+ * The approved Shop, homepage and footer are unaffected.
+ */
+@media (max-width: 620px) {
+  .svx-category-route .svx-category-page__hero-inner,
+  .svx-category-route .svx-category-page__catalogue {
+    width: calc(100% - 16px) !important;
+    max-width: none !important;
+    margin-inline: auto !important;
+  }
+
+  .svx-category-route .svx-category-seo-intro {
+    display: grid !important;
+    grid-template-areas: "copy media" !important;
+    grid-template-columns: minmax(0, 1fr) 88px !important;
+    grid-template-rows: auto !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 16px !important;
+    border-radius: 14px;
+  }
+
+  .svx-category-route
+  .svx-category-seo-intro .svx-category-page__intro-copy {
+    grid-area: copy !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .svx-category-route
+  .svx-category-seo-intro .svx-category-page__hero-media {
+    grid-area: media !important;
+    width: 88px !important;
+    height: 88px !important;
+    align-self: center;
+    border-radius: 12px;
+  }
+
+  .svx-category-route
+  .svx-category-seo-intro .svx-category-page__intro-copy > span {
+    margin-bottom: 5px;
+    font-size: 9px;
+  }
+
+  .svx-category-route
+  .svx-category-seo-intro .svx-category-page__intro-copy h1 {
+    font-size: clamp(24px, 7vw, 29px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -0.035em;
+    overflow-wrap: break-word;
+  }
+
+  .svx-category-route
+  .svx-category-seo-intro .svx-category-page__intro-copy p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    margin-top: 7px !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+  }
+
+  /* Category chips already exist in the filter drawer. */
+  .svx-category-route .svx-category-seo-intro ul,
+  .svx-category-route .svx-category-seo-intro__guidance {
+    display: none !important;
+  }
+
+  .svx-category-route .svx-category-page__catalogue {
+    padding-inline: 0 !important;
+  }
+
+  /* Mobile catalogue must not retain desktop grid placement. */
+  .svx-category-route .svx-category-page__catalogue,
+  .svx-category-route .svx-category-page__layout {
+    display: block !important;
+  }
+
+  .svx-category-route .svx-category-page__layout {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .svx-category-route .svx-shop-results {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Equal-height cards, scoped to Category only. */
+  :root .svx-category-route
+  .svx-commerce-product-grid > .svx-commerce-product-card.svx-marketplace-product-card {
+    height: 100% !important;
+    align-self: stretch !important;
+  }
+
+  :root .svx-category-route
+  .svx-commerce-product-grid .svx-marketplace-product-card__content {
+    flex: 1 1 auto !important;
+  }
+
+  :root .svx-category-route
+  .svx-commerce-product-grid .svx-marketplace-product-card__checkout-row {
+    margin-top: auto !important;
+  }
+
+  /* Keep Previous, numbers and Next on one row. */
+  .svx-category-route .svx-marketplace-pagination {
+    display: flex !important;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    margin: 20px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  .svx-category-route .svx-marketplace-pagination-summary {
+    display: none !important;
+  }
+
+  .svx-category-route .svx-marketplace-pagination-pages {
+    display: flex !important;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: center;
+    gap: 4px !important;
+  }
+
+  .svx-category-route .svx-marketplace-pagination-pages > span {
+    gap: 4px !important;
+  }
+
+  .svx-category-route .svx-marketplace-pagination > button {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 0 9px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .svx-category-route .svx-marketplace-pagination-pages button {
+    width: 34px !important;
+    min-width: 34px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    font-size: 11px !important;
+  }
+
+  .svx-category-route
+  .svx-shop-results > .svx-commerce-product-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    justify-content: stretch !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .svx-category-route
+  .svx-shop-results > .svx-commerce-product-grid > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .svx-category-route
+  .svx-shop-results > .svx-commerce-product-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* STORVEX / MOBILE CATEGORY TOOLBAR SPACING */
+@media (max-width: 620px) {
+  .svx-category-route
+  .svx-shop-results > .svx-commerce-product-grid {
+    margin-top: 16px !important;
   }
 }

@@ -1,0 +1,9 @@
+/* Buyer account shared pagination, scoped to account only */
+.ba01 .ba-shared-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0;background:transparent!important;color:var(--svx-account20-muted);font-size:12px;min-width:0}
+.ba01 .ba-shared-pagination nav,.ba01 .ba-shared-pagination nav>span{display:flex;align-items:center;gap:4px;background:transparent!important;flex-wrap:wrap}
+.ba01 .ba-shared-pagination nav button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:4px;border:1px solid var(--svx-account20-border);border-radius:8px;background:var(--svx-account20-surface)!important;color:var(--svx-account20-text)!important;font:inherit;cursor:pointer}
+.ba01 .ba-shared-pagination nav button[aria-current=page]{background:#FF5961!important;color:#171717!important;border-color:#FF5961!important;font-weight:700}
+.ba01 .ba-shared-pagination nav button:disabled{opacity:.4;cursor:not-allowed}
+.ba01 .ba-shared-pagination nav button:focus-visible{outline:2px solid #FF5961;outline-offset:2px}
+@media(max-width:767px){.ba01 .ba-shared-pagination{justify-content:center;text-align:center}.ba01 .ba-shared-pagination>span{flex-basis:100%}.ba01 .ba-shared-pagination nav{justify-content:center}.ba01 .ba-shared-pagination nav button{min-width:44px;height:44px}}
+@media(max-width:560px){.ba01 .ba-saved-sort>summary{font-size:12px!important;padding:8px!important}.ba01 .ba-saved-sort{max-width:42%!important}.ba01 .ba-saved-toolbar input{font-size:14px!important}}

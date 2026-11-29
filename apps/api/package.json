@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "worker:whatsapp": "node src/modules/whatsapp/whatsapp.broadcasts.worker.js",
     "storage:local": "node scripts/start-local-storage.js",
-    "test": "node --test test/*.test.js"
+    "worker:marketplace-m3-financial": "node scripts/run-marketplace-m3-financial-recovery.js",
+    "test": "node scripts/run-unit-tests.js"
   },
   "keywords": [],
   "author": "",
@@ -39,6 +40,7 @@
     "multer": "^2.1.1",
     "openai": "^6.32.0",
     "pdfkit": "^0.17.2",
+    "pg": "^8.16.3",
     "plivo": "^4.75.7",
     "redis": "^6.2.0",
     "resend": "^6.9.2",

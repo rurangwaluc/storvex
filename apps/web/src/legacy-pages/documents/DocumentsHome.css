@@ -408,7 +408,7 @@
 :root[data-theme="dark"] .svx-doc-home {
   --doc-card: #1f1f20;
   --doc-surface: #1c1c1d;
-  --doc-surface-strong: #0d1d32;
+  --doc-surface-strong: #222222;
   --doc-border: rgba(255, 255, 255, 0.11);
   --doc-text: #ffffff;
   --doc-muted: rgba(255, 255, 255, 0.72);
