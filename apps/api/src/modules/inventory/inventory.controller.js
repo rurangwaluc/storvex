@@ -1939,8 +1939,14 @@ async function getProductById(req, res) {
     );
 
     const ownerVisibleProduct = await serializeOwnerProduct(enriched);
+    const visible = withListingAliases(ownerVisibleProduct);
+    if (req.user?.isOwner !== true) {
+      delete visible.costPrice;
+      delete visible.purchaseCost;
+      delete visible.inventoryCostBalance;
+    }
     return res.json({
-      ...withListingAliases(ownerVisibleProduct),
+      ...visible,
       branchScope: scope,
     });
   } catch (err) {
@@ -2111,8 +2117,14 @@ async function createProduct(req, res) {
     const branchMap = await getBranchInventoryMap(tenantId, activeBranch.id, [created.id]);
     const [enriched] = attachBranchStock([created], branchMap, activeBranch.id);
 
+    const visible = withListingAliases(enriched);
+    if (req.user?.isOwner !== true) {
+      delete visible.costPrice;
+      delete visible.purchaseCost;
+      delete visible.inventoryCostBalance;
+    }
     return res.status(201).json({
-      ...withListingAliases(enriched),
+      ...visible,
       branchScope: { mode: "SINGLE_BRANCH", branchId: activeBranch.id },
     });
   } catch (err) {
@@ -2907,7 +2919,8 @@ async function adjustStock(req, res) {
       return res.status(400).json({ message: "Stock cannot go below 0" });
     }
 
-    if (msg === "STOCK_RESERVED_OR_CHANGED") {
+    if (msg === "STOCK_RESERVED_OR_CHANGED" ||
+        msg === "INSUFFICIENT_AVAILABLE_STOCK") {
       return res.status(409).json({
         message: "Some units are already reserved. Review the reservations before changing this stock count.",
         code: "STOCK_RESERVED_OR_CHANGED",
@@ -3599,6 +3612,7 @@ async function exportInventoryExcel(req, res) {
     const tenantId = getTenantId(req);
     if (!tenantId) return res.status(401).json({ message: "Unauthorized" });
 
+    const canViewCosts = req.user?.isOwner === true;
     const scope = resolveInventoryScope(req);
     const sort = normalizeSort(req.query.sort);
     const lowStock = cleanBool(req.query.lowStock) === true;
@@ -3626,7 +3640,7 @@ async function exportInventoryExcel(req, res) {
       where: buildProductWhere(req),
       orderBy: buildProductOrderBy(sort),
       take: 5000,
-      select: productSelect(),
+      select: { ...productSelect(), costPrice: canViewCosts },
     });
 
     const branchMap = await getBranchInventoryMap(
@@ -3663,7 +3677,7 @@ async function exportInventoryExcel(req, res) {
       "SKU",
       "Barcode",
       "Serial / IMEI",
-      "Buy Price",
+      ...(canViewCosts ? ["Buy Price"] : []),
       "Sell Price",
       "Stock Qty",
       "Branch Stock Qty",
@@ -3688,7 +3702,7 @@ async function exportInventoryExcel(req, res) {
         p.sku || "",
         p.barcode || "",
         p.serial || "",
-        Number(p.costPrice || 0),
+        ...(canViewCosts ? [Number(p.costPrice || 0)] : []),
         Number(p.sellPrice || 0),
         qty,
         p.branchStockQty == null ? "" : Number(p.branchStockQty || 0),
@@ -3701,28 +3715,17 @@ async function exportInventoryExcel(req, res) {
 
     ws.insertRow(1, [
       tenant?.name ? `${tenant.name} Inventory Export` : "Inventory Export",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
+      ...Array(canViewCosts ? 12 : 11).fill(""),
       `Generated ${formatTenantDateTime(new Date(), timezone)}`,
     ]);
-    ws.mergeCells("A1:M1");
+    ws.mergeCells(canViewCosts ? "A1:M1" : "A1:L1");
     ws.getCell("A1").font = { bold: true, size: 14 };
     ws.getCell("A1").alignment = { vertical: "middle" };
-    ws.getCell("N1").font = { italic: true, size: 10 };
+    ws.getCell(canViewCosts ? "N1" : "M1").font = { italic: true, size: 10 };
     ws.getRow(1).height = 22;
 
-    ws.getColumn(7).numFmt = `#,##0 "${currencyCode}"`;
-    ws.getColumn(8).numFmt = `#,##0 "${currencyCode}"`;
+    if (canViewCosts) ws.getColumn(7).numFmt = `#,##0 "${currencyCode}"`;
+    ws.getColumn(canViewCosts ? 8 : 7).numFmt = `#,##0 "${currencyCode}"`;
 
     styleDataRows(ws);
     autosizeWorksheet(ws);
